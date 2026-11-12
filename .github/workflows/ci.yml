@@ -16,11 +16,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     env:
-      TURBO_API: ${{ vars.TURBO_API }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
-      TURBO_CACHE: local:rw,remote:rw
+      TURBO_CACHE: local:rw
       TURBO_RUN_SUMMARY: "true"
     steps:
       - name: Check out repository

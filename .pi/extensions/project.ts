@@ -9,8 +9,8 @@ export default function projectExtension(pi: ExtensionAPI) {
     handler: async (_args, ctx) => {
       const lines = [
         "law: AGENTS.md (via CLAUDE.md @AGENTS.md) · intent: VISION.md",
-        "check: pnpm check && pnpm test · fix: pnpm fix",
-        "fence: no git --no-verify (lefthook + agent hooks)",
+        "check: CI on the pull request (pnpm turbo run check test build) · fix: pnpm fix",
+        "fence: GitHub Actions only; nothing runs on commit",
         "sources: .agent_sources/ via pnpm vendor:agent-sources",
       ];
       if (ctx.hasUI) {

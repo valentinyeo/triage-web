@@ -2,9 +2,9 @@
 
 _An Effect stack so pure (aspirational) Kit Langton will blush._
 
-[![CI](https://github.com/joelhooks/rat-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/joelhooks/rat-stack/actions/workflows/ci.yml)
+[![CI](https://github.com/valentinyeo/triage-web/actions/workflows/ci.yml/badge.svg)](https://github.com/valentinyeo/triage-web/actions/workflows/ci.yml)
 
-Build an Effect app and its cloud as one typed program. Joel's goal is the best Effect + Alchemy application we can build; `VISION.md` explains why. `AGENTS.md` sets exact pins, checks, and hooks. The public tree lets you steal ideas. It carries no product support promise.
+Build an Effect app and its cloud as one typed program. Joel's goal is the best Effect + Alchemy application we can build; `VISION.md` explains why. `AGENTS.md` sets exact pins and checks. The public tree lets you steal ideas. It carries no product support promise.
 
 The **pnpm + Turborepo workspace** includes a working Effect v4 CLI, tests, formatting, and type-aware linting. Vendored source mirrors cover Effect, effect-solutions, XState, and Alchemy.
 
@@ -17,7 +17,7 @@ rat-stack works best as a reference: read it, run it, and take the patterns you 
 Clone it, then install and verify it:
 
 ```sh
-gh repo clone joelhooks/rat-stack
+gh repo clone valentinyeo/triage-web
 cd rat-stack
 nvm use
 pnpm install
@@ -113,7 +113,7 @@ Code mode is another projection. The model gets `search` for ranked matches with
 - **`@effect/tsgo` `0.67.5`**: patches TypeScript 7 in `prepare` for `typecheck:tsc`. Effect warnings fail because `ignoreEffectWarningsInTscExitCode` stays false. Patched `tsc` runs at the switch and on checker bumps through parity, not on every CI run. Report any checker disagreement.
 - **varlock `1.24.0`**: `.env.schema` declares every variable with `@env-spec` decorators; `pnpm check` runs `varlock load`, secrets stay in gitignored `.env.local`.
 - **Vendored agent sources**: Effect, [effect-solutions](https://github.com/kitlangton/effect-solutions), XState, [Alchemy](https://github.com/alchemy-run/alchemy), [Better Auth](https://github.com/better-auth/better-auth), and [Foldkit](https://github.com/foldkit/foldkit) via `./scripts/vendor-agent-sources.sh`, each at the ref its workspace pin names (not x-algorithm; that stays app-specific).
-- **Agent fence**: lefthook pre-commit + Pi/Cursor/Claude hooks that block `git … --no-verify`. Cheating should be uncomfortable and obvious.
+- **Agent fence**: GitHub Actions on the pull request runs `pnpm check`, `pnpm test` and `pnpm build`. Nothing runs on commit: this repo ships no git hooks. Cheating should be uncomfortable and obvious.
 
 Every dependency is pinned exactly. Review pin upgrades as stack changes.
 
@@ -277,7 +277,7 @@ Choose a feature cut below. Combined package names mean the dependent features g
   - Change: in `packages/core/test/boundaries-rule.test.ts`, replace the `@rat-stack/infra` browser-import fixture with `../../../../infra/alchemy.run.ts`. Keep its rejection assertion; the deleted package alias no longer resolves, but the reserved infra-path boundary still applies
   - Then: `pnpm install`, `pnpm git-snapshot`, and `pnpm turbo run check test build`; `bash -n scripts/vendor-agent-sources.sh` checks the adapted source-fetch script. This combined cut removes `infra`, `deploy`, and `check-harness`; it leaves the Worker declarations and content build available without a deployment Stack
 - **No CLI (keep browser devtools and hosted interfaces)**:
-  - Delete: `apps/cli`, `.github/workflows/ratstack-publish.yml`, and the root `package.json` script `cli`. This also removes the published `ratstack` bin
+  - Delete: `apps/cli` and the root `package.json` script `cli`. This also removes the published `ratstack` bin
   - Change: in `scripts/acceptance-cold-clone.sh`, wrap the CLI help, HTTP, MCP, and catalog smoke steps after the full gate in `if [[ -f apps/cli/package.json ]]; then` … `fi`. Keep cold install, workspace rename, capability registration, and the full gate; they still apply without the CLI
   - Change: remove all `apps/cli` excerpt fences from `skills/learn-rat-stack/SKILL.md` and `.brain/resources/lore/{structure-effect-by-domain,one-schema-three-surfaces,layers-make-dependencies-explicit,error-model,effect-basics}.svx`. Keep historical source links. In `apps/site/test/worker.test.ts`, keep `packages/core/src/inspect-file.ts` as the pinned-excerpt link fixture and remove only `apps/cli/src/surfaces.ts` from that path list
   - Then: `pnpm install`, `pnpm git-snapshot`, and `pnpm turbo run check test build`; `bash -n scripts/acceptance-cold-clone.sh` checks the adapted shell script

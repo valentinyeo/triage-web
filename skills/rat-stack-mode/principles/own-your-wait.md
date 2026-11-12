@@ -35,7 +35,7 @@ Write the log to a fresh path for each run. A `DONE rc=` marker from an earlier 
 **Failures you fix yourself:**
 
 - `GitSnapshotError ... stale`: refresh the snapshot with `pnpm git-snapshot` after your last commit. Commit only that file, in a snapshot-only commit.
-- Hook failure from `pnpm check` or `pnpm test`: fix the cause. Never use `--no-verify`.
+- Red CI from `pnpm check` or `pnpm test`: fix the cause on your branch.
 - A gate that runs 0 tests is a fail.
 
 **Held by:** the worker autonomy ladder in `AGENTS.md`; review.

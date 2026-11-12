@@ -125,33 +125,28 @@ The base Effect plugin owns diagnostic severity. Child configs may add exact `al
 - **`pnpm vendor:agent-sources`**: Shallow-clone Effect, effect-solutions, xstate, alchemy, better-auth, and Foldkit mirrors
 - **`pnpm infra:plan`**: Preview the Alchemy Stack diff without applying
 - **`pnpm infra:deploy` / `pnpm infra:destroy`**: Apply or tear down the Stack (asks for approval)
-- **`pnpm exec lefthook install`**: Install git hooks (also via `prepare`)
+- **CI**: GitHub Actions runs `pnpm turbo run check test build` on every pull request; that run is the gate. A commit runs no checks locally.
 - **`pnpm turbo run check test build`**: Required validation before claiming a change is ready
 
-Run `pnpm fix` only when you intend to rewrite files. Finish with `pnpm turbo run check test build`.
+Run `pnpm fix` only when you intend to rewrite files. Finish by pushing and reading the pull request's CI run.
 
 ## Deploy
 
 Follow [ship](/skills/ship) and `skills/ship/references/project.md` for deployment commands, approval, checks, and recovery.
 
-## Release the ratstack package
+## Release
 
-- `.github/workflows/ratstack-publish.yml` publishes `ratstack` to npm with trusted publishing (OIDC). No npm token exists in the repo or its secrets.
-- Bump `apps/cli/npm/ratstack/package.json` and `apps/cli/src/version.ts` together. The e2e test fails when they differ.
-- Merge to `main`, then push the tag `ratstack-v<version>` on that merged commit. The workflow refuses a tag that does not match the version or is not on `main`.
-- The workflow runs the full gate, then `npm publish` from `apps/cli/dist/npm`. npm adds provenance.
-- The npm package settings name this repo, `ratstack-publish.yml`, and the `npm` environment as the trusted publisher. Changing the workflow filename breaks publishing.
+This repo publishes no package. `apps/cli` still builds a local CLI; nothing is pushed to npm from here.
 
 ## Fence (cheating is uncomfortable)
 
-Why lives in `AGENTS.md` / `VISION.md`. The stack and hooks are the enforceable fence. Fence wins over prose.
+Why lives in `AGENTS.md` / `VISION.md`. The stack, the lint rules, and CI are the enforceable fence. Fence wins over prose.
 
-- Lefthook pre-commit runs `pnpm check` and `pnpm test`. `check` runs strict effect-tsrs; floating Effects and warning-level Effect diagnostics fail. CI type-checks through `check` only.
-- Agents must not use `git … --no-verify` (or equivalent hook bypass)
-- Blocked by: Pi `.pi/extensions/git-interceptor`, Cursor `.cursor/hooks.json`, Claude Code `.claude/settings.json`
-- Policy source: `scripts/vcs-command-policy.js`
+- GitHub Actions (`.github/workflows/ci.yml`) runs the full gate on every pull request: `pnpm turbo run check test build`. `check` runs strict effect-tsrs; floating Effects and warning-level Effect diagnostics fail.
+- Nothing runs on commit. There are no git hooks, no hook installer, and no agent hook that guards a bypass. A local commit proves nothing; the pull request's CI run proves it.
+- A red check on your pull request is your work. Fix the cause and push again. Never merge on a red check, and never rewrite the workflow to make a failure pass.
 
-If a hook fails, fix the failure. Do not disable the fence.
+If a check fails, fix the failure. Do not disable the fence.
 
 ## Source-first Effect / XState work
 
@@ -177,7 +172,7 @@ Mirrors are reference material, not runtime dependencies. Exclude them from type
 
 ## Source control
 
-Preserve existing work. Inspect status before editing, stage only files changed for the current task, and do not commit generated output, secrets, or populated `.agent_sources/github.com/` trees. Use the repository's existing source-control tool; do not initialize or migrate one without approval. Never pass `--no-verify` to git.
+Preserve existing work. Inspect status before editing, stage only files changed for the current task, and do not commit generated output, secrets, or populated `.agent_sources/github.com/` trees. Use the repository's existing source-control tool; do not initialize or migrate one without approval.
 
 `.shitrat/public-allow.json` tells the ShitRat public-push guard that `.brain/` is public content here, because the site is built from it. A child project owns that file: narrow or delete it the day its `.brain` holds anything that isn't meant to be public.
 
@@ -235,11 +230,11 @@ One send follows one path: feature → Message → `update` → named Command �
 
 A worker acts at the lowest rung that applies. Climb only when the rung below does not cover the step.
 
-- **0 — Do it**: Fix your own red CI, failing hook, or stale git snapshot. Arm a wait watch. Read, edit, and test inside your write scope.
+- **0 — Do it**: Fix your own red CI or stale git snapshot. Arm a wait watch. Read, edit, and test inside your write scope.
 - **1 — Do it and report**: Commit on your branch. Tighten a test. Edit docs or the Brain. Report what changed and which checks ran.
 - **2 — Ask the desk or owner**: A choice that changes scope, a guarantee, or the design, where the repo does not decide.
 - **3 — Owner sign-off**: Everything in "Needs owner sign-off" below.
-- **Never — Do not do this**: `--no-verify` or any hook bypass. Merging or deploying as a worker. Force-pushing. Secrets or customer data in a PR.
+- **Never — Do not do this**: Merging or deploying as a worker. Force-pushing. Secrets or customer data in a PR. Merging on a red CI run.
 
 At rung 2 or 3, ask one question with a recommendation. Keep doing independent work while you wait. Red CI is work, not a question: reproduce it, fix it, and push.
 
@@ -250,4 +245,4 @@ Never end a turn "waiting" without a wake. Procedure: `skills/rat-stack-mode/pri
 A child project replaces this section on day one with its own boundaries. This section names changes agents may make directly and changes that need owner approval.
 
 - Safe by default: adding a capability in `packages/core` and wiring it into `capabilities`; new or tightened tests; a targeted diagnostic override with a written reason; README, AGENTS.md, and `.brain/` edits; tightening a lint rule; removing a surface by following Keep or cut; any change under `apps/infra`, and `pnpm infra:deploy` once `pnpm infra:plan` shows only the intended diff and the gate passes, followed by `pnpm site:smoke`.
-- Needs owner sign-off: adding or changing a dependency version (pins are exact and CI installs cold); any edit to `oxlint.config.ts`, the diagnostics map in `tsconfig.base.json`, `lefthook.yml`, or `scripts/vcs-command-policy.js` that loosens the fence; `pnpm infra:destroy`, and a deploy whose plan replaces or deletes a resource; widening sandbox permissions or adding a runtime that reaches the network; exposing `serve` or `mcp` beyond localhost; vendoring a package as a `file:` tarball; deleting `.agent_sources/` or `vendor/`.
+- Needs owner sign-off: adding or changing a dependency version (pins are exact and CI installs cold); any edit to `oxlint.config.ts`, the diagnostics map in `tsconfig.base.json`, or `.github/workflows/ci.yml` that loosens the fence; `pnpm infra:destroy`, and a deploy whose plan replaces or deletes a resource; widening sandbox permissions or adding a runtime that reaches the network; exposing `serve` or `mcp` beyond localhost; vendoring a package as a `file:` tarball; deleting `.agent_sources/` or `vendor/`.

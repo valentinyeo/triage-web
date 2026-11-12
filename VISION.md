@@ -37,7 +37,7 @@ A skeleton without commandments chiseled in stone produces a ball of mud. A pile
 This reference gives a project:
 
 1. Why. `VISION.md` and `AGENTS.md` explain the point.
-2. Fence. Pins, `pnpm check`, lefthook, and harness hooks block hook bypass.
+2. Fence. Pins, `pnpm check`, and the pull request's CI run keep a broken change out.
 3. Context. Vendored Effect, effect-solutions, XState, and Alchemy sources support source-first edits.
 
 The stack is the fundamental floor. The foundation. [Sam Goodwin's argument](https://www.youtube.com/watch?v=MtKHzAH6uXM&t=1790s) sets the bar: the whole cloud becomes a library, limited by the accounts you have, and the type system should guarantee that the infrastructure is correct.
@@ -83,11 +83,11 @@ Everything built here is real.
 
 - Agent-facing pages give the agent useful next actions, not only information. Markdown can carry AgentOnly guidance that HTML leaves out. Capability and MCP next-action links are a direction to prove, not something the projections guarantee today.
 - A project that vendors or clones rat-stack starts with a pnpm and Turborepo workspace, a real Effect CLI, and a trust fence.
-- Agents hit a loud failure when they cheat, including `git … --no-verify` and skipped checks. Consider adding hooks to your harness to stop them cold.
-- Prose explains the why. CI, lefthook, and agent hooks enforce the fence.
+- Agents hit a loud failure when they cheat. The pull request's CI run reports it, and a red run blocks the merge.
+- Prose explains the why. CI enforces the fence.
 - Someone can ask an agent for an Effect-shaped, Alchemy-shaped solution and catch it when the agent gets it wrong.
 - Product-specific corpora, tokens, and customer data stay out of the shared reference.
-- Workers act at the lowest rung of the autonomy ladder in `AGENTS.md` that applies. Fixing red CI, a failing hook, or a stale snapshot is their work, so owners see decisions, not chores. A worker that must wait arms a wake on the event it needs and does not stall silently.
+- Workers act at the lowest rung of the autonomy ladder in `AGENTS.md` that applies. Fixing red CI or a stale snapshot is their work, so owners see decisions, not chores. A worker that must wait arms a wake on the event it needs and does not stall silently.
 
 ## Current priorities
 
@@ -106,7 +106,7 @@ Everything built here is real.
 - Does the type system protect infrastructure correctness? Removing a binding should make typecheck fail. Not yet proven in this repo.
 - Does importing `apps/infra/alchemy.run.ts` stay pure? It should deploy nothing. Not yet proven by a test.
 - Can a vendor be swapped by changing one line? `packages/database` has one `DatabaseVendor` with D1 and Hyperdrive Postgres Layers, both tested. No test swaps them yet.
-- Where does a correction to an agent live? Lauren Tan's fence ladder puts code first, then lint and CI, then rules and skills, with the style guide last. The `--no-verify` rung is proven today by `packages/core/test/vcs-command-policy.test.ts`.
+- Where does a correction to an agent live? Lauren Tan's fence ladder puts code first, then lint and CI, then rules and skills, with the style guide last. The CI rung is the one this repo proves today: a pull request's run fails on a broken type, a lint error, or a failing test.
 - Can provider details stay outside core? Subscriber delivery lives in `packages/subscriber-delivery`; `no-core-adapters` and its fixture tests enforce the boundary.
 - Can the agent discover its next useful action from a response? Agent-only page guidance is built; next-action links in capability and MCP results still need proof.
 - Can agent-only signup stay double opt-in? Yes, so far: agents submit an approved application, and a person confirms their email through an email link in a browser. On 2026-10-01 a live `joinInterest` run sent one confirmation email, refused a reused ticket, and sent no second email for a repeat.
@@ -124,7 +124,7 @@ Everything built here is real.
 
 ## Needs sign-off
 
-- Weakening lefthook, CI, or `--no-verify` blocks
+- Weakening CI, or merging on a red run
 - Replacing pnpm, Turborepo, Effect, or XState as the default floor
 - Adding product-specific vendor corpora to the shared reference
 - Turning the public repo into a supported starter product
@@ -143,7 +143,7 @@ Everything built here is real.
 
 - Safe by default: changes that keep the why in VISION and AGENTS, the fence enforceable, and every bin removable
 - Needs owner sign-off: new promises, toolchain swaps, or making the fence optional
-- Evidence expected: `pnpm check` and `pnpm test` green, plus hook policy tests that still block `git commit --no-verify`
+- Evidence expected: the pull request's CI run green, with check, test and build all passing
 
 ## Amendment policy
 

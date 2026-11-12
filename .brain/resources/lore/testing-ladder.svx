@@ -15,12 +15,7 @@ sources:
   - url: https://github.com/joelhooks/rat-stack/blob/66df9fc245b8f26402835a812426fb9aef06ef7e/AGENTS.md
     title: "rat-stack contributors. 2026. Agent instructions."
     publisher: "rat-stack"
-    note: "Commands, commit hooks, and the property/model testing rules define the current local gate."
-    accessed: "2026-11-11"
-  - url: https://github.com/joelhooks/rat-stack/blob/66df9fc245b8f26402835a812426fb9aef06ef7e/packages/core/test/vcs-command-policy.test.ts
-    title: "rat-stack contributors. 2026. VCS command-policy tests."
-    publisher: "rat-stack"
-    note: "Listed bypasses, ordinary commands, and generated commit messages exercise the command policy."
+    note: "Commands and the property/model testing rules define the current local gate."
     accessed: "2026-11-11"
   - url: https://github.com/joelhooks/rat-stack/blob/66df9fc245b8f26402835a812426fb9aef06ef7e/skills/rat-stack-mode/principles/check-the-actual-artifact.md
     title: "rat-stack contributors. 2026. Check the actual artifact before declaring done."
@@ -49,19 +44,16 @@ The current local gate appears below.
 [The fence](/lore/the-fence) explains lint and compiler enforcement.
 [Properties](/lore/property-based-testing) cover rules over inputs; [models](/lore/model-based-testing) cover state that depends on earlier actions.
 
-## Worked example: check command-policy decisions
+## Worked example: check the decision a rule makes
 
-The command policy must block hook bypasses while allowing ordinary commands.
-Its suite checks both lists against independent expected decisions:
+A lint rule must refuse the shape it bans and leave ordinary code alone.
+`packages/core/test/no-comments-rule.test.ts` lints a fixture with `--fix`, then lints it again to prove the violation is gone and ordinary comments survive.
+Both halves are listed cases with independent expected decisions.
 
-```ts repo=rat-stack path=packages/core/test/vcs-command-policy.test.ts at=66df9fc245b8f26402835a812426fb9aef06ef7e lines=91-105 title="Check both refusal and acceptance"
-```
+A property over generated input complements the listed cases: it exercises the rule over inputs nobody wrote by hand.
 
-The same suite generates commit messages and checks that their words alone do not cause a block.
-That property exercises decisions over generated input. It complements the listed cases.
-
-1. State the missing behavior: a bypass is accepted, or an ordinary command is blocked.
-2. Check the existing command-policy tests for that behavior before adding another test.
+1. State the missing behavior: a violation is accepted, or ordinary code is refused.
+2. Check the existing rule tests for that behavior before adding another test.
 3. Use a property for a rule over inputs, and plant a violation before trusting a new property.
 
 [Repo law](https://github.com/joelhooks/rat-stack/blob/66df9fc245b8f26402835a812426fb9aef06ef7e/AGENTS.md) requires a genuine behavior-testing gap before adding a regression test.
@@ -69,8 +61,8 @@ That property exercises decisions over generated input. It complements the liste
 ## Keep the full gate
 
 `pnpm check` runs typechecks, formatting checks, and type-aware lint.
-Lefthook runs `pnpm check` and `pnpm test` before a commit.
-A failed hook needs a fix; disabling it bypasses the fence.
+GitHub Actions runs `pnpm turbo run check test build` on every pull request.
+A red run needs a fix; there is no bypass, because nothing runs on commit.
 
 Finish with `pnpm turbo run check test build` before calling the change ready.
 A focused check does not replace this required gate.

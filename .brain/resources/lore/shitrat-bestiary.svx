@@ -52,7 +52,7 @@ sources:
 
 ## The fence
 
-**Habitat:** [the fence](/lore/the-fence), with checks in `oxlint.config.ts` and hooks in `lefthook.yml`.
+**Habitat:** [the fence](/lore/the-fence), with lint in `oxlint.config.ts` and checks in `.github/workflows/ci.yml`.
 It uses compiler checks, lint, tests, and hooks to enforce repo rules.
 It rejects prohibited shortcuts; the [reference page](/lore/the-fence) also documents limits to what lint can prove.
 

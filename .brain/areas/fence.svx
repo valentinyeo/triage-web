@@ -1,20 +1,19 @@
 ---
 title: "Fence"
-description: "Strict effect-tsrs diagnostics, lint, and hooks protect the gate; patched tsc checks compiler parity on checker bumps."
-plain: "Lint rules, compiler diagnostics, hooks and CI make bad shortcuts fail instead of asking agents to avoid them."
+description: "Strict effect-tsrs diagnostics, lint, and CI protect the gate; patched tsc checks compiler parity on checker bumps."
+plain: "Lint rules, compiler diagnostics, and CI make bad shortcuts fail instead of asking agents to avoid them."
 diagram: |-
   code change
     │ Oxlint + plugins
     │ Effect diagnostics
     ▼
-  pre-commit
-    check + test
-    no --no-verify
+  pull request opens
     │
   CI: check test build
+    red blocks the merge
 group: system
 terms:
-  - "pre-commit gate"
+  - "merge gate"
   - "debt ledger"
 sources:
   - url: https://github.com/joelhooks/rat-stack/blob/main/oxlint.config.ts
@@ -27,21 +26,6 @@ sources:
     publisher: "GitHub joelhooks/rat-stack"
     note: "Compiler configuration; used for Effect diagnostics at error severity."
     accessed: "2026-10-01"
-  - url: https://github.com/joelhooks/rat-stack/blob/main/lefthook.yml
-    title: "rat-stack/lefthook.yml at main · joelhooks/rat-stack · GitHub"
-    publisher: "GitHub joelhooks/rat-stack"
-    note: "Commit hooks; used for the pre-commit check and test gate."
-    accessed: "2026-10-01"
-  - url: https://github.com/joelhooks/rat-stack/blob/main/scripts/vcs-command-policy.js
-    title: "rat-stack/scripts/vcs-command-policy.js at main · joelhooks/rat-stack · GitHub"
-    publisher: "GitHub joelhooks/rat-stack"
-    note: "Command policy; used for the shared hook-bypass prohibition."
-    accessed: "2026-10-01"
-  - url: https://github.com/joelhooks/rat-stack/blob/main/scripts/hooks/block-git-no-verify.mjs
-    title: "rat-stack/scripts/hooks/block-git-no-verify.mjs at main · joelhooks/rat-stack · GitHub"
-    publisher: "GitHub joelhooks/rat-stack"
-    note: "Harness hook; used for the failing bypass check."
-    accessed: "2026-10-01"
   - url: https://github.com/joelhooks/rat-stack/blob/main/.github/workflows/ci.yml
     title: "rat-stack/.github/workflows/ci.yml at main · joelhooks/rat-stack · GitHub"
     publisher: "GitHub joelhooks/rat-stack"
@@ -51,7 +35,7 @@ sources:
 
 ## What it does
 
-The fence is the compiler checks, lint rules, and hooks that reject prohibited code and shortcuts. [The fence](/lore/the-fence) explains the idea.
+The fence is the compiler checks, lint rules, and CI that reject prohibited code and shortcuts. [The fence](/lore/the-fence) explains the idea.
 Effect describes work with typed failures and required services. A service is a named interface for one job.
 
 XState `6.0.0-beta.1` defines state machines: named states and the events that permit movement between them.
@@ -67,15 +51,12 @@ These checks enforce it today:
 - Plain [tsrs](https://blog.cloudflare.com/typescript-rust-port/) `0.23.0-ts7.1.0-beta` stays in `typecheck:fast`, targeting TypeScript `7.1.0-beta`. It still has no Effect diagnostics; use `typecheck` or `check` for those.
 - Patched TypeScript `7.0.2` with `@effect/tsgo` `0.67.5` runs through `pnpm typecheck:tsc` at the switch and on checker bumps. CI does not run it. `ignoreEffectWarningsInTscExitCode` stays false.
 - Report any checker disagreement.
-- Lefthook runs `pnpm check` and `pnpm test` before every commit.
-- `scripts/vcs-command-policy.js` blocks every way an agent command could skip or disable the hooks: `--no-verify` and its abbreviations, `git commit -n` (including flag clusters such as `-nm`), `LEFTHOOK=0`, `LEFTHOOK_EXCLUDE`, `HUSKY=0`, a `core.hooksPath` override, `lefthook uninstall`, and writes under `.git/hooks`, also inside `bash -c` or `sh -c`. It reads the command with shell quoting, so a commit message that mentions `-n` still passes. The Pi extension, the Claude Code hook, and the Cursor hook all call that one file.
-- Continuous integration (CI) runs `pnpm turbo run check test build` after a fresh dependency install.
+- Github Actions runs `pnpm turbo run check test build` on every pull request, after a fresh dependency install. Nothing runs on commit: the repo installs no git hooks.
 - The install uses the exact versions in the lockfile; it cannot update that file.
 
 ## The standard
 
-- A commit runs check and test, and a failure stops it.
-- No agent harness configured in the repo can skip or disable the hooks, with `--no-verify` or any other bypass.
+- A red run on the pull request blocks the merge. No change lands on a red run.
 - Effect diagnostics fail the typecheck.
 - `pnpm bump:checkers` compares effect-tsrs and patched `tsc` errors, including Effect `TS377xxx`, for every package and root scripts. It normalizes paths, ignores suggestions and messages, and compares exit verdicts.
 - The same command compares plain tsrs with patched `tsc`, excluding Effect-only codes. Plain tsrs cannot emit those diagnostics.
@@ -92,7 +73,6 @@ These checks enforce it today:
 - `pnpm typecheck:tsc` runs the patched compiler.
 - `pnpm typecheck:parity` compares checker errors and exit verdicts. `pnpm bump:checkers` runs it on every bump.
 - `pnpm typecheck:fast` runs plain tsrs for fast feedback without Effect diagnostics.
-- `echo '{"tool_name":"Bash","tool_input":{"command":"git commit --no-verify"}}' | node scripts/hooks/block-git-no-verify.mjs` prints a `deny` decision with the reason.
-- `pnpm --filter @rat-stack/core test` runs the fixture tests for the boundary, pattern, no-comment, and unknown-parameter rules, and the command policy test.
+- `pnpm --filter @rat-stack/core test` runs the fixture tests for the boundary, pattern, no-comment, and unknown-parameter rules.
 - The boundary fixtures in `packages/core/test/boundaries-rule.test.ts` reject adapter imports from core and accept composition outside it.
 - `curl -sS https://ratstack.sh/debt.md` shows the current override count.

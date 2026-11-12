@@ -572,9 +572,6 @@ it.effect(
         expect(skillHtml).toContain(
           '<a href="https://alchemy.run">Alchemy</a>'
         );
-        expect(skillHtml).toContain(
-          '<a href="https://lefthook.dev">lefthook</a>'
-        );
         expect(skillHtml.split('href="https://effect.website"')).toHaveLength(
           2
         );

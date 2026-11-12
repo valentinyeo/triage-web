@@ -33,7 +33,7 @@ Read [Effect basics](/lore/effect-basics) before this trace if the computation m
 - A Layer builds services and supplies their construction dependencies.
 - XState owns finite lifecycles. The Effect bridge runs their declared actors.
 - TypeScript 7 and Effect diagnostics check types and Effect usage.
-- Oxlint, Oxfmt, Vitest, and lefthook enforce [the fence](/lore/the-fence): checks and hooks that reject prohibited code and shortcuts.
+- Oxlint, Oxfmt, Vitest, and the pull request's CI run enforce [the fence](/lore/the-fence): checks that reject prohibited code and shortcuts.
 - pnpm and Turborepo connect packages and cache checks.
 - Alchemy declares the cloud. Follow [learn Alchemy](/skills/learn-alchemy) for the deployment graph.
 

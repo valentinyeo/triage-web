@@ -3,6 +3,7 @@ import { Data, Effect } from "effect";
 import { Approval } from "./approval.js";
 import { CallWatch } from "./call-watch.js";
 import type { Around } from "./call-watch.js";
+import { asCapability } from "./casts.js";
 import type {
   AnyCapability,
   AnyContract,
@@ -50,9 +51,7 @@ export const implement = <
     handler: implementationHandler,
   });
 
-  // SAFETY: the runtime branch uses the same literal approval flag stored on the contract type and adds only the corresponding Approval requirement and ApprovalDenied failure.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion, anti-slop/no-chained-type-assertions -- The heterogeneous record erases its handler channels until the public generic type is restored.
-  return capability as unknown as Capability<ContractType, Requirements>;
+  return asCapability<ContractType, Requirements>(capability);
 };
 
 export type { Around } from "./call-watch.js";

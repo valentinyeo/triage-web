@@ -33,7 +33,8 @@ Checks run on GitHub, never on the server. A commit runs nothing.
 ## Rules
 
 - Fix a diagnostic. Do not silence it. A real boundary gets a reasoned directive.
-- No code comments. `no-comments/no-comments` fails the lint.
+- No code comments. `no-comments/no-comments` fails the lint with no bypass: a prose note and a `SAFETY:` note fail like any other comment, and only a tool directive that carries its reason after `--` stays.
+- No type assertions. `anti-slop/no-type-assertion` fails the lint. The one seam is `packages/capability/src/casts.ts`, where each boundary claim is a named function with a reason.
 - Errors carry codes, never message text, addresses or raw output.
 - Do not add a paid service or a paid call without Valentin's yes.
 - One pull request per ticket. Merge with a merge commit, not a squash.

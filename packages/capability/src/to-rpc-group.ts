@@ -1,6 +1,7 @@
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
+import { asRpcGroup } from "./casts.js";
 import { failureSchemaOf } from "./contract.js";
 import type {
   AnyContract,
@@ -37,11 +38,9 @@ const rpcFor = (contract: AnyContract) =>
 export const toRpcGroup = <const Contracts extends readonly AnyContract[]>(
   contracts: Contracts
 ): RpcGroupProjection<Contracts> => {
-  const rpcGroup: unknown = RpcGroup.make(...contracts.map(rpcFor));
-
-  // SAFETY: each RPC is built from the matching contract's name and schemas, which is exactly the mapped tuple represented by RpcsOf<Contracts>.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- projection boundary: each RPC is built from its contract, which is RpcsOf<Contracts>.
-  const group = rpcGroup as RpcGroup.RpcGroup<RpcsOf<Contracts>[number]>;
+  const group = asRpcGroup<RpcsOf<Contracts>[number]>(
+    RpcGroup.make(...contracts.map(rpcFor))
+  );
 
   return { group };
 };

@@ -3,7 +3,7 @@ import type { ESTree } from "@oxlint/plugins";
 
 type Comment = ESTree.Comment;
 
-type Kind = "directive" | "safety" | "types" | "prose";
+type Kind = "directive" | "types" | "prose";
 
 interface Entry {
   readonly comment: Comment;
@@ -13,8 +13,6 @@ interface Entry {
 
 const directivePattern =
   /^(?:oxlint-(?:disable|enable)(?:-next-line|-line)?\b|@effect-diagnostics\b|@ts-(?:expect-error|ignore|nocheck)\b|\/ <reference )/u;
-
-const safetyPattern = /^SAFETY:\s*\S/u;
 
 const scriptFilePattern = /\.[cm]?js$/u;
 
@@ -47,11 +45,7 @@ const kindOf = (comment: Comment, text: string, filename: string): Kind => {
     return "types";
   }
 
-  if (directivePattern.test(raw.trimStart())) {
-    return "directive";
-  }
-
-  return safetyPattern.test(text) ? "safety" : "prose";
+  return directivePattern.test(raw.trimStart()) ? "directive" : "prose";
 };
 
 const lineStartOf = (source: string, offset: number) =>
@@ -141,16 +135,7 @@ const rebuild = (run: readonly Entry[]): readonly string[] => {
 
   for (const entry of run) {
     if (entry.kind === "prose") {
-      const previous = kept.at(-1);
-
-      if (
-        previous !== undefined &&
-        safetyPattern.test(previous) &&
-        reasonless === -1 &&
-        entry.text !== ""
-      ) {
-        kept[kept.length - 1] = `${previous} ${entry.text}`;
-      } else if (reasonless === -1) {
+      if (reasonless === -1) {
         before.push(entry.text);
       } else {
         after.push(entry.text);
@@ -160,12 +145,6 @@ const rebuild = (run: readonly Entry[]): readonly string[] => {
     }
 
     settle();
-
-    if (entry.kind === "safety") {
-      kept.push(entry.text);
-      before = [];
-      continue;
-    }
 
     const own =
       entry.comment.type === "Line" ? entry.comment.value.trim() : entry.text;
@@ -219,11 +198,7 @@ const noComments = defineRule({
           if (
             first === undefined ||
             last === undefined ||
-            (run.every((entry) => entry.kind !== "prose") &&
-              run.every(
-                (entry) =>
-                  entry.kind !== "safety" || entry.comment.type === "Line"
-              ))
+            run.every((entry) => entry.kind !== "prose")
           ) {
             continue;
           }
@@ -265,12 +240,12 @@ const noComments = defineRule({
   meta: {
     docs: {
       description:
-        "Ban comments. Tool directives (reason after --), one-line SAFETY invariants, and JSDoc type tags in plain JS remain.",
+        "Ban comments. A tool directive that carries a reason after -- and JSDoc type tags in plain JS remain.",
     },
     fixable: "code",
     messages: {
       comment:
-        "Comments are banned. Agents copy comments, and a comment that explains a workaround spreads the workaround. Fix: say it in a name, a type, a test, or the commit; a tool directive carries `-- <reason>`, and a type assertion takes a one-line `SAFETY:` invariant.",
+        "Comments are banned. Agents copy comments, and a comment that explains a workaround spreads the workaround. Fix: say it in a name, a type, a test, or the commit; a tool directive carries `-- <reason>`.",
     },
     type: "problem",
   },

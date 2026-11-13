@@ -25,3 +25,9 @@ The triage inbox web app, built on the Rat Stack: Effect, Foldkit and Alchemy. T
 Checks run on GitHub, never on the server. A commit runs nothing. The `CI` workflow runs `pnpm turbo run check test build` on every pull request and on `main`. A red run blocks the merge.
 
 The fence is the type-aware lint, the Effect language-service diagnostics and the CI run. Do not silence a diagnostic to get green. Fix the cause, or record a real boundary with a reasoned directive.
+
+## Deploy
+
+Deploys run on GitHub, never on the server. The `Deploy` workflow runs `alchemy deploy` on every merge to `main`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The app serves at https://triage-web.yeoux.net, behind the same Cloudflare Access application as https://triage.yeoux.net.
+
+The stack keeps its state beside the stack (`apps/infra/.alchemy/state`) and the workflow carries that directory between runs in the Actions cache. Alchemy's own Cloudflare state store puts an auth token in a Cloudflare Secrets Store, and the scoped deploy key has no Secrets Store permission, so that store cannot be bootstrapped from CI. Every resource is still read back and adopted by name, so a lost cache re-attaches the existing Worker instead of replacing it.

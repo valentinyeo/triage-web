@@ -1,9 +1,9 @@
 {
-  "name": "@rat-stack/cli",
+  "name": "@triage-web/cli",
   "version": "0.1.0",
   "private": true,
   "bin": {
-    "rat-stack": "./bin/rat-stack"
+    "triage-web": "./bin/triage-web"
   },
   "type": "module",
   "scripts": {
@@ -11,18 +11,15 @@
     "typecheck:tsc": "tsc --noEmit -p tsconfig.json",
     "typecheck:fast": "tsrs --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json && vite build -c ratstack.config.ts",
-    "cli": "pnpm run --silent build && node dist/cli.js",
+    "build": "tsc -p tsconfig.build.json",
     "check": "pnpm run typecheck",
     "pretest": "pnpm run --silent build",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
     "@effect/platform-node": "4.1.2",
-    "@rat-stack/capability": "workspace:*",
-    "@rat-stack/core": "workspace:*",
-    "@rat-stack/devtools": "workspace:*",
-    "@rat-stack/learn": "workspace:*",
+    "@triage-web/capability": "workspace:*",
+    "@triage-web/core": "workspace:*",
     "effect": "4.1.2"
   },
   "devDependencies": {

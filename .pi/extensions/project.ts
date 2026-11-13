@@ -1,8 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-// Repo-local Pi extension, auto-discovered from .pi/extensions/*.ts.
-// Quiet by default: it registers one command and adds nothing at startup,
-// so it can never collide with global extensions. Grow project behavior here.
 export default function projectExtension(pi: ExtensionAPI) {
   pi.registerCommand("project-status", {
     description: "Show this project's task commands and law files.",
@@ -11,7 +8,6 @@ export default function projectExtension(pi: ExtensionAPI) {
         "law: AGENTS.md (via CLAUDE.md @AGENTS.md) · intent: VISION.md",
         "check: CI on the pull request (pnpm turbo run check test build) · fix: pnpm fix",
         "fence: GitHub Actions only; nothing runs on commit",
-        "sources: .agent_sources/ via pnpm vendor:agent-sources",
       ];
       if (ctx.hasUI) {
         ctx.ui.notify(lines.join("\n"), "info");

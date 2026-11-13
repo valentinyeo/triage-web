@@ -10,7 +10,7 @@ export class FileInspector extends Context.Service<
       path: string
     ) => Effect.Effect<FileStats, FileStatsError>;
   }
->()("@rat-stack/core/FileInspector", {
+>()("@triage-web/core/FileInspector", {
   make: Effect.gen(function* makeFileInspector() {
     const fileSystem = yield* FileSystem.FileSystem;
 

@@ -1,5 +1,7 @@
+// oxlint-disable typescript/no-unnecessary-type-parameters -- every function here names the one boundary type its caller asks for, which is the whole point of this kernel.
 import type { Effect } from "effect";
-import type { Toolkit } from "effect/ai";
+import type { Tool, Toolkit } from "effect/ai";
+import type * as Rpc from "effect/rpc/Rpc";
 import type * as RpcGroup from "effect/rpc/RpcGroup";
 
 import type {
@@ -32,9 +34,10 @@ export function asCapability<
   return capability as unknown as Capability<ContractType, Requirements>;
 }
 
-export function asToolkit<Tools, Source = unknown>(
-  toolkit: Source
-): Toolkit.Toolkit<Tools> {
+export function asToolkit<
+  Tools extends Record<string, Tool.Any>,
+  Source = unknown,
+>(toolkit: Source): Toolkit.Toolkit<Tools> {
   // oxlint-disable-next-line anti-slop/no-type-assertion, typescript/no-unsafe-type-assertion -- Toolkit.make is variadic over a runtime array, so the tool tuple type the caller names is not carried by the call.
   return toolkit as unknown as Toolkit.Toolkit<Tools>;
 }
@@ -58,7 +61,7 @@ export function asContractList<Contracts, Source = unknown>(
   return contracts as unknown as Contracts;
 }
 
-export function asRpcGroup<Rpcs, Source = unknown>(
+export function asRpcGroup<Rpcs extends Rpc.Any, Source = unknown>(
   group: Source
 ): RpcGroup.RpcGroup<Rpcs> {
   // oxlint-disable-next-line anti-slop/no-type-assertion, typescript/no-unsafe-type-assertion -- RpcGroup.make is variadic over a runtime array holding one RPC per contract, which is the group type the caller names.

@@ -528,9 +528,7 @@ export const toHttpApi = <
   > = {};
 
   for (const capability of capabilities) {
-    const run = asHandler<AnyHandler<RequirementsOf<Caps>>>(
-      capability.handler
-    );
+    const run = asHandler<AnyHandler<RequirementsOf<Caps>>>(capability.handler);
 
     const failureGuard =
       capability.contract.http === undefined
@@ -562,9 +560,10 @@ export const toHttpApi = <
           )
         );
 
-  const layer = asLayer<
-    HttpApiProjection<Id, Caps, MiddlewareOf<Hooks>>["layer"]
-  >(withHostMiddleware);
+  const layer =
+    asLayer<HttpApiProjection<Id, Caps, MiddlewareOf<Hooks>>["layer"]>(
+      withHostMiddleware
+    );
 
   const emptyInputsByOperationId: ReadonlyMap<string, JsonSchema.JsonSchema> =
     new Map(

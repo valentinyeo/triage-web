@@ -3,10 +3,10 @@ import type { Layer } from "effect";
 import { Effect, Match, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
 
-import { discoverCatalog, toCatalog, toTypeScript } from "./catalog-model.js";
-import type { Catalog } from "./catalog-model.js";
 import { asApprovalFlag, asHandler, asSchemaType } from "./casts.js";
 import type { AnyHandler } from "./casts.js";
+import { discoverCatalog, toCatalog, toTypeScript } from "./catalog-model.js";
+import type { Catalog } from "./catalog-model.js";
 import { defineContract, failureSchemaOf } from "./contract.js";
 import type {
   AnyCapability,

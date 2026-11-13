@@ -13,7 +13,9 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* stack() {
     const website = yield* Cloudflare.Website.Foldkit("Website", {
+      domain: "triage-web.yeoux.net",
       rootDir: "../web",
+      workersDev: false,
     });
 
     return { websiteUrl: website.url };

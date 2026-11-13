@@ -1,13 +1,13 @@
 import { Config, Context, Effect, Layer } from "effect";
 
-export interface AppConfigShape {
+export interface AppConfigValues {
   readonly appEnv: "development" | "test" | "production";
 }
 
-export class AppConfig extends Context.Service<AppConfig, AppConfigShape>()(
+export class AppConfig extends Context.Service<AppConfig, AppConfigValues>()(
   "@triage-web/core/AppConfig"
 ) {
-  static configLayer(input: AppConfigShape): Layer.Layer<AppConfig> {
+  static configLayer(input: AppConfigValues): Layer.Layer<AppConfig> {
     return Layer.succeed(this, input);
   }
 

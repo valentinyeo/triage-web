@@ -35,16 +35,10 @@ export default defineConfig({
   extends: [core],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
-    ".agent_sources/**",
-    ".agent-sources/**",
     "**/dist/**",
     "node_modules/**",
     ".pi/**",
-    ".cursor/**",
-    ".claude/**",
-    "scripts/hooks/**",
     "tools/oxlint/anti-slop/**",
-    "skills/security-audit/**",
   ],
   jsPlugins: [
     { name: "foldkit", specifier: "@foldkit/oxlint-plugin" },
@@ -53,14 +47,6 @@ export default defineConfig({
     ).resolve("@xstate/effect/oxlint"),
     "./scripts/oxlint-plugin-effect-tests.ts",
     "./scripts/oxlint-plugin-no-comments.ts",
-    {
-      name: "rat-stack-boundaries",
-      specifier: "./scripts/oxlint-plugin-boundaries.ts",
-    },
-    {
-      name: "rat-stack-patterns",
-      specifier: "./scripts/oxlint-plugin-patterns.ts",
-    },
     { name: "anti-slop", specifier: "./tools/oxlint/anti-slop/index.ts" },
     {
       name: "anti-slop-effect",
@@ -89,33 +75,6 @@ export default defineConfig({
       rules: {
         "no-empty-function": "error",
         "promise/prefer-await-to-then": "error",
-      },
-    },
-    {
-      files: [
-        "apps/*/src/features/**",
-        "apps/*/src/client/**",
-        "apps/*/src/dev/features/**",
-        "apps/*/src/dev/client/**",
-      ],
-      rules: {
-        "rat-stack-boundaries/no-browser-server-imports": "error",
-      },
-    },
-    {
-      files: ["apps/*/src/features/**", "apps/*/src/dev/features/**"],
-      rules: {
-        "rat-stack-boundaries/no-feature-transport": "error",
-      },
-    },
-    {
-      files: [
-        "apps/site/scripts/content-lib.ts",
-        "apps/site/scripts/generate-content.ts",
-        "apps/site/scripts/wiki-prose.ts",
-      ],
-      rules: {
-        "rat-stack-patterns/audited-content-regex": "error",
       },
     },
   ],
@@ -150,23 +109,6 @@ export default defineConfig({
     "no-comments/no-comments": "error",
     "oxc/no-accumulating-spread": "error",
     "promise/prefer-await-to-then": "error",
-    "rat-stack-boundaries/no-browser-globals-on-server": "error",
-    "rat-stack-boundaries/no-code-snippets-in-runtime": "error",
-    "rat-stack-boundaries/no-core-adapters": "error",
-    "rat-stack-boundaries/no-cross-layer-imports": "error",
-    "rat-stack-boundaries/no-devtools-in-production": "error",
-    "rat-stack-boundaries/no-hand-rolled-surface": "error",
-    "rat-stack-patterns/acquire-release-constructs-in-acquire-body": "error",
-    "rat-stack-patterns/contract-binding-matches-name": "error",
-    "rat-stack-patterns/flag-removal-date": "error",
-    "rat-stack-patterns/learn-snippet-idiom": "error",
-    "rat-stack-patterns/no-hand-rolled-hex": "error",
-    "rat-stack-patterns/no-module-level-mutable-state": "error",
-    "rat-stack-patterns/no-shared-pending-cache": "error",
-    "rat-stack-patterns/no-sleep-in-loop": "error",
-    "rat-stack-patterns/retain-needs-stage-policy": "error",
-    "rat-stack-patterns/shared-waiters": "error",
-    "rat-stack-patterns/watch-effect-actors": "error",
     "typescript/promise-function-async": "off",
     "unicorn/no-useless-undefined": ["error", { checkArguments: true }],
     "unicorn/throw-new-error": "off",

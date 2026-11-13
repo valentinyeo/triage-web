@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-export type DatabaseMigrationVendor = "d1" | "postgres";
+export type DatabaseMigrationVendor = "d1";
 
 export const databaseMigrationDirectory = (
   vendor: DatabaseMigrationVendor

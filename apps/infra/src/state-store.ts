@@ -1,7 +1,7 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 
-export const ratstackStateStoreName =
-  "alchemy-state-store-ratstack-state-store";
+export const triageWebStateStoreName =
+  "alchemy-state-store-triage-web-state-store";
 
-export const ratstackState = (state = Cloudflare.state) =>
-  state({ workerName: ratstackStateStoreName });
+export const triageWebState = (state = Cloudflare.state) =>
+  state({ workerName: triageWebStateStoreName });

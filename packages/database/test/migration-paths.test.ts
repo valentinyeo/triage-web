@@ -4,7 +4,7 @@ import { expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 
 import { PersonIdSchema, RunLog } from "../src/index.js";
-import { localD1Layer, localPostgresLayer } from "./local-layers.js";
+import { localD1Layer } from "./local-layers.js";
 
 const personId = Schema.decodeSync(PersonIdSchema)("migration-path-check");
 
@@ -24,13 +24,7 @@ it.effect("loads migrations when the process runs outside the package", () =>
           Effect.provide(localD1Layer)
         );
 
-        const postgresEntries = yield* RunLog.pipe(
-          Effect.flatMap((runLog) => runLog.listRecent(personId, 1)),
-          Effect.provide(localPostgresLayer)
-        );
-
         expect(d1Entries).toEqual([]);
-        expect(postgresEntries).toEqual([]);
       }),
     (originalDirectory) =>
       Effect.sync(() => {

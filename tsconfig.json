@@ -16,11 +16,5 @@
     ]
   },
   "include": ["*.config.ts", "scripts/*.ts", "tools/oxlint/**/*.ts"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    ".agent_sources",
-    ".agent-sources",
-    ".turbo"
-  ]
+  "exclude": ["node_modules", "dist", ".turbo"]
 }

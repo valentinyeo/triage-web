@@ -24,7 +24,9 @@ const storageError = () => new InboxError({ code: "storage" });
 
 const decodeRows = Schema.decodeUnknownEffect(InboxRowsSchema);
 
-const decodeData = Schema.decodeUnknownEffect(Schema.fromJsonString(InboxDataSchema));
+const decodeData = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(InboxDataSchema)
+);
 
 const decodeVersion = (row: typeof RowSchema.Type) =>
   decodeData(row.body).pipe(
@@ -34,22 +36,12 @@ const decodeVersion = (row: typeof RowSchema.Type) =>
     Effect.mapError(storageError)
   );
 
-export const inboxD1Layer = (database: Pick<D1Database, "prepare">) => {
-  const query = (sql: string, values: readonly (string | number)[]) =>
-    Effect.tryPromise({
-      catch: storageError,
-      try: () => database.prepare(sql).bind(...values).all(),
-    }).pipe(
-      Effect.flatMap((result) => decodeRows(result.results)),
-      Effect.mapError(storageError)
-    );
-
-  return inboxStoreLayer(query);
-};
-
 export const inboxStoreLayer = (query: InboxQuery) => {
   const latest = () =>
-    query("SELECT seq, body FROM inbox_batches ORDER BY seq DESC LIMIT 1", []).pipe(
+    query(
+      "SELECT seq, body FROM inbox_batches ORDER BY seq DESC LIMIT 1",
+      []
+    ).pipe(
       Effect.flatMap(([row]) =>
         row === undefined
           ? Effect.succeed({ data: null, seq: 0 })
@@ -59,9 +51,10 @@ export const inboxStoreLayer = (query: InboxQuery) => {
 
   return Layer.succeed(InboxStore, {
     ingest: Effect.fn("InboxD1.ingest")(function* ingest(data: InboxData) {
-      const body = yield* Schema.encodeEffect(Schema.fromJsonString(InboxDataSchema))(data).pipe(
-        Effect.mapError(storageError)
-      );
+      const body = yield* Schema.encodeEffect(
+        Schema.fromJsonString(InboxDataSchema)
+      )(data).pipe(Effect.mapError(storageError));
+
       const [row] = yield* query(
         "INSERT INTO inbox_batches (body) VALUES (?) RETURNING seq, body",
         [body]
@@ -85,6 +78,7 @@ export const inboxStoreLayer = (query: InboxQuery) => {
         "SELECT seq, body FROM inbox_batches WHERE seq > ? ORDER BY seq LIMIT 101",
         [since]
       );
+
       const changes = [];
 
       for (const row of rows.slice(0, 100)) {
@@ -98,4 +92,21 @@ export const inboxStoreLayer = (query: InboxQuery) => {
       };
     }),
   });
+};
+
+export const inboxD1Layer = (database: Pick<D1Database, "prepare">) => {
+  const query = (sql: string, values: readonly (string | number)[]) =>
+    Effect.tryPromise({
+      catch: storageError,
+      try: () =>
+        database
+          .prepare(sql)
+          .bind(...values)
+          .all(),
+    }).pipe(
+      Effect.flatMap((result) => decodeRows(result.results)),
+      Effect.mapError(storageError)
+    );
+
+  return inboxStoreLayer(query);
 };

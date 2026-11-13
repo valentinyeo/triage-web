@@ -4,4 +4,9 @@ import { remoteIngest, remoteSnapshot, remoteSync } from "./inbox.js";
 
 export { capabilities } from "@triage-web/core";
 
-export const commandCapabilities = [inspectFile, remoteIngest, remoteSnapshot, remoteSync] as const;
+export const commandCapabilities = [
+  inspectFile,
+  remoteIngest,
+  remoteSnapshot,
+  remoteSync,
+] as const;

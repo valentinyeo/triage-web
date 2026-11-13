@@ -24,11 +24,12 @@ export default Alchemy.Stack(
     const { database } = yield* DatabaseVendor.pipe(
       Effect.provide(D1Vendor({ id: "Inbox" }))
     );
+
     const api = yield* Cloudflare.Worker("InboxApi", {
+      domain: "triage-web-api.yeoux.net",
+      env: { INBOX: database, INGEST_TOKEN: Config.Redacted("INGEST_TOKEN") },
       main: "../api/src/worker.ts",
       name: "triage-web-api",
-      domain: "triage-web-api.yeoux.net",
-      env: { INBOX: database, INGEST_TOKEN: Config.redacted("INGEST_TOKEN") },
       workersDev: false,
     });
 

@@ -1,10 +1,18 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "plugins": [{
-      "name": "@effect/language-service",
-      "allowedUnstableApis": ["@effect/vitest", "effect/http/HttpRouter", "effect/http-api/HttpApiBuilder", "effect/rpc/RpcServer", "effect/rpc/RpcSerialization"]
-    }]
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "allowedUnstableApis": [
+          "@effect/vitest",
+          "effect/http/HttpRouter",
+          "effect/http-api/HttpApiBuilder",
+          "effect/rpc/RpcServer",
+          "effect/rpc/RpcSerialization"
+        ]
+      }
+    ]
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "*.config.ts"]
 }

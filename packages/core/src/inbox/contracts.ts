@@ -17,7 +17,9 @@ export class InboxError extends Schema.TaggedError<
   code: Schema.Literals(["storage", "invalid_cursor", "transport"]),
 }) {}
 
-export const SequenceSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
+export const SequenceSchema = Schema.Int.check(
+  Schema.isGreaterThanOrEqualTo(0)
+);
 
 export const InboxDataSchema = Schema.Struct({
   actions: Schema.Array(ActionSchema),

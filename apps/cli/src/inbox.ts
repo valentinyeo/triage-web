@@ -17,26 +17,39 @@ const transportError = () => new InboxError({ code: "transport" });
 const remoteStore = Layer.effect(
   InboxStore,
   Effect.gen(function* remoteStore() {
-    const baseUrl = yield* Config.string("TRIAGE_WEB_URL").pipe(
+    const baseUrl = yield* Config.String("TRIAGE_WEB_URL").pipe(
       Config.withDefault("https://triage-web-api.yeoux.net")
     );
-    const token = yield* Config.redacted("INGEST_TOKEN");
+
+    const token = yield* Config.Redacted("INGEST_TOKEN");
+
     const url = yield* Effect.try({
       catch: transportError,
       try: () => new URL(baseUrl),
     });
 
-    if (url.protocol !== "https:" || url.username !== "" || url.password !== "") {
+    if (
+      url.protocol !== "https:" ||
+      url.username !== "" ||
+      url.password !== ""
+    ) {
       return yield* transportError();
     }
 
     const call = <A>(name: string, body: string, output: Schema.Decoder<A>) =>
       Effect.gen(function* callRemote() {
         const client = yield* HttpClient.HttpClient;
-        const request = HttpClientRequest.post(new URL(`/api/${name}`, url).href).pipe(
-          HttpClientRequest.setHeader("authorization", `Bearer ${Redacted.value(token)}`),
+
+        const request = HttpClientRequest.post(
+          new URL(`/api/${name}`, url).href
+        ).pipe(
+          HttpClientRequest.setHeader(
+            "authorization",
+            `Bearer ${Redacted.value(token)}`
+          ),
           HttpClientRequest.bodyText(body, "application/json")
         );
+
         const response = yield* client.execute(request);
 
         if (response.status !== 200) {
@@ -45,15 +58,19 @@ const remoteStore = Layer.effect(
 
         return yield* Schema.decodeUnknownEffect(output)(yield* response.json);
       }).pipe(
-        Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }),
+        Effect.provideService(FetchHttpClient.RequestInit, {
+          redirect: "error",
+        }),
         Effect.provide(FetchHttpClient.layer),
         Effect.mapError(transportError)
       );
 
     return InboxStore.of({
-      ingest: (data) => call("ingest", JSON.stringify(data), ingestContract.output),
+      ingest: (data) =>
+        call("ingest", JSON.stringify(data), ingestContract.output),
       snapshot: () => call("snapshot", "{}", snapshotContract.output),
-      sync: (since) => call("sync", JSON.stringify({ since }), syncContract.output),
+      sync: (since) =>
+        call("sync", JSON.stringify({ since }), syncContract.output),
     });
   }).pipe(Effect.mapError(transportError))
 );

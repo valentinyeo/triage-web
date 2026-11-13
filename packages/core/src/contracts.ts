@@ -10,7 +10,11 @@ export { NoPath } from "./no-path.js";
 
 export { UnknownPage } from "./unknown-page.js";
 
-export { ingestContract, snapshotContract, syncContract } from "./inbox/contracts.js";
+export {
+  ingestContract,
+  snapshotContract,
+  syncContract,
+} from "./inbox/contracts.js";
 
 const ContentKind = Schema.Literals(["law", "skill", "lore", "prompt"]);
 

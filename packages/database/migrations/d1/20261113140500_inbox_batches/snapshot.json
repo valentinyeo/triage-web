@@ -2,9 +2,7 @@
   "version": "7",
   "dialect": "sqlite",
   "id": "0524a4ae-7a93-45d2-87a1-c336b3495c22",
-  "prevIds": [
-    "b1cdaa14-7896-4d5e-9502-b081f9a783c8"
-  ],
+  "prevIds": ["b1cdaa14-7896-4d5e-9502-b081f9a783c8"],
   "ddl": [
     {
       "name": "actions",
@@ -1407,147 +1405,105 @@
     {
       "table": "actions",
       "name": "actions_pk",
-      "columns": [
-        "kind",
-        "account",
-        "thread_id"
-      ],
+      "columns": ["kind", "account", "thread_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "messages",
       "name": "messages_pk",
-      "columns": [
-        "source",
-        "account",
-        "thread_id",
-        "position"
-      ],
+      "columns": ["source", "account", "thread_id", "position"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "rank_archive",
       "name": "rank_archive_pk",
-      "columns": [
-        "account",
-        "thread_id"
-      ],
+      "columns": ["account", "thread_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "rank_defer",
       "name": "rank_defer_pk",
-      "columns": [
-        "account",
-        "thread_id"
-      ],
+      "columns": ["account", "thread_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "rank_label",
       "name": "rank_label_pk",
-      "columns": [
-        "account",
-        "thread_id"
-      ],
+      "columns": ["account", "thread_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "source_health",
       "name": "source_health_pk",
-      "columns": [
-        "source",
-        "account"
-      ],
+      "columns": ["source", "account"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "topic_members",
       "name": "topic_members_pk",
-      "columns": [
-        "topic_id",
-        "position"
-      ],
+      "columns": ["topic_id", "position"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "topic_summary_people",
       "name": "topic_summary_people_pk",
-      "columns": [
-        "topic_id",
-        "position"
-      ],
+      "columns": ["topic_id", "position"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "topic_summary_sources",
       "name": "topic_summary_sources_pk",
-      "columns": [
-        "topic_id",
-        "position"
-      ],
+      "columns": ["topic_id", "position"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "inbox_items",
       "name": "inbox_items_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "run_logs",
       "name": "run_logs_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "runs",
       "name": "runs_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "todos",
       "name": "todos_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "topic_summaries",
       "name": "topic_summaries_pk",
-      "columns": [
-        "topic_id"
-      ],
+      "columns": ["topic_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "topics",
       "name": "topics_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1656,9 +1612,7 @@
     {
       "table": "inbox_batches",
       "name": "inbox_batches_pk",
-      "columns": [
-        "seq"
-      ],
+      "columns": ["seq"],
       "nameExplicit": false,
       "entityType": "pks"
     }

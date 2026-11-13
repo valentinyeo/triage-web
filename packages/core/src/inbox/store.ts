@@ -8,7 +8,10 @@ export class InboxStore extends Context.Service<
   {
     readonly ingest: (
       data: InboxData
-    ) => Effect.Effect<{ readonly itemCount: number; readonly seq: number }, InboxError>;
+    ) => Effect.Effect<
+      { readonly itemCount: number; readonly seq: number },
+      InboxError
+    >;
     readonly snapshot: () => Effect.Effect<Snapshot, InboxError>;
     readonly sync: (since: number) => Effect.Effect<Sync, InboxError>;
   }

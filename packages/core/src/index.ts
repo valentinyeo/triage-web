@@ -18,7 +18,12 @@ export {
 
 export { InboxStore } from "./inbox/store.js";
 
-export { ingest, snapshot, sync, inboxCapabilities } from "./inbox/capabilities.js";
+export {
+  ingest,
+  snapshot,
+  sync,
+  inboxCapabilities,
+} from "./inbox/capabilities.js";
 
 export { FileInspector } from "./file-inspector.js";
 

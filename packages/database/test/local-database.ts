@@ -16,14 +16,14 @@ export const migrateLocalDatabase = (
     const path = yield* Path.Path;
     const migrationRoot = databaseMigrationDirectory("d1");
 
-    const directories = (yield* fileSystem.readDirectory(
-      migrationRoot
-    )).toSorted();
+    const directories = (yield* fileSystem
+      .readDirectory(migrationRoot)
+      .pipe(Effect.mapError(localDatabaseError))).toSorted();
 
     for (const directory of directories) {
-      const migration = yield* fileSystem.readFileString(
-        path.resolve(migrationRoot, directory, "migration.sql")
-      );
+      const migration = yield* fileSystem
+        .readFileString(path.resolve(migrationRoot, directory, "migration.sql"))
+        .pipe(Effect.mapError(localDatabaseError));
 
       yield* Effect.sync(() => {
         database.exec(migration);

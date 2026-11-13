@@ -3,6 +3,8 @@ import type { Layer } from "effect";
 import { Effect, Match, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
 
+import { asApprovalFlag, asHandler, asSchemaType } from "./casts.js";
+import type { AnyHandler } from "./casts.js";
 import { discoverCatalog, toCatalog, toTypeScript } from "./catalog-model.js";
 import type { Catalog } from "./catalog-model.js";
 import { defineContract, failureSchemaOf } from "./contract.js";
@@ -190,12 +192,7 @@ export const invokerFor = <const Caps extends readonly AnyCapability[]>(
         );
       }
 
-      // SAFETY: `AnyCapability` erased this capability's requirements to `unknown`; they are a subset of `RequirementsOf<Caps>`, which `context` carries. The input is decoded by its schema first.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- projection boundary erases the handler type; RequirementsOf<Caps> restores it.
-      const run = item.handler as (
-        // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the sandbox decodes the input with the capability schema before this handler runs.
-        input: unknown
-      ) => Effect.Effect<unknown, unknown, RequirementsOf<Caps>>;
+      const run = asHandler<AnyHandler<RequirementsOf<Caps>>>(item.handler);
 
       const encodeOutput = Schema.encodeUnknownEffect(item.contract.output);
 
@@ -285,9 +282,7 @@ export const toExecuteCapability = <
   );
 
   const hasApproval = capabilities.some((item) => item.contract.needsApproval);
-  // SAFETY: Caps preserves the literal approval flag for the generated capability, and `some` over the same array computes exactly that flag.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- some over the same array computes the literal approval flag Caps carries.
-  const needsApproval = hasApproval as NeedsApprovalOf<Caps>;
+  const needsApproval = asApprovalFlag<NeedsApprovalOf<Caps>>(hasApproval);
 
   const executeContract = defineContract("execute", {
     annotations: {
@@ -338,9 +333,7 @@ export const toExecuteCapability = <
 
       return {
         logs: run.logs,
-        // SAFETY: every Sandbox implementation must JSON-round-trip a successful result before crossing this boundary.
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every Sandbox JSON-round-trips a successful result before this boundary.
-        result: run.result as typeof ExecuteResult.Type.result,
+        result: asSchemaType<typeof ExecuteResult.Type.result>(run.result),
         toolCalls: run.toolCalls ?? [],
         truncated: run.truncated ?? false,
       };

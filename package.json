@@ -11,7 +11,6 @@
     "check": "pnpm run lockfile:check && turbo run typecheck typecheck-scripts && ultracite check && oxfmt --check .",
     "cli": "turbo run build --filter=@triage-web/cli && node apps/cli/dist/cli.js",
     "dev": "pnpm --filter @triage-web/web dev",
-    "env:check": "varlock load",
     "fix": "ultracite fix && oxfmt .",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -46,7 +45,6 @@
     "turbo": "2.11.10",
     "typescript": "7.0.2",
     "ultracite": "8.1.1",
-    "varlock": "1.24.0",
     "vitest": "5.1.0"
   },
   "devEngines": {

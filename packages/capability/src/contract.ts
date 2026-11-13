@@ -3,6 +3,7 @@ import type { Effect } from "effect";
 
 import { ApprovalDenied } from "./approval-denied.js";
 import type { Approval } from "./approval.js";
+import { asFailureSchema } from "./casts.js";
 
 export interface Annotations {
   readonly readOnly: boolean;
@@ -268,7 +269,5 @@ export const failureSchemaOf = <
     ? Schema.Union([contract.failure, ApprovalDenied])
     : contract.failure;
 
-  // SAFETY: the runtime branch preserves the exact schema members represented by the literal `NeedsApproval` type supplied by the contract.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the runtime branch matches the literal NeedsApproval type the contract supplies.
-  return schema as FailureSchemaOf<Failure, NeedsApproval>;
+  return asFailureSchema<Failure, NeedsApproval>(schema);
 };

@@ -170,7 +170,7 @@ describe("no-comments rule", () => {
     expect(remaining).toBe(0);
   });
 
-  it("keeps a SAFETY invariant on one line", () => {
+  it("removes a SAFETY comment, which is no longer an allowance", () => {
     const { fixed, remaining } = lintFixed(
       "safety.ts",
       [
@@ -182,9 +182,8 @@ describe("no-comments rule", () => {
       ].join("\n")
     );
 
-    expect(fixed).toContain(
-      "// SAFETY: the value above is a number literal, so the assertion cannot lie.\nexport const narrow"
-    );
+    expect(fixed).not.toContain("SAFETY");
+    expect(fixed).toContain("export const narrow = wide as number;");
     expect(remaining).toBe(0);
   });
 

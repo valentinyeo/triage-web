@@ -10,6 +10,7 @@ import {
 import { Argument, Command, Flag, Prompt } from "effect/cli";
 
 import { Approval, ApprovalDenied } from "./approval.js";
+import { asHandler, asNever } from "./casts.js";
 import type {
   AnyCapability,
   FailureOf,
@@ -18,6 +19,14 @@ import type {
   PlainSchema,
   RequirementsOf as CapabilityRequirementsOf,
 } from "./contract.js";
+
+type CommandHandler<C extends AnyCapability> = (
+  input: InputOf<C>["Type"]
+) => Effect.Effect<
+  OutputOf<C>["Type"],
+  FailureOf<C>["Type"],
+  CapabilityRequirementsOf<C>
+>;
 
 export interface ToCommandOptions<Output> {
   readonly name?: string | undefined;
@@ -95,9 +104,7 @@ const describe = (field: PlainSchema): FieldSpec => {
 
 const jsonFlag = (name: string, field: PlainSchema) =>
   Flag.String(name).pipe(
-    // SAFETY: a JSON-string flag decoded by the field's own schema. `withSchema` wants a codec with the CLI environment as its services; a plain field schema needs none, which `never` satisfies.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a plain field schema needs no CLI services, which never satisfies.
-    Flag.withSchema(Schema.fromJsonString(field) as never),
+    Flag.withSchema(asNever(Schema.fromJsonString(field))),
     Flag.withMetavar("JSON")
   );
 
@@ -128,9 +135,7 @@ const flagFor = (name: string, field: PlainSchema): Flag.Flag<unknown> => {
 
 const schemaArgument = (name: string, field: PlainSchema, metavar: string) =>
   Argument.String(name).pipe(
-    // SAFETY: the string argument is decoded by its field schema, which has no CLI services.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `PlainSchema` has no requirements, so the CLI environment satisfies the codec.
-    Argument.withSchema(Schema.fromJsonString(field) as never),
+    Argument.withSchema(asNever(Schema.fromJsonString(field))),
     Argument.withMetavar(metavar)
   );
 
@@ -263,15 +268,7 @@ export const toCommand = <C extends AnyCapability>(
   const decodeInput = Schema.decodeUnknownEffect(contract.input);
   const encodeOutput = Schema.encodeEffect(contract.output);
 
-  // SAFETY: `C extends Any` widens the handler's channels to `unknown`; the extractors recover the concrete ones from `C`.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- projection boundary erases the handler channels; the C extractors restore them.
-  const run = capability.handler as (
-    input: InputOf<C>["Type"]
-  ) => Effect.Effect<
-    OutputOf<C>["Type"],
-    FailureOf<C>["Type"],
-    CapabilityRequirementsOf<C>
-  >;
+  const run = asHandler<CommandHandler<C>>(capability.handler);
 
   return Command.make(
     options?.name ?? contract.name,
@@ -290,7 +287,6 @@ export const toCommand = <C extends AnyCapability>(
           ? promptApproval(JSON.stringify(input))
           : Approval.denyAll;
 
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Decoded through `contract.input`, whose Type `C` makes precise.
       const output = yield* run(input).pipe(
         Effect.provide(yes === true ? Approval.allowAll : approval)
       );

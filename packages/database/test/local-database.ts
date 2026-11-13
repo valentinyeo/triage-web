@@ -15,6 +15,7 @@ export const migrateLocalDatabase = (
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const migrationRoot = databaseMigrationDirectory("d1");
+
     const directories = (yield* fileSystem.readDirectory(
       migrationRoot
     )).toSorted();

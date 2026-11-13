@@ -66,7 +66,7 @@ it.layer(NodeServices.layer)("inbox D1 schema", (test) => {
         );
 
         const names = results.flatMap((result) =>
-          result.values.flat().map((value) => String(value))
+          result.values.flat().map(String)
         );
 
         expect(names).toEqual([...expectedTables].toSorted());

@@ -30,5 +30,11 @@ jobs:
         run: corepack enable && corepack prepare pnpm@11.3.0 --activate
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Restore stack state
+        uses: actions/cache@v4
+        with:
+          path: apps/infra/.alchemy/state
+          key: alchemy-state-production-${{ github.run_id }}
+          restore-keys: alchemy-state-production-
       - name: Deploy the stack
         run: pnpm --filter @triage-web/infra exec alchemy deploy --yes --stage production

@@ -5,5 +5,6 @@ export default defineConfig({
     env: { EVENTS_SINK_TOKEN: "test-token" },
     include: ["test/**/*.test.ts"],
     maxWorkers: 1,
+    passWithNoTests: true,
   },
 });

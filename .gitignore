@@ -5,6 +5,7 @@ coverage/
 .rat/
 **/.alchemy/bundles/
 **/.alchemy/local/
+**/.alchemy/state/
 **/.alchemy/log/
 **/.alchemy/version-check.json
 .pi/notes-bridge/

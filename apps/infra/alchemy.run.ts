@@ -1,15 +1,14 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
+import { localState } from "alchemy/State/LocalState";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-
-import { triageWebState } from "./src/state-store.js";
 
 export default Alchemy.Stack(
   "TriageWeb",
   {
     providers: Layer.mergeAll(Cloudflare.providers()),
-    state: triageWebState(),
+    state: localState(),
   },
   Effect.gen(function* stack() {
     const website = yield* Cloudflare.Website.Foldkit("Website", {

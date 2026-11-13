@@ -18,6 +18,7 @@ const storedRowError = (cause: unknown) =>
 
 const expectedTables = [
   "actions",
+  "inbox_batches",
   "inbox_items",
   "messages",
   "rank_archive",
@@ -26,6 +27,7 @@ const expectedTables = [
   "run_logs",
   "runs",
   "source_health",
+  "sqlite_sequence",
   "todos",
   "topic_members",
   "topic_summaries",

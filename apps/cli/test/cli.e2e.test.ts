@@ -21,6 +21,19 @@ describe("triage-web cli", () => {
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("triage-web");
+    expect(result.stdout).toContain("ingest");
+    expect(result.stdout).toContain("snapshot");
+    expect(result.stdout).toContain("sync");
+  });
+
+  it("requires the ingest secret for inbox reads", () => {
+    const result = spawnSync(process.execPath, [cliPath, "snapshot"], {
+      encoding: "utf-8",
+      env: { ...process.env, INGEST_TOKEN: undefined },
+    });
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("transport");
   });
 
   it("reports file stats through the stats command", () => {

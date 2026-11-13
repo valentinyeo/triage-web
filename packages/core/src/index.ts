@@ -1,5 +1,25 @@
 export { AppConfig } from "./app-config.js";
 
+export {
+  InboxDataSchema,
+  InboxError,
+  InboxVersionSchema,
+  SequenceSchema,
+  SnapshotSchema,
+  SyncSchema,
+  ingestContract,
+  snapshotContract,
+  syncContract,
+  type InboxData,
+  type InboxVersion,
+  type Snapshot,
+  type Sync,
+} from "./inbox/contracts.js";
+
+export { InboxStore } from "./inbox/store.js";
+
+export { ingest, snapshot, sync, inboxCapabilities } from "./inbox/capabilities.js";
+
 export { FileInspector } from "./file-inspector.js";
 
 export {

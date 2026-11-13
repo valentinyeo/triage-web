@@ -18,6 +18,16 @@
       "types": "./src/contracts.ts",
       "import": "./dist/contracts.js",
       "default": "./dist/contracts.js"
+    },
+    "./inbox/model": {
+      "types": "./src/inbox/model.ts",
+      "import": "./dist/inbox/model.js",
+      "default": "./dist/inbox/model.js"
+    },
+    "./inbox/redact": {
+      "types": "./src/inbox/redact.ts",
+      "import": "./dist/inbox/redact.js",
+      "default": "./dist/inbox/redact.js"
     }
   },
   "scripts": {

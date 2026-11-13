@@ -1,0 +1,780 @@
+{
+  "archive": [
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-10T19:57:26.461Z",
+      "thread_id": "thread-1"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-10T23:33:05.193Z",
+      "thread_id": "thread-2"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-10T23:33:10.563Z",
+      "thread_id": "thread-3"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-11T00:59:50.191Z",
+      "thread_id": "thread-4"
+    },
+    {
+      "account": "whatsapp",
+      "at": "2026-11-11T18:00:42.165Z",
+      "thread_id": "thread-5"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-11T01:10:05.498Z",
+      "thread_id": "thread-6"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T01:12:42.852Z",
+      "thread_id": "thread-7"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T01:12:59.204Z",
+      "thread_id": "thread-8"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T01:13:00.486Z",
+      "thread_id": "thread-9"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T11:57:05.491Z",
+      "thread_id": "thread-10"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T11:57:06.069Z",
+      "thread_id": "thread-11"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:05:40.137Z",
+      "thread_id": "thread-12"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T12:05:51.329Z",
+      "thread_id": "thread-13"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:22:53.352Z",
+      "thread_id": "thread-14"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:22:57.068Z",
+      "thread_id": "thread-15"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:24:20.448Z",
+      "thread_id": "thread-16"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:26:42.533Z",
+      "thread_id": "thread-17"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:27:12.791Z",
+      "thread_id": "thread-18"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:27:32.580Z",
+      "thread_id": "thread-19"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:27:49.693Z",
+      "thread_id": "thread-20"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:27:51.343Z",
+      "thread_id": "thread-21"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:27:52.674Z",
+      "thread_id": "thread-22"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:29:38.021Z",
+      "thread_id": "thread-23"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:29:40.009Z",
+      "thread_id": "thread-24"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:52:53.215Z",
+      "thread_id": "thread-25"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:52:53.217Z",
+      "thread_id": "thread-26"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:52:53.211Z",
+      "thread_id": "thread-27"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T12:40:44.733Z",
+      "thread_id": "thread-28"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:40:44.737Z",
+      "thread_id": "thread-29"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.737Z",
+      "thread_id": "thread-30"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.735Z",
+      "thread_id": "thread-31"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.744Z",
+      "thread_id": "thread-32"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T12:40:44.745Z",
+      "thread_id": "thread-33"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:40:44.746Z",
+      "thread_id": "thread-34"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.748Z",
+      "thread_id": "thread-35"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.748Z",
+      "thread_id": "thread-36"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:40:44.745Z",
+      "thread_id": "thread-37"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.746Z",
+      "thread_id": "thread-38"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.753Z",
+      "thread_id": "thread-39"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.755Z",
+      "thread_id": "thread-40"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.749Z",
+      "thread_id": "thread-41"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.750Z",
+      "thread_id": "thread-42"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.751Z",
+      "thread_id": "thread-43"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.754Z",
+      "thread_id": "thread-44"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.756Z",
+      "thread_id": "thread-45"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.756Z",
+      "thread_id": "thread-46"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:40:44.754Z",
+      "thread_id": "thread-47"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T12:40:44.755Z",
+      "thread_id": "thread-48"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.801Z",
+      "thread_id": "thread-49"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T12:40:44.801Z",
+      "thread_id": "thread-50"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T12:40:44.803Z",
+      "thread_id": "thread-51"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T12:44:14.822Z",
+      "thread_id": "thread-52"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T12:44:14.819Z",
+      "thread_id": "thread-53"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T12:45:16.624Z",
+      "thread_id": "thread-54"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T12:46:02.009Z",
+      "thread_id": "thread-55"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:46:58.076Z",
+      "thread_id": "thread-56"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:47:02.290Z",
+      "thread_id": "thread-57"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T12:47:03.731Z",
+      "thread_id": "thread-58"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.058Z",
+      "thread_id": "thread-59"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:00:57.042Z",
+      "thread_id": "thread-60"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.026Z",
+      "thread_id": "thread-61"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.043Z",
+      "thread_id": "thread-62"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.028Z",
+      "thread_id": "thread-63"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.055Z",
+      "thread_id": "thread-64"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.030Z",
+      "thread_id": "thread-65"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.050Z",
+      "thread_id": "thread-66"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:00:57.032Z",
+      "thread_id": "thread-67"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T16:16:35.648Z",
+      "thread_id": "thread-68"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T13:01:55.639Z",
+      "thread_id": "thread-69"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T13:01:55.641Z",
+      "thread_id": "thread-70"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T13:01:55.641Z",
+      "thread_id": "thread-71"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:29.571Z",
+      "thread_id": "thread-72"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:29.579Z",
+      "thread_id": "thread-73"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:29.586Z",
+      "thread_id": "thread-74"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:29.575Z",
+      "thread_id": "thread-75"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:29.584Z",
+      "thread_id": "thread-76"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:29.581Z",
+      "thread_id": "thread-77"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:29.596Z",
+      "thread_id": "thread-78"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:29.594Z",
+      "thread_id": "thread-79"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:29.597Z",
+      "thread_id": "thread-80"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:29.614Z",
+      "thread_id": "thread-81"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T13:02:34.702Z",
+      "thread_id": "thread-82"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T13:02:34.723Z",
+      "thread_id": "thread-83"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T13:02:55.172Z",
+      "thread_id": "thread-84"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:55.179Z",
+      "thread_id": "thread-85"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T13:02:55.194Z",
+      "thread_id": "thread-86"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:55.191Z",
+      "thread_id": "thread-87"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:55.201Z",
+      "thread_id": "thread-88"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T13:02:55.194Z",
+      "thread_id": "thread-89"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:55.204Z",
+      "thread_id": "thread-90"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-11T13:02:55.202Z",
+      "thread_id": "thread-91"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T13:02:55.205Z",
+      "thread_id": "thread-92"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T13:02:55.206Z",
+      "thread_id": "thread-93"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T13:04:45.159Z",
+      "thread_id": "thread-94"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T13:04:54.537Z",
+      "thread_id": "thread-95"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T13:05:10.526Z",
+      "thread_id": "thread-96"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T13:06:03.572Z",
+      "thread_id": "thread-97"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T13:06:07.778Z",
+      "thread_id": "thread-98"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T13:06:17.279Z",
+      "thread_id": "thread-99"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T13:06:20.814Z",
+      "thread_id": "thread-100"
+    },
+    {
+      "account": "account5@example.invalid",
+      "at": "2026-11-11T13:08:23.802Z",
+      "thread_id": "thread-101"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T16:16:35.627Z",
+      "thread_id": "thread-102"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T16:16:35.624Z",
+      "thread_id": "thread-103"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T18:27:33.571Z",
+      "thread_id": "thread-104"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T20:18:40.013Z",
+      "thread_id": "thread-105"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:30:24.891Z",
+      "thread_id": "thread-106"
+    },
+    {
+      "account": "whatsapp",
+      "at": "2026-11-11T18:39:35.156Z",
+      "thread_id": "thread-107"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:40:49.975Z",
+      "thread_id": "thread-108"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:41:12.806Z",
+      "thread_id": "thread-109"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:41:18.331Z",
+      "thread_id": "thread-110"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T18:42:48.361Z",
+      "thread_id": "thread-111"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T18:42:50.841Z",
+      "thread_id": "thread-112"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T18:44:31.676Z",
+      "thread_id": "thread-113"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T18:44:40.801Z",
+      "thread_id": "thread-114"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T18:44:41.561Z",
+      "thread_id": "thread-115"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T18:44:42.331Z",
+      "thread_id": "thread-116"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:46:53.640Z",
+      "thread_id": "thread-117"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T18:47:29.976Z",
+      "thread_id": "thread-118"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:47:33.397Z",
+      "thread_id": "thread-119"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:47:42.729Z",
+      "thread_id": "thread-120"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T18:49:56.844Z",
+      "thread_id": "thread-121"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T18:50:28.010Z",
+      "thread_id": "thread-122"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T18:50:32.866Z",
+      "thread_id": "thread-123"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T18:51:00.379Z",
+      "thread_id": "thread-124"
+    },
+    {
+      "account": "fireflies",
+      "at": "2026-11-11T18:52:46.819Z",
+      "thread_id": "thread-125"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-11T18:53:08.060Z",
+      "thread_id": "thread-126"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T20:18:48.784Z",
+      "thread_id": "thread-127"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T20:18:53.669Z",
+      "thread_id": "thread-128"
+    },
+    {
+      "account": "whatsapp",
+      "at": "2026-11-12T09:33:58.739Z",
+      "thread_id": "thread-129"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-12T09:34:43.334Z",
+      "thread_id": "thread-130"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-12T09:52:00.353Z",
+      "thread_id": "thread-131"
+    },
+    {
+      "account": "todo",
+      "at": "2026-11-12T09:52:02.796Z",
+      "thread_id": "thread-132"
+    }
+  ],
+  "labels": [
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-10T19:12:46.201Z",
+      "label": "now",
+      "thread_id": "thread-15"
+    },
+    {
+      "account": "account3@example.invalid",
+      "at": "2026-11-10T19:44:29.165Z",
+      "label": "now",
+      "thread_id": "thread-16"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-10T19:44:27.130Z",
+      "label": "now",
+      "thread_id": "thread-10"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-10T19:44:28.971Z",
+      "label": "now",
+      "thread_id": "thread-1"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-10T19:47:13.333Z",
+      "label": "now",
+      "thread_id": "thread-133"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-10T23:33:03.518Z",
+      "label": "now",
+      "thread_id": "thread-2"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-10T23:33:06.909Z",
+      "label": "now",
+      "thread_id": "thread-3"
+    },
+    {
+      "account": "hypertask",
+      "at": "2026-11-11T00:59:46.210Z",
+      "label": "now",
+      "thread_id": "thread-4"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T01:01:26.364Z",
+      "label": "now",
+      "thread_id": "thread-11"
+    },
+    {
+      "account": "whatsapp",
+      "at": "2026-11-11T01:08:44.542Z",
+      "label": "now",
+      "thread_id": "thread-5"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T01:12:47.512Z",
+      "label": "now",
+      "thread_id": "thread-9"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T01:12:55.452Z",
+      "label": "now",
+      "thread_id": "thread-8"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T01:13:13.922Z",
+      "label": "now",
+      "thread_id": "thread-60"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "at": "2026-11-11T01:14:18.024Z",
+      "label": "now",
+      "thread_id": "thread-134"
+    },
+    {
+      "account": "topic",
+      "at": "2026-11-11T12:59:17.712Z",
+      "label": "now",
+      "thread_id": "thread-135"
+    },
+    {
+      "account": "case",
+      "at": "2026-11-11T13:25:45.713Z",
+      "label": "now",
+      "thread_id": "thread-136"
+    },
+    {
+      "account": "topic",
+      "at": "2026-11-11T16:22:51Z",
+      "label": "now",
+      "thread_id": "thread-137"
+    },
+    {
+      "account": "account4@example.invalid",
+      "at": "2026-11-11T18:28:47.335Z",
+      "label": "noise",
+      "thread_id": "thread-112"
+    },
+    {
+      "account": "account1@example.invalid",
+      "at": "2026-11-11T18:30:07.485Z",
+      "label": "noise",
+      "thread_id": "thread-111"
+    }
+  ]
+}

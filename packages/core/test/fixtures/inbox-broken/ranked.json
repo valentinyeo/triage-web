@@ -1,0 +1,38 @@
+{
+  "errors": [],
+  "items": [
+    {
+      "account": "workspace1.slack.com",
+      "band": "likely",
+      "category": "person_waiting",
+      "confidence": 0.74,
+      "from": "Person 1",
+      "last_message_at": "2026-11-12T16:33:12Z",
+      "needs_reply": 0.76,
+      "noise": 0.28,
+      "score": 86.3,
+      "source": "slack",
+      "subject": "subject 1 (redacted)",
+      "thread_id": "thread-1",
+      "unread": null,
+      "url": "https://example.invalid/1",
+      "why": "why 1 (redacted)"
+    },
+    {
+      "account": "workspace1.slack.com",
+      "band": "likely",
+      "category": "person_waiting",
+      "confidence": 0.74,
+      "from": "Person 1",
+      "last_message_at": "2026-11-12T16:33:12Z",
+      "needs_reply": 0.76,
+      "noise": 0.28,
+      "source": "slack",
+      "subject": "subject 2 (redacted)",
+      "thread_id": "thread-2",
+      "unread": null,
+      "url": "https://example.invalid/2",
+      "why": "why 2 (redacted)"
+    }
+  ]
+}

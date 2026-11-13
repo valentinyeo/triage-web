@@ -1,0 +1,5567 @@
+{
+  "items": [
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 1 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.86,
+      "last_message_at": "2026-11-13T11:19:58Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.28,
+          "due": null,
+          "from": "Owner",
+          "full": [
+            {
+              "f": "Owner",
+              "t": "2026-11-13T10:20:12Z",
+              "x": "text 2 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-13T10:20:27Z",
+              "x": "text 3 (redacted)"
+            },
+            {
+              "f": "Person 1",
+              "t": "2026-11-13T10:25:41Z",
+              "x": "text 4 (redacted)"
+            },
+            {
+              "f": "Person 1",
+              "t": "2026-11-13T11:19:19Z",
+              "x": "text 5 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-13T11:19:58Z",
+              "x": "text 6 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.69,
+          "last_message_at": "2026-11-13T11:19:58Z",
+          "new": false,
+          "score": 6.4,
+          "source": "slack",
+          "subject": "subject 7 (redacted)",
+          "text": "text 8 (redacted)",
+          "thread_id": "thread-138",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/1"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T09:26:02Z",
+              "x": "text 9 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T09:26:06Z",
+              "x": "text 10 (redacted)"
+            },
+            {
+              "f": "Person 3",
+              "t": "2026-11-13T10:07:52Z",
+              "x": "text 11 (redacted)"
+            },
+            {
+              "f": "Person 3",
+              "t": "2026-11-13T10:10:39Z",
+              "x": "text 12 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.86,
+          "last_message_at": "2026-11-13T10:21:24Z",
+          "new": true,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 14 (redacted)",
+          "thread_id": "thread-139",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/2"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.37,
+          "due": null,
+          "from": "Person 4",
+          "full": [
+            {
+              "f": "Person 5",
+              "t": "2026-11-12T08:28:26Z",
+              "x": "text 15 (redacted)"
+            },
+            {
+              "f": "Person 5",
+              "t": "2026-11-12T13:10:04Z",
+              "x": "text 16 (redacted)"
+            },
+            {
+              "f": "Person 5",
+              "t": "2026-11-12T13:35:45Z",
+              "x": "text 17 (redacted)"
+            },
+            {
+              "f": "Person 4",
+              "t": "2026-11-12T17:00:56Z",
+              "x": "text 18 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.45,
+          "last_message_at": "2026-11-12T17:00:56Z",
+          "new": false,
+          "score": 9.2,
+          "source": "slack",
+          "subject": "subject 19 (redacted)",
+          "text": "text 20 (redacted)",
+          "thread_id": "thread-140",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/3"
+        },
+        {
+          "account": "todo",
+          "act": 0.8,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-12T13:08:51Z",
+              "x": "text 21 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.3,
+          "last_message_at": "2026-11-12T13:08:51Z",
+          "new": true,
+          "score": 40.5,
+          "source": "todo",
+          "subject": "subject 22 (redacted)",
+          "text": "text 23 (redacted)",
+          "thread_id": "thread-141",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/4"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.66,
+          "due": null,
+          "from": "Person 4",
+          "full": [
+            {
+              "f": "Person 4",
+              "t": "2026-11-12T13:06:17Z",
+              "x": "text 24 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.44,
+          "last_message_at": "2026-11-12T13:06:17Z",
+          "new": true,
+          "score": 34.7,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 25 (redacted)",
+          "thread_id": "thread-142",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/5"
+        },
+        {
+          "account": "todo",
+          "act": 0.47,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-12T13:01:17Z",
+              "x": "text 26 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.29,
+          "last_message_at": "2026-11-12T13:01:17Z",
+          "new": true,
+          "score": 25.7,
+          "source": "todo",
+          "subject": "subject 27 (redacted)",
+          "text": "text 28 (redacted)",
+          "thread_id": "thread-143",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/6"
+        },
+        {
+          "account": "fireflies",
+          "act": 0.68,
+          "due": null,
+          "from": "Person 8",
+          "full": [
+            {
+              "f": "Person 8",
+              "t": "2026-11-10T13:40:00Z",
+              "x": "text 29 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.41,
+          "last_message_at": "2026-11-10T13:40:00Z",
+          "new": false,
+          "score": 36.6,
+          "source": "fireflies",
+          "subject": "subject 30 (redacted)",
+          "text": "text 31 (redacted)",
+          "thread_id": "thread-95",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/7"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 100,
+      "source": "case",
+      "subject": "subject 32 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 33 (redacted)",
+        "next_action": "action 34 (redacted)",
+        "people": [
+          {
+            "item": 5,
+            "name": "Person 4",
+            "said": "said 35 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 1",
+            "said": "said 36 (redacted)"
+          },
+          {
+            "item": 2,
+            "name": "Person 3",
+            "said": "said 37 (redacted)"
+          }
+        ],
+        "sources": [1, 2, 5],
+        "what": "what 38 (redacted)",
+        "who_waits": "Person 4",
+        "why_now": "why 39 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-144",
+      "turn": "me",
+      "u": 4,
+      "unread": false,
+      "url": "https://example.invalid/2",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 40 (redacted)",
+      "due": "2026-11-14",
+      "due_why": "due 41 (redacted)",
+      "from": "",
+      "i": 4,
+      "know": 0.58,
+      "last_message_at": "2026-11-13T09:46:10Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T09:46:10Z",
+              "x": "text 42 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.22,
+          "last_message_at": "2026-11-13T09:46:10Z",
+          "new": true,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 43 (redacted)",
+          "thread_id": "thread-145",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/8"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.87,
+          "due": "2026-11-14",
+          "from": "Person 4",
+          "full": [
+            {
+              "f": "Person 4",
+              "t": "2026-11-12T16:33:12Z",
+              "x": "text 44 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.58,
+          "last_message_at": "2026-11-12T16:33:12Z",
+          "new": true,
+          "score": 80,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 45 (redacted)",
+          "thread_id": "thread-146",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/9"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.31,
+          "due": null,
+          "from": "Person 9",
+          "full": [
+            {
+              "f": "Person 9",
+              "t": "2026-11-12T13:21:20Z",
+              "x": "text 46 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.26,
+          "last_message_at": "2026-11-12T13:21:20Z",
+          "new": true,
+          "score": 17.9,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 47 (redacted)",
+          "thread_id": "thread-147",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/10"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-11T21:24:50Z",
+              "x": "text 48 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.47,
+          "last_message_at": "2026-11-11T21:24:50Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 49 (redacted)",
+          "thread_id": "thread-148",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/11"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-11T18:55:18Z",
+              "x": "text 50 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.25,
+          "last_message_at": "2026-11-11T18:55:18Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 51 (redacted)",
+          "thread_id": "thread-128",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/12"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.36,
+          "due": null,
+          "from": "Person 3",
+          "full": [
+            {
+              "f": "Person 1",
+              "t": "2026-11-10T17:13:16Z",
+              "x": "text 52 (redacted)"
+            },
+            {
+              "f": "Person 10",
+              "t": "2026-11-10T17:15:36Z",
+              "x": "text 53 (redacted)"
+            },
+            {
+              "f": "Person 11",
+              "t": "2026-11-10T17:25:37Z",
+              "x": "text 54 (redacted)"
+            },
+            {
+              "f": "Person 10",
+              "t": "2026-11-10T18:18:45Z",
+              "x": "text 55 (redacted)"
+            },
+            {
+              "f": "Person 3",
+              "t": "2026-11-10T20:11:26Z",
+              "x": "text 56 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.57,
+          "last_message_at": "2026-11-10T20:11:26Z",
+          "new": false,
+          "score": 11.7,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 57 (redacted)",
+          "thread_id": "thread-108",
+          "turn": "them",
+          "u": 3,
+          "url": "https://example.invalid/13"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 100,
+      "source": "case",
+      "subject": "subject 13 (redacted)",
+      "summary": {
+        "due": "2026-11-14",
+        "new": "new 58 (redacted)",
+        "next_action": "action 59 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 12",
+            "said": "said 60 (redacted)"
+          },
+          {
+            "item": 2,
+            "name": "Person 4",
+            "said": "said 61 (redacted)"
+          },
+          {
+            "item": 3,
+            "name": "Person 9",
+            "said": "said 62 (redacted)"
+          }
+        ],
+        "sources": [1, 2, 3],
+        "what": "what 63 (redacted)",
+        "who_waits": "Person 4",
+        "why_now": "why 64 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-149",
+      "turn": "me",
+      "u": 4,
+      "unread": false,
+      "url": "https://example.invalid/8",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.92,
+      "case": "case 65 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.83,
+      "last_message_at": "2026-11-13T10:06:55Z",
+      "members": [
+        {
+          "account": "account4@example.invalid",
+          "act": 0.29,
+          "due": null,
+          "from": "person13@example.invalid",
+          "full": [
+            {
+              "f": "person13@example.invalid",
+              "t": "2026-11-13T10:06",
+              "x": "text 66 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.49,
+          "last_message_at": "2026-11-13T10:06:55Z",
+          "new": true,
+          "score": 25.8,
+          "source": "mail",
+          "subject": "subject 67 (redacted)",
+          "text": "text 68 (redacted)",
+          "thread_id": "thread-150",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/14"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.92,
+          "due": null,
+          "from": "person14@example.invalid",
+          "full": [
+            {
+              "f": "person14@example.invalid",
+              "t": "2026-11-13T08:04",
+              "x": "text 69 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.83,
+          "last_message_at": "2026-11-13T08:04:08Z",
+          "new": true,
+          "score": 94,
+          "source": "mail",
+          "subject": "subject 70 (redacted)",
+          "text": "text 71 (redacted)",
+          "thread_id": "thread-151",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/15"
+        },
+        {
+          "account": "todo",
+          "act": 0.83,
+          "due": null,
+          "from": "Person 15",
+          "full": [
+            {
+              "f": "Person 16",
+              "t": "2026-11-11T10:07:39Z",
+              "x": "text 72 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.38,
+          "last_message_at": "2026-11-11T10:07:39Z",
+          "new": false,
+          "score": 34.9,
+          "source": "todo",
+          "subject": "subject 73 (redacted)",
+          "text": "text 74 (redacted)",
+          "thread_id": "thread-152",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/16"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 100,
+      "source": "case",
+      "subject": "subject 75 (redacted)",
+      "summary": {
+        "due": "2026-11-13",
+        "new": "new 76 (redacted)",
+        "next_action": "action 77 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 17",
+            "said": "said 78 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 18",
+            "said": "said 79 (redacted)"
+          }
+        ],
+        "sources": [1],
+        "what": "what 80 (redacted)",
+        "who_waits": "Person 17",
+        "why_now": "why 81 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-153",
+      "turn": "me",
+      "u": 4,
+      "unread": true,
+      "url": "https://example.invalid/15",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 82 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.67,
+      "last_message_at": "2026-11-13T05:17:51Z",
+      "members": [
+        {
+          "account": "account4@example.invalid",
+          "act": 0.53,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-11-13T05:17",
+              "x": "text 83 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.67,
+          "last_message_at": "2026-11-13T05:17:51Z",
+          "new": false,
+          "score": 8.3,
+          "source": "mail",
+          "subject": "subject 84 (redacted)",
+          "text": "text 85 (redacted)",
+          "thread_id": "thread-154",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/17"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.31,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-11-13T05:12",
+              "x": "text 86 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.32,
+          "last_message_at": "2026-11-13T05:12:38Z",
+          "new": false,
+          "score": 3.1,
+          "source": "mail",
+          "subject": "subject 87 (redacted)",
+          "text": "text 88 (redacted)",
+          "thread_id": "thread-155",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/18"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.36,
+          "due": null,
+          "from": "Person 20",
+          "full": [
+            {
+              "f": "Owner",
+              "t": "2026-11-12T13:21:20Z",
+              "x": "text 89 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-12T13:28:12Z",
+              "x": "text 90 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-12T13:28:25Z",
+              "x": "text 91 (redacted)"
+            },
+            {
+              "f": "Person 4",
+              "t": "2026-11-12T13:29:44Z",
+              "x": "text 92 (redacted)"
+            },
+            {
+              "f": "Person 20",
+              "t": "2026-11-12T16:33:12Z",
+              "x": "text 93 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.35,
+          "last_message_at": "2026-11-12T16:33:12Z",
+          "new": false,
+          "score": 7.2,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 94 (redacted)",
+          "thread_id": "thread-131",
+          "turn": "them",
+          "u": 3,
+          "url": "https://example.invalid/19"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 21",
+          "full": [
+            {
+              "f": "Person 21",
+              "t": "2026-11-12T13:20:27Z",
+              "x": "text 95 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.54,
+          "last_message_at": "2026-11-12T13:20:27Z",
+          "new": true,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 96 (redacted)",
+          "thread_id": "thread-156",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/20"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.29,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-11-12T10:29",
+              "x": "text 97 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.35,
+          "last_message_at": "2026-11-12T10:29:45Z",
+          "new": false,
+          "score": 3.6,
+          "source": "mail",
+          "subject": "subject 98 (redacted)",
+          "text": "text 99 (redacted)",
+          "thread_id": "thread-157",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/21"
+        },
+        {
+          "account": "todo",
+          "act": 0.87,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-11T11:32:17Z",
+              "x": "text 100 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.64,
+          "last_message_at": "2026-11-11T11:32:17Z",
+          "new": false,
+          "score": 71.2,
+          "source": "todo",
+          "subject": "subject 101 (redacted)",
+          "text": "text 102 (redacted)",
+          "thread_id": "thread-158",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/22"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.34,
+          "due": null,
+          "from": "Person 21",
+          "full": [
+            {
+              "f": "Person 21",
+              "t": "2026-11-10T15:25:53Z",
+              "x": "text 103 (redacted)"
+            },
+            {
+              "f": "Person 21",
+              "t": "2026-11-10T15:31:00Z",
+              "x": "text 104 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.36,
+          "last_message_at": "2026-11-10T15:31:00Z",
+          "new": false,
+          "score": 17.4,
+          "source": "slack",
+          "subject": "subject 105 (redacted)",
+          "text": "text 106 (redacted)",
+          "thread_id": "thread-52",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/23"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 100,
+      "source": "case",
+      "subject": "subject 107 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 108 (redacted)",
+        "next_action": "action 109 (redacted)",
+        "people": [
+          {
+            "item": 4,
+            "name": "Person 21",
+            "said": "said 110 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 22",
+            "said": "said 111 (redacted)"
+          },
+          {
+            "item": 3,
+            "name": "Person 20",
+            "said": "said 112 (redacted)"
+          }
+        ],
+        "sources": [1, 3, 4],
+        "what": "what 113 (redacted)",
+        "who_waits": "Person 21",
+        "why_now": "why 114 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-159",
+      "turn": "me",
+      "u": 4,
+      "unread": true,
+      "url": "https://example.invalid/20",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 115 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.27,
+      "last_message_at": "2026-11-12T10:06:35Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 21",
+          "full": [
+            {
+              "f": "Person 21",
+              "t": "2026-11-12T10:06:35Z",
+              "x": "text 116 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.27,
+          "last_message_at": "2026-11-12T10:06:35Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 117 (redacted)",
+          "text": "text 118 (redacted)",
+          "thread_id": "thread-160",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/24"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 21",
+          "full": [
+            {
+              "f": "Owner",
+              "t": "2026-11-11T13:12:31Z",
+              "x": "text 119 (redacted)"
+            },
+            {
+              "f": "Person 21",
+              "t": "2026-11-11T13:17:07Z",
+              "x": "text 120 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-11T13:23:47Z",
+              "x": "text 121 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-11T18:03:15Z",
+              "x": "text 122 (redacted)"
+            },
+            {
+              "f": "Person 21",
+              "t": "2026-11-11T19:12:20Z",
+              "x": "text 123 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.26,
+          "last_message_at": "2026-11-11T19:12:20Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 117 (redacted)",
+          "text": "text 124 (redacted)",
+          "thread_id": "thread-105",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/25"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 97,
+      "source": "case",
+      "subject": "subject 117 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 125 (redacted)",
+        "next_action": "action 126 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 21",
+            "said": "said 127 (redacted)"
+          }
+        ],
+        "sources": [1],
+        "what": "what 128 (redacted)",
+        "who_waits": "Person 21",
+        "why_now": "why 129 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-161",
+      "turn": "me",
+      "u": 4,
+      "unread": false,
+      "url": "https://example.invalid/25",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 130 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.57,
+      "last_message_at": "2026-11-12T09:58:42Z",
+      "members": [
+        {
+          "account": "account4@example.invalid",
+          "act": 0.26,
+          "due": null,
+          "from": "person13@example.invalid",
+          "full": [
+            {
+              "f": "person13@example.invalid",
+              "t": "2026-11-12T09:58",
+              "x": "text 131 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.47,
+          "last_message_at": "2026-11-12T09:58:42Z",
+          "new": false,
+          "score": 20,
+          "source": "mail",
+          "subject": "subject 132 (redacted)",
+          "text": "text 133 (redacted)",
+          "thread_id": "thread-162",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/26"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.9,
+          "due": null,
+          "from": "person14@example.invalid",
+          "full": [
+            {
+              "f": "person14@example.invalid",
+              "t": "2026-11-12T08:43",
+              "x": "text 134 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.57,
+          "last_message_at": "2026-11-12T08:43:28Z",
+          "new": false,
+          "score": 94,
+          "source": "mail",
+          "subject": "subject 135 (redacted)",
+          "text": "text 136 (redacted)",
+          "thread_id": "thread-163",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/27"
+        },
+        {
+          "account": "fireflies",
+          "act": 0.74,
+          "due": null,
+          "from": "Person 8",
+          "full": [
+            {
+              "f": "Person 8",
+              "t": "2026-11-10T13:40:00Z",
+              "x": "text 137 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.28,
+          "last_message_at": "2026-11-10T13:40:00Z",
+          "new": false,
+          "score": 26.5,
+          "source": "fireflies",
+          "subject": "subject 138 (redacted)",
+          "text": "text 139 (redacted)",
+          "thread_id": "thread-115",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/28"
+        },
+        {
+          "account": "fireflies",
+          "act": 0.77,
+          "due": null,
+          "from": "Person 8",
+          "full": [
+            {
+              "f": "Person 8",
+              "t": "2026-11-10T13:40:00Z",
+              "x": "text 140 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.36,
+          "last_message_at": "2026-11-10T13:40:00Z",
+          "new": false,
+          "score": 24.1,
+          "source": "fireflies",
+          "subject": "subject 141 (redacted)",
+          "text": "text 142 (redacted)",
+          "thread_id": "thread-116",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/29"
+        },
+        {
+          "account": "fireflies",
+          "act": 0.71,
+          "due": null,
+          "from": "Person 8",
+          "full": [
+            {
+              "f": "Person 8",
+              "t": "2026-11-10T13:40:00Z",
+              "x": "text 143 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.34,
+          "last_message_at": "2026-11-10T13:40:00Z",
+          "new": false,
+          "score": 22.7,
+          "source": "fireflies",
+          "subject": "subject 144 (redacted)",
+          "text": "text 145 (redacted)",
+          "thread_id": "thread-114",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/30"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 120,
+      "source": "case",
+      "subject": "subject 146 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 147 (redacted)",
+        "next_action": "action 148 (redacted)",
+        "people": [
+          {
+            "item": 2,
+            "name": "Person 18",
+            "said": "said 149 (redacted)"
+          }
+        ],
+        "sources": [1, 2, 3, 4, 5],
+        "what": "what 150 (redacted)",
+        "who_waits": "",
+        "why_now": "why 151 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-136",
+      "turn": "me",
+      "u": 4,
+      "unread": true,
+      "url": "https://example.invalid/27",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 152 (redacted)",
+      "due": "2026-11-12",
+      "due_why": "due 153 (redacted)",
+      "from": "",
+      "i": 4,
+      "know": 0.5,
+      "last_message_at": "2026-11-12T09:02:15Z",
+      "members": [
+        {
+          "account": "todo",
+          "act": 0.71,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-12T09:02:15Z",
+              "x": "text 154 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.39,
+          "last_message_at": "2026-11-12T09:02:15Z",
+          "new": false,
+          "score": 33.2,
+          "source": "todo",
+          "subject": "subject 155 (redacted)",
+          "text": "text 156 (redacted)",
+          "thread_id": "thread-132",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/31"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-12T08:39:46Z",
+              "x": "text 157 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.47,
+          "last_message_at": "2026-11-12T08:39:46Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 158 (redacted)",
+          "thread_id": "thread-164",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/32"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.67,
+          "due": null,
+          "from": "person23@example.invalid",
+          "full": [
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-11-11T23:46",
+              "x": "text 159 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.44,
+          "last_message_at": "2026-11-11T23:46:25Z",
+          "new": false,
+          "score": 24.9,
+          "source": "mail",
+          "subject": "subject 160 (redacted)",
+          "text": "text 161 (redacted)",
+          "thread_id": "thread-165",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/33"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.34,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 24",
+              "t": "2026-11-11T09:48:26Z",
+              "x": "text 162 (redacted)"
+            },
+            {
+              "f": "Person 24",
+              "t": "2026-11-11T09:59:28Z",
+              "x": "text 163 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-11T10:23:25Z",
+              "x": "text 164 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-11T21:30:51Z",
+              "x": "text 165 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.5,
+          "last_message_at": "2026-11-11T21:30:51Z",
+          "new": false,
+          "score": 6.4,
+          "source": "slack",
+          "subject": "subject 19 (redacted)",
+          "text": "text 166 (redacted)",
+          "thread_id": "thread-68",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/34"
+        },
+        {
+          "account": "todo",
+          "act": 0.82,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-11T10:03:35Z",
+              "x": "text 167 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.3,
+          "last_message_at": "2026-11-11T10:03:35Z",
+          "new": false,
+          "score": 35.1,
+          "source": "todo",
+          "subject": "subject 168 (redacted)",
+          "text": "text 169 (redacted)",
+          "thread_id": "thread-166",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/35"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": "2026-11-12",
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-11T08:42:59Z",
+              "x": "text 170 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.45,
+          "last_message_at": "2026-11-11T08:42:59Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 171 (redacted)",
+          "thread_id": "thread-103",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/36"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.24,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 5",
+              "t": "2026-11-10T15:10:58Z",
+              "x": "text 172 (redacted)"
+            },
+            {
+              "f": "Person 4",
+              "t": "2026-11-10T15:19:21Z",
+              "x": "text 173 (redacted)"
+            },
+            {
+              "f": "Person 10",
+              "t": "2026-11-10T15:20:14Z",
+              "x": "text 174 (redacted)"
+            },
+            {
+              "f": "Person 24",
+              "t": "2026-11-10T15:22:12Z",
+              "x": "text 175 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-10T19:38:27Z",
+              "x": "text 176 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.42,
+          "last_message_at": "2026-11-10T19:38:27Z",
+          "new": false,
+          "score": 5.4,
+          "source": "slack",
+          "subject": "subject 19 (redacted)",
+          "text": "text 177 (redacted)",
+          "thread_id": "thread-102",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/37"
+        },
+        {
+          "account": "todo",
+          "act": 0.81,
+          "due": "2026-11-12",
+          "from": "Person 25",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-10T11:29:47Z",
+              "x": "text 178 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.25,
+          "last_message_at": "2026-11-10T11:29:47Z",
+          "new": false,
+          "score": 90,
+          "source": "todo",
+          "subject": "subject 179 (redacted)",
+          "text": "text 180 (redacted)",
+          "thread_id": "thread-167",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/38"
+        },
+        {
+          "account": "todo",
+          "act": 0.68,
+          "due": null,
+          "from": "Person 26",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-10T11:06:33Z",
+              "x": "text 181 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.33,
+          "last_message_at": "2026-11-10T11:06:33Z",
+          "new": false,
+          "score": 29.9,
+          "source": "todo",
+          "subject": "subject 182 (redacted)",
+          "text": "text 183 (redacted)",
+          "thread_id": "thread-168",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/39"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 100,
+      "source": "case",
+      "subject": "subject 184 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 185 (redacted)",
+        "next_action": "action 186 (redacted)",
+        "people": [
+          {
+            "item": 2,
+            "name": "Person 12",
+            "said": "said 187 (redacted)"
+          }
+        ],
+        "sources": [1, 2],
+        "what": "what 188 (redacted)",
+        "who_waits": "",
+        "why_now": "why 189 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-169",
+      "turn": "me",
+      "u": 4,
+      "unread": true,
+      "url": "https://example.invalid/36",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.9,
+      "case": "case 190 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.43,
+      "last_message_at": "2026-11-11T21:28:41Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.9,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 3",
+              "t": "2026-11-11T18:46:22Z",
+              "x": "text 191 (redacted)"
+            },
+            {
+              "f": "Person 27",
+              "t": "2026-11-11T21:22:14Z",
+              "x": "text 192 (redacted)"
+            },
+            {
+              "f": "Person 3",
+              "t": "2026-11-11T21:23:33Z",
+              "x": "text 193 (redacted)"
+            },
+            {
+              "f": "Person 3",
+              "t": "2026-11-11T21:27:17Z",
+              "x": "text 194 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-11T21:28:41Z",
+              "x": "text 195 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.43,
+          "last_message_at": "2026-11-11T21:28:41Z",
+          "new": false,
+          "score": 94,
+          "source": "slack",
+          "subject": "subject 13 (redacted)",
+          "text": "text 196 (redacted)",
+          "thread_id": "thread-117",
+          "turn": "me",
+          "u": 4,
+          "url": "https://example.invalid/40"
+        },
+        {
+          "account": "todo",
+          "act": 0.88,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-11T16:15:28Z",
+              "x": "text 197 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.24,
+          "last_message_at": "2026-11-11T16:15:28Z",
+          "new": false,
+          "score": 31.5,
+          "source": "todo",
+          "subject": "subject 198 (redacted)",
+          "text": "text 199 (redacted)",
+          "thread_id": "thread-170",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/41"
+        },
+        {
+          "account": "todo",
+          "act": 0.85,
+          "due": null,
+          "from": "Person 28",
+          "full": [
+            {
+              "f": "Person 16",
+              "t": "2026-11-11T15:38:14Z",
+              "x": "text 200 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.32,
+          "last_message_at": "2026-11-11T15:38:14Z",
+          "new": false,
+          "score": 31,
+          "source": "todo",
+          "subject": "subject 201 (redacted)",
+          "text": "text 202 (redacted)",
+          "thread_id": "thread-171",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/42"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.25,
+          "due": null,
+          "from": "Person 29",
+          "full": [
+            {
+              "f": "Person 29",
+              "t": "2026-11-10T12:16:13Z",
+              "x": "text 203 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.33,
+          "last_message_at": "2026-11-10T12:16:13Z",
+          "new": false,
+          "score": 4.6,
+          "source": "slack",
+          "subject": "subject 204 (redacted)",
+          "text": "text 205 (redacted)",
+          "thread_id": "thread-119",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/43"
+        },
+        {
+          "account": "todo",
+          "act": 0.87,
+          "due": null,
+          "from": "Person 6",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-09T13:57:32Z",
+              "x": "text 206 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.25,
+          "last_message_at": "2026-11-09T13:57:32Z",
+          "new": false,
+          "score": 26.6,
+          "source": "todo",
+          "subject": "subject 207 (redacted)",
+          "text": "text 208 (redacted)",
+          "thread_id": "thread-172",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/44"
+        }
+      ],
+      "mine": 0.9,
+      "noise": 0,
+      "score": 100,
+      "source": "case",
+      "subject": "subject 209 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 210 (redacted)",
+        "next_action": "action 211 (redacted)",
+        "people": [],
+        "sources": [1, 2, 3],
+        "what": "what 212 (redacted)",
+        "who_waits": "",
+        "why_now": "why 213 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-173",
+      "turn": "me",
+      "u": 4,
+      "unread": false,
+      "url": "https://example.invalid/40",
+      "why": ""
+    },
+    {
+      "account": "whatsapp",
+      "act": 0.9,
+      "case": "case 214 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 30",
+      "i": 4,
+      "know": 0.18,
+      "last_message_at": "2026-11-11T19:11:15Z",
+      "mine": 0.9,
+      "noise": 0.68,
+      "score": 94,
+      "source": "whatsapp",
+      "subject": "subject 215 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-129",
+      "turn": "me",
+      "u": 4,
+      "unread": null,
+      "url": "https://example.invalid/45",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "case",
+      "act": 0.31,
+      "case": "case 217 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 4,
+      "know": 0.66,
+      "last_message_at": "2026-11-13T05:19:00Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.31,
+          "due": null,
+          "from": "Person 31",
+          "full": [
+            {
+              "f": "Person 31",
+              "t": "2026-11-13T05:18:53Z",
+              "x": "text 218 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-13T05:18:54Z",
+              "x": "text 218 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-13T05:18:57Z",
+              "x": "text 219 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-13T05:19:00Z",
+              "x": "text 218 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-13T05:19:00Z",
+              "x": "text 218 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.66,
+          "last_message_at": "2026-11-13T05:19:00Z",
+          "new": true,
+          "score": 31,
+          "source": "slack",
+          "subject": "subject 220 (redacted)",
+          "text": "text 221 (redacted)",
+          "thread_id": "thread-174",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/46"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.29,
+          "due": null,
+          "from": "Person 31",
+          "full": [
+            {
+              "f": "Person 31",
+              "t": "2026-11-12T12:38:16Z",
+              "x": "text 222 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-12T19:21:05Z",
+              "x": "text 223 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-12T21:12:32Z",
+              "x": "text 224 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-12T21:55:37Z",
+              "x": "text 225 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-12T22:04:17Z",
+              "x": "text 226 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.56,
+          "last_message_at": "2026-11-12T22:04:17Z",
+          "new": true,
+          "score": 28.9,
+          "source": "slack",
+          "subject": "subject 220 (redacted)",
+          "text": "text 227 (redacted)",
+          "thread_id": "thread-175",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/47"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.24,
+          "due": null,
+          "from": "Person 31",
+          "full": [
+            {
+              "f": "Person 31",
+              "t": "2026-11-11T13:39:42Z",
+              "x": "text 228 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-11T18:15:58Z",
+              "x": "text 229 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-11T20:19:47Z",
+              "x": "text 230 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-11T20:22:06Z",
+              "x": "text 230 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-11T20:52:55Z",
+              "x": "text 231 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.58,
+          "last_message_at": "2026-11-11T20:52:55Z",
+          "new": false,
+          "score": 23.9,
+          "source": "slack",
+          "subject": "subject 220 (redacted)",
+          "text": "text 232 (redacted)",
+          "thread_id": "thread-25",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/48"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.23,
+          "due": null,
+          "from": "Person 31",
+          "full": [
+            {
+              "f": "Person 31",
+              "t": "2026-11-10T15:03:24Z",
+              "x": "text 233 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-10T20:19:12Z",
+              "x": "text 234 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-10T20:28:24Z",
+              "x": "text 235 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-10T20:50:06Z",
+              "x": "text 236 (redacted)"
+            },
+            {
+              "f": "Person 31",
+              "t": "2026-11-10T21:13:36Z",
+              "x": "text 218 (redacted)"
+            }
+          ],
+          "i": 4,
+          "know": 0.59,
+          "last_message_at": "2026-11-10T21:13:36Z",
+          "new": false,
+          "score": 22.8,
+          "source": "slack",
+          "subject": "subject 220 (redacted)",
+          "text": "text 237 (redacted)",
+          "thread_id": "thread-26",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/49"
+        }
+      ],
+      "mine": 0.3,
+      "noise": 0,
+      "score": 50,
+      "source": "case",
+      "subject": "subject 220 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 238 (redacted)",
+        "next_action": "action 239 (redacted)",
+        "people": [],
+        "sources": [1, 2],
+        "what": "what 240 (redacted)",
+        "who_waits": "",
+        "why_now": "why 241 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-176",
+      "turn": "me",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/46",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.78,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 2,
+      "know": 0.54,
+      "last_message_at": "2026-11-13T08:28:03Z",
+      "members": [
+        {
+          "account": "account1@example.invalid",
+          "act": 0.77,
+          "due": null,
+          "from": "person23@example.invalid",
+          "full": [
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-11-12T22:30",
+              "x": "text 243 (redacted)"
+            },
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-11-13T08:28",
+              "x": "text 244 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.42,
+          "last_message_at": "2026-11-13T08:28:03Z",
+          "new": true,
+          "score": 16.3,
+          "source": "mail",
+          "subject": "subject 245 (redacted)",
+          "text": "text 246 (redacted)",
+          "thread_id": "thread-177",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/50"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.68,
+          "due": null,
+          "from": "person23@example.invalid",
+          "full": [
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-11-13T04:40",
+              "x": "text 247 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.44,
+          "last_message_at": "2026-11-13T04:40:40Z",
+          "new": true,
+          "score": 16.5,
+          "source": "mail",
+          "subject": "subject 245 (redacted)",
+          "text": "text 248 (redacted)",
+          "thread_id": "thread-178",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/51"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.46,
+          "due": null,
+          "from": "person32@example.invalid",
+          "full": [
+            {
+              "f": "person32@example.invalid",
+              "t": "2026-11-13T00:28",
+              "x": "text 249 (redacted)"
+            }
+          ],
+          "i": 0,
+          "know": 0.28,
+          "last_message_at": "2026-11-13T00:28:59Z",
+          "new": false,
+          "score": 4.9,
+          "source": "mail",
+          "subject": "subject 250 (redacted)",
+          "text": "text 251 (redacted)",
+          "thread_id": "thread-179",
+          "turn": "seen",
+          "u": 3,
+          "url": "https://example.invalid/52"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.37,
+          "due": null,
+          "from": "person33@example.invalid",
+          "full": [
+            {
+              "f": "person33@example.invalid",
+              "t": "2026-11-13T00:08",
+              "x": "text 252 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.47,
+          "last_message_at": "2026-11-13T00:08:17Z",
+          "new": true,
+          "score": 18.9,
+          "source": "mail",
+          "subject": "subject 253 (redacted)",
+          "text": "text 254 (redacted)",
+          "thread_id": "thread-180",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/53"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.41,
+          "due": null,
+          "from": "person34@example.invalid",
+          "full": [
+            {
+              "f": "person34@example.invalid",
+              "t": "2026-11-12T23:47",
+              "x": "text 255 (redacted)"
+            }
+          ],
+          "i": 0,
+          "know": 0.27,
+          "last_message_at": "2026-11-12T23:47:20Z",
+          "new": false,
+          "score": 2.6,
+          "source": "mail",
+          "subject": "subject 256 (redacted)",
+          "text": "text 257 (redacted)",
+          "thread_id": "thread-181",
+          "turn": "seen",
+          "u": 1,
+          "url": "https://example.invalid/54"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.12,
+          "due": null,
+          "from": "person35@example.invalid",
+          "full": [
+            {
+              "f": "person35@example.invalid",
+              "t": "2026-11-12T23:17",
+              "x": "text 258 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.23,
+          "last_message_at": "2026-11-12T23:17:21Z",
+          "new": false,
+          "score": 2.2,
+          "source": "mail",
+          "subject": "subject 259 (redacted)",
+          "text": "text 260 (redacted)",
+          "thread_id": "thread-182",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/55"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.56,
+          "due": null,
+          "from": "person36@example.invalid",
+          "full": [
+            {
+              "f": "person36@example.invalid",
+              "t": "2026-11-12T16:29",
+              "x": "text 261 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.54,
+          "last_message_at": "2026-11-12T16:29:26Z",
+          "new": true,
+          "score": 15,
+          "source": "mail",
+          "subject": "subject 262 (redacted)",
+          "text": "text 263 (redacted)",
+          "thread_id": "thread-183",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/56"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.78,
+          "due": null,
+          "from": "person37@example.invalid",
+          "full": [
+            {
+              "f": "person37@example.invalid",
+              "t": "2026-11-11T21:21",
+              "x": "text 264 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.43,
+          "last_message_at": "2026-11-11T21:21:56Z",
+          "new": false,
+          "score": 15.5,
+          "source": "mail",
+          "subject": "subject 265 (redacted)",
+          "text": "text 266 (redacted)",
+          "thread_id": "thread-184",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/57"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.4,
+          "due": null,
+          "from": "person38@example.invalid",
+          "full": [
+            {
+              "f": "person38@example.invalid",
+              "t": "2026-11-11T17:56",
+              "x": "text 267 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.22,
+          "last_message_at": "2026-11-11T17:56:41Z",
+          "new": false,
+          "score": 4.9,
+          "source": "mail",
+          "subject": "subject 268 (redacted)",
+          "text": "text 269 (redacted)",
+          "thread_id": "thread-185",
+          "turn": "seen",
+          "u": 1,
+          "url": "https://example.invalid/58"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.42,
+          "due": null,
+          "from": "person33@example.invalid",
+          "full": [
+            {
+              "f": "person33@example.invalid",
+              "t": "2026-11-08T11:40",
+              "x": "text 270 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.4,
+          "last_message_at": "2026-11-08T11:40:42Z",
+          "new": false,
+          "score": 16.6,
+          "source": "mail",
+          "subject": "subject 271 (redacted)",
+          "text": "text 272 (redacted)",
+          "thread_id": "thread-186",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/59"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.26,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-25T06:41",
+              "x": "text 273 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.07,
+          "last_message_at": "2026-10-25T06:41:28Z",
+          "new": false,
+          "score": 1.4,
+          "source": "mail",
+          "subject": "subject 274 (redacted)",
+          "text": "text 275 (redacted)",
+          "thread_id": "thread-187",
+          "turn": "them",
+          "u": 0,
+          "url": "https://example.invalid/60"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.42,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-25T06:41",
+              "x": "text 276 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.09,
+          "last_message_at": "2026-10-25T06:41:24Z",
+          "new": false,
+          "score": 2.5,
+          "source": "mail",
+          "subject": "subject 277 (redacted)",
+          "text": "text 278 (redacted)",
+          "thread_id": "thread-188",
+          "turn": "them",
+          "u": 0,
+          "url": "https://example.invalid/61"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.35,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-24T16:14",
+              "x": "text 279 (redacted)"
+            },
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-24T16:15",
+              "x": "text 280 (redacted)"
+            },
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-24T16:16",
+              "x": "text 281 (redacted)"
+            },
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-24T16:17",
+              "x": "text 282 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.09,
+          "last_message_at": "2026-10-24T16:17:12Z",
+          "new": false,
+          "score": 1.9,
+          "source": "mail",
+          "subject": "subject 277 (redacted)",
+          "text": "text 283 (redacted)",
+          "thread_id": "thread-189",
+          "turn": "them",
+          "u": 0,
+          "url": "https://example.invalid/62"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.47,
+          "due": null,
+          "from": "person39@example.invalid",
+          "full": [
+            {
+              "f": "person39@example.invalid",
+              "t": "2026-10-23T21:50",
+              "x": "text 284 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.47,
+          "last_message_at": "2026-10-23T21:50:44Z",
+          "new": false,
+          "score": 19.3,
+          "source": "mail",
+          "subject": "subject 285 (redacted)",
+          "text": "text 286 (redacted)",
+          "thread_id": "thread-190",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/63"
+        }
+      ],
+      "mine": 0.66,
+      "noise": 0,
+      "score": 49.3,
+      "source": "case",
+      "subject": "subject 287 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 288 (redacted)",
+        "next_action": "action 289 (redacted)",
+        "people": [],
+        "sources": [1, 2],
+        "what": "what 290 (redacted)",
+        "who_waits": "",
+        "why_now": "why 291 (redacted)"
+      },
+      "tag": "group-2",
+      "thread_id": "thread-191",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/63",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.89,
+      "case": "case 292 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 3,
+      "know": 0.36,
+      "last_message_at": "2026-11-10T13:40:00Z",
+      "members": [
+        {
+          "account": "fireflies",
+          "act": 0.58,
+          "due": null,
+          "from": "Person 8",
+          "full": [
+            {
+              "f": "Person 8",
+              "t": "2026-11-10T13:40:00Z",
+              "x": "text 293 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.27,
+          "last_message_at": "2026-11-10T13:40:00Z",
+          "new": false,
+          "score": 14.8,
+          "source": "fireflies",
+          "subject": "subject 294 (redacted)",
+          "text": "text 295 (redacted)",
+          "thread_id": "thread-192",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/64"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.28,
+          "due": null,
+          "from": "person40@example.invalid",
+          "full": [
+            {
+              "f": "person40@example.invalid",
+              "t": "2026-11-10T09:18",
+              "x": "text 296 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.22,
+          "last_message_at": "2026-11-10T09:18:50Z",
+          "new": false,
+          "score": 8.3,
+          "source": "mail",
+          "subject": "subject 297 (redacted)",
+          "text": "text 298 (redacted)",
+          "thread_id": "thread-193",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/65"
+        },
+        {
+          "account": "todo",
+          "act": 0.89,
+          "due": null,
+          "from": "Person 41",
+          "full": [
+            {
+              "f": "Person 16",
+              "t": "2026-11-03T10:08:20Z",
+              "x": "text 299 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.36,
+          "last_message_at": "2026-11-03T10:08:20Z",
+          "new": false,
+          "score": 41.7,
+          "source": "todo",
+          "subject": "subject 300 (redacted)",
+          "text": "text 301 (redacted)",
+          "thread_id": "thread-194",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/66"
+        }
+      ],
+      "mine": 0.71,
+      "noise": 0,
+      "score": 47.7,
+      "source": "case",
+      "subject": "subject 302 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 303 (redacted)",
+        "next_action": "action 304 (redacted)",
+        "people": [
+          {
+            "item": 3,
+            "name": "Person 42",
+            "said": "said 305 (redacted)"
+          }
+        ],
+        "sources": [1, 3],
+        "what": "what 306 (redacted)",
+        "who_waits": "",
+        "why_now": "why 307 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-195",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/66",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.59,
+      "case": "case 308 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 2,
+      "know": 0.58,
+      "last_message_at": "2026-11-13T09:01:14Z",
+      "members": [
+        {
+          "account": "account1@example.invalid",
+          "act": 0.59,
+          "due": null,
+          "from": "person43@example.invalid",
+          "full": [
+            {
+              "f": "person43@example.invalid",
+              "t": "2026-11-13T09:01",
+              "x": "text 309 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.58,
+          "last_message_at": "2026-11-13T09:01:14Z",
+          "new": true,
+          "score": 27.5,
+          "source": "mail",
+          "subject": "subject 310 (redacted)",
+          "text": "text 311 (redacted)",
+          "thread_id": "thread-196",
+          "turn": "me",
+          "u": 3,
+          "url": "https://example.invalid/67"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.24,
+          "due": null,
+          "from": "person44@example.invalid",
+          "full": [
+            {
+              "f": "person44@example.invalid",
+              "t": "2026-11-12T14:25",
+              "x": "text 312 (redacted)"
+            }
+          ],
+          "i": 0,
+          "know": 0.35,
+          "last_message_at": "2026-11-12T14:25:57Z",
+          "new": false,
+          "score": 2.8,
+          "source": "mail",
+          "subject": "subject 313 (redacted)",
+          "text": "text 314 (redacted)",
+          "thread_id": "thread-197",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/68"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.12,
+          "due": null,
+          "from": "person45@example.invalid",
+          "full": [
+            {
+              "f": "person45@example.invalid",
+              "t": "2026-11-12T03:56",
+              "x": "text 315 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.32,
+          "last_message_at": "2026-11-12T03:56:10Z",
+          "new": false,
+          "score": 5,
+          "source": "mail",
+          "subject": "subject 316 (redacted)",
+          "text": "text 317 (redacted)",
+          "thread_id": "thread-198",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/69"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.45,
+          "due": null,
+          "from": "person46@example.invalid",
+          "full": [
+            {
+              "f": "person46@example.invalid",
+              "t": "2026-11-10T20:09",
+              "x": "text 318 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.22,
+          "last_message_at": "2026-11-10T20:09:03Z",
+          "new": false,
+          "score": 9.3,
+          "source": "mail",
+          "subject": "subject 319 (redacted)",
+          "text": "text 320 (redacted)",
+          "thread_id": "thread-199",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/70"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.17,
+          "due": null,
+          "from": "person47@example.invalid",
+          "full": [
+            {
+              "f": "person47@example.invalid",
+              "t": "2026-11-01T00:41",
+              "x": "text 321 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.2,
+          "last_message_at": "2026-11-01T00:41:28Z",
+          "new": false,
+          "score": 4.7,
+          "source": "mail",
+          "subject": "subject 322 (redacted)",
+          "text": "text 323 (redacted)",
+          "thread_id": "thread-200",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/71"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.1,
+          "due": null,
+          "from": "person23@example.invalid",
+          "full": [
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-10-24T14:07",
+              "x": "text 324 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.15,
+          "last_message_at": "2026-10-24T14:07:33Z",
+          "new": false,
+          "score": 5.2,
+          "source": "mail",
+          "subject": "subject 325 (redacted)",
+          "text": "text 326 (redacted)",
+          "thread_id": "thread-201",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/72"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.12,
+          "due": null,
+          "from": "person48@example.invalid",
+          "full": [
+            {
+              "f": "person48@example.invalid",
+              "t": "2026-10-23T22:13",
+              "x": "text 327 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.51,
+          "last_message_at": "2026-10-23T22:13:34Z",
+          "new": false,
+          "score": 8.4,
+          "source": "mail",
+          "subject": "subject 328 (redacted)",
+          "text": "text 329 (redacted)",
+          "thread_id": "thread-202",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/73"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.42,
+          "due": null,
+          "from": "person23@example.invalid",
+          "full": [
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-10-23T16:02",
+              "x": "text 330 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.3,
+          "last_message_at": "2026-10-23T16:02:21Z",
+          "new": false,
+          "score": 14.2,
+          "source": "mail",
+          "subject": "subject 331 (redacted)",
+          "text": "text 332 (redacted)",
+          "thread_id": "thread-203",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/74"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.42,
+          "due": null,
+          "from": "person23@example.invalid",
+          "full": [
+            {
+              "f": "person23@example.invalid",
+              "t": "2026-10-23T15:08",
+              "x": "text 333 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.28,
+          "last_message_at": "2026-10-23T15:08:21Z",
+          "new": false,
+          "score": 10.8,
+          "source": "mail",
+          "subject": "subject 334 (redacted)",
+          "text": "text 335 (redacted)",
+          "thread_id": "thread-204",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/75"
+        }
+      ],
+      "mine": 0.38,
+      "noise": 0,
+      "score": 47.5,
+      "source": "case",
+      "subject": "subject 336 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-205",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/67",
+      "why": ""
+    },
+    {
+      "account": "case",
+      "act": 0.61,
+      "case": "case 337 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 3,
+      "know": 0.51,
+      "last_message_at": "2026-11-12T15:12:34Z",
+      "members": [
+        {
+          "account": "account4@example.invalid",
+          "act": 0.56,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-11-12T15:12",
+              "x": "text 338 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.31,
+          "last_message_at": "2026-11-12T15:12:34Z",
+          "new": false,
+          "score": 6.1,
+          "source": "mail",
+          "subject": "subject 339 (redacted)",
+          "text": "text 340 (redacted)",
+          "thread_id": "thread-206",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/76"
+        },
+        {
+          "account": "account4@example.invalid",
+          "act": 0.72,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-11-12T12:34",
+              "x": "text 341 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.42,
+          "last_message_at": "2026-11-12T12:34:52Z",
+          "new": false,
+          "score": 6.1,
+          "source": "mail",
+          "subject": "subject 342 (redacted)",
+          "text": "text 343 (redacted)",
+          "thread_id": "thread-207",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/77"
+        },
+        {
+          "account": "todo",
+          "act": 0.61,
+          "due": null,
+          "from": "Person 49",
+          "full": [
+            {
+              "f": "Person 7",
+              "t": "2026-11-12T10:29:13Z",
+              "x": "text 344 (redacted)"
+            }
+          ],
+          "i": 3,
+          "know": 0.51,
+          "last_message_at": "2026-11-12T10:29:13Z",
+          "new": false,
+          "score": 34.8,
+          "source": "todo",
+          "subject": "subject 345 (redacted)",
+          "text": "text 346 (redacted)",
+          "thread_id": "thread-208",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/78"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.35,
+          "due": null,
+          "from": "Person 10",
+          "full": [
+            {
+              "f": "Person 10",
+              "t": "2026-11-11T14:25:26Z",
+              "x": "text 347 (redacted)"
+            },
+            {
+              "f": "Person 10",
+              "t": "2026-11-11T15:09:45Z",
+              "x": "text 348 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.48,
+          "last_message_at": "2026-11-11T15:09:45Z",
+          "new": false,
+          "score": 23.2,
+          "source": "slack",
+          "subject": "subject 349 (redacted)",
+          "text": "text 350 (redacted)",
+          "thread_id": "thread-209",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/79"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.41,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-25T16:17",
+              "x": "text 351 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.15,
+          "last_message_at": "2026-10-25T16:17:18Z",
+          "new": false,
+          "score": 2.7,
+          "source": "mail",
+          "subject": "subject 352 (redacted)",
+          "text": "text 353 (redacted)",
+          "thread_id": "thread-210",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/80"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.54,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-24T16:22",
+              "x": "text 354 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.26,
+          "last_message_at": "2026-10-24T16:22:20Z",
+          "new": false,
+          "score": 4.2,
+          "source": "mail",
+          "subject": "subject 355 (redacted)",
+          "text": "text 356 (redacted)",
+          "thread_id": "thread-211",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/81"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.45,
+          "due": null,
+          "from": "person19@example.invalid",
+          "full": [
+            {
+              "f": "person19@example.invalid",
+              "t": "2026-10-24T16:17",
+              "x": "text 357 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.16,
+          "last_message_at": "2026-10-24T16:17:20Z",
+          "new": false,
+          "score": 2.6,
+          "source": "mail",
+          "subject": "subject 358 (redacted)",
+          "text": "text 359 (redacted)",
+          "thread_id": "thread-212",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/82"
+        }
+      ],
+      "mine": 0.53,
+      "noise": 0,
+      "score": 37.8,
+      "source": "case",
+      "subject": "subject 360 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 361 (redacted)",
+        "next_action": "action 362 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 1",
+            "said": "said 363 (redacted)"
+          },
+          {
+            "item": 2,
+            "name": "Person 50",
+            "said": "said 364 (redacted)"
+          }
+        ],
+        "sources": [1, 2, 3],
+        "what": "what 365 (redacted)",
+        "who_waits": "",
+        "why_now": "why 366 (redacted)"
+      },
+      "tag": "group-3",
+      "thread_id": "thread-213",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/78",
+      "why": ""
+    },
+    {
+      "account": "todo",
+      "act": 0.61,
+      "case": "case 337 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 49",
+      "i": 3,
+      "know": 0.51,
+      "last_message_at": "2026-11-12T10:29:13Z",
+      "mine": 0.53,
+      "noise": null,
+      "score": 34.8,
+      "source": "todo",
+      "subject": "subject 345 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-208",
+      "turn": "me",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/78",
+      "why": null
+    },
+    {
+      "account": "case",
+      "act": 0.54,
+      "case": "case 367 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 2,
+      "know": 0.48,
+      "last_message_at": "2026-11-13T11:56:23.908Z",
+      "members": [
+        {
+          "account": "hypertask",
+          "act": 0.45,
+          "due": null,
+          "from": "Owner",
+          "full": null,
+          "i": 2,
+          "know": 0.42,
+          "last_message_at": "2026-11-13T11:56:23.908Z",
+          "new": false,
+          "score": 5.8,
+          "source": "hypertask",
+          "subject": "subject 368 (redacted)",
+          "text": "text 369 (redacted)",
+          "thread_id": "thread-214",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/83"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.28,
+          "due": null,
+          "from": "person51@example.invalid",
+          "full": [
+            {
+              "f": "person51@example.invalid",
+              "t": "2026-11-13T06:00",
+              "x": "text 370 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.48,
+          "last_message_at": "2026-11-13T06:00:11Z",
+          "new": true,
+          "score": 14.3,
+          "source": "mail",
+          "subject": "subject 371 (redacted)",
+          "text": "text 372 (redacted)",
+          "thread_id": "thread-215",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/84"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.49,
+          "due": null,
+          "from": "person51@example.invalid",
+          "full": [
+            {
+              "f": "person51@example.invalid",
+              "t": "2026-10-25T09:31",
+              "x": "text 373 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.31,
+          "last_message_at": "2026-10-25T09:31:32Z",
+          "new": false,
+          "score": 15.5,
+          "source": "mail",
+          "subject": "subject 374 (redacted)",
+          "text": "text 375 (redacted)",
+          "thread_id": "thread-216",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/85"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.54,
+          "due": null,
+          "from": "person51@example.invalid",
+          "full": [
+            {
+              "f": "person51@example.invalid",
+              "t": "2026-10-25T06:00",
+              "x": "text 376 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.48,
+          "last_message_at": "2026-10-25T06:00:12Z",
+          "new": false,
+          "score": 20.8,
+          "source": "mail",
+          "subject": "subject 377 (redacted)",
+          "text": "text 378 (redacted)",
+          "thread_id": "thread-217",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/86"
+        },
+        {
+          "account": "account3@example.invalid",
+          "act": 0.45,
+          "due": null,
+          "from": "person51@example.invalid",
+          "full": [
+            {
+              "f": "person51@example.invalid",
+              "t": "2026-10-24T06:00",
+              "x": "text 379 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.45,
+          "last_message_at": "2026-10-24T06:00:18Z",
+          "new": false,
+          "score": 18.3,
+          "source": "mail",
+          "subject": "subject 377 (redacted)",
+          "text": "text 380 (redacted)",
+          "thread_id": "thread-218",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/87"
+        }
+      ],
+      "mine": 0.41,
+      "noise": 0,
+      "score": 34.8,
+      "source": "case",
+      "subject": "subject 381 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 382 (redacted)",
+        "next_action": "action 383 (redacted)",
+        "people": [],
+        "sources": [1, 2],
+        "what": "what 384 (redacted)",
+        "who_waits": "",
+        "why_now": "why 385 (redacted)"
+      },
+      "tag": "group-3",
+      "thread_id": "thread-219",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/86",
+      "why": ""
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.74,
+      "case": "case 386 (redacted)",
+      "due": "2026-11-12",
+      "due_why": "due 153 (redacted)",
+      "from": "person52@example.invalid",
+      "i": 3,
+      "know": 0.53,
+      "last_message_at": "2026-10-03T12:30:50Z",
+      "mine": 0.64,
+      "noise": null,
+      "score": 27.5,
+      "source": "mail",
+      "subject": "subject 387 (redacted)",
+      "tag": "group-4",
+      "thread_id": "thread-220",
+      "turn": "seen",
+      "u": 3,
+      "unread": false,
+      "url": "https://example.invalid/88",
+      "why": "why 388 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.59,
+      "case": "case 308 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person43@example.invalid",
+      "i": 2,
+      "know": 0.58,
+      "last_message_at": "2026-11-13T09:01:14Z",
+      "mine": 0.38,
+      "noise": 0.38,
+      "score": 27.5,
+      "source": "mail",
+      "subject": "subject 310 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-196",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/67",
+      "why": "why 389 (redacted)"
+    },
+    {
+      "account": "todo",
+      "act": 0.47,
+      "case": "case 1 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 6",
+      "i": 3,
+      "know": 0.29,
+      "last_message_at": "2026-11-12T13:01:17Z",
+      "mine": 0.42,
+      "noise": null,
+      "score": 25.7,
+      "source": "todo",
+      "subject": "subject 27 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-143",
+      "turn": "me",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/6",
+      "why": null
+    },
+    {
+      "account": "case",
+      "act": 0.3,
+      "case": "case 390 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 1,
+      "know": 0.22,
+      "last_message_at": "2026-11-13T09:06:18Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.14,
+          "due": null,
+          "from": "Person 53",
+          "full": [
+            {
+              "f": "Person 54",
+              "t": "2026-11-13T09:00:25Z",
+              "x": "text 391 (redacted)"
+            },
+            {
+              "f": "Person 55",
+              "t": "2026-11-13T09:01:23Z",
+              "x": "text 392 (redacted)"
+            },
+            {
+              "f": "Person 56",
+              "t": "2026-11-13T09:02:11Z",
+              "x": "text 393 (redacted)"
+            },
+            {
+              "f": "Person 54",
+              "t": "2026-11-13T09:02:46Z",
+              "x": "text 394 (redacted)"
+            },
+            {
+              "f": "Person 53",
+              "t": "2026-11-13T09:06:18Z",
+              "x": "text 395 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.15,
+          "last_message_at": "2026-11-13T09:06:18Z",
+          "new": true,
+          "score": 6.4,
+          "source": "slack",
+          "subject": "subject 396 (redacted)",
+          "text": "text 397 (redacted)",
+          "thread_id": "thread-221",
+          "turn": "me",
+          "u": 2,
+          "url": "https://example.invalid/89"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.23,
+          "due": null,
+          "from": "Person 57",
+          "full": [
+            {
+              "f": "Person 58",
+              "t": "2026-11-12T15:54:39Z",
+              "x": "text 398 (redacted)"
+            },
+            {
+              "f": "Person 59",
+              "t": "2026-11-12T15:57:14Z",
+              "x": "text 399 (redacted)"
+            },
+            {
+              "f": "Person 58",
+              "t": "2026-11-12T15:57:41Z",
+              "x": "text 400 (redacted)"
+            },
+            {
+              "f": "Person 57",
+              "t": "2026-11-12T16:00:16Z",
+              "x": "text 401 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.22,
+          "last_message_at": "2026-11-12T16:00:16Z",
+          "new": true,
+          "score": 8.1,
+          "source": "slack",
+          "subject": "subject 396 (redacted)",
+          "text": "text 402 (redacted)",
+          "thread_id": "thread-222",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/90"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.3,
+          "due": null,
+          "from": "Person 57",
+          "full": [
+            {
+              "f": "Person 57",
+              "t": "2026-11-10T16:00:15Z",
+              "x": "text 401 (redacted)"
+            }
+          ],
+          "i": 0,
+          "know": 0.14,
+          "last_message_at": "2026-11-10T16:00:15Z",
+          "new": false,
+          "score": 5.7,
+          "source": "slack",
+          "subject": "subject 396 (redacted)",
+          "text": "text 403 (redacted)",
+          "thread_id": "thread-130",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/91"
+        }
+      ],
+      "mine": 0.24,
+      "noise": 0,
+      "score": 24.1,
+      "source": "case",
+      "subject": "subject 396 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 404 (redacted)",
+        "next_action": "action 405 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 53",
+            "said": "said 406 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 54",
+            "said": "said 407 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 56",
+            "said": "said 408 (redacted)"
+          }
+        ],
+        "sources": [1],
+        "what": "what 409 (redacted)",
+        "who_waits": "",
+        "why_now": "why 410 (redacted)"
+      },
+      "tag": "group-5",
+      "thread_id": "thread-223",
+      "turn": "me",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/90",
+      "why": ""
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.58,
+      "case": "case 411 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.51,
+      "last_message_at": "2026-11-09T11:42:39Z",
+      "mine": 0.37,
+      "noise": 0.74,
+      "score": 22.5,
+      "source": "mail",
+      "subject": "subject 412 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-224",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/92",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.58,
+      "case": "case 411 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.51,
+      "last_message_at": "2026-11-09T11:42:39Z",
+      "mine": 0.37,
+      "noise": 0.74,
+      "score": 22.5,
+      "source": "mail",
+      "subject": "subject 412 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-224",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/92",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "case",
+      "act": 0.3,
+      "case": "case 414 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 1,
+      "know": 0.48,
+      "last_message_at": "2026-11-13T10:01:34Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.2,
+          "due": null,
+          "from": "Person 2",
+          "full": [
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T09:59:26Z",
+              "x": "text 415 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T09:59:29Z",
+              "x": "text 416 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T09:59:34Z",
+              "x": "text 417 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-13T10:00:08Z",
+              "x": "text 418 (redacted)"
+            },
+            {
+              "f": "Person 2",
+              "t": "2026-11-13T10:01:34Z",
+              "x": "text 419 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.22,
+          "last_message_at": "2026-11-13T10:01:34Z",
+          "new": false,
+          "score": 2,
+          "source": "slack",
+          "subject": "subject 420 (redacted)",
+          "text": "text 421 (redacted)",
+          "thread_id": "thread-225",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/93"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.13,
+          "due": null,
+          "from": "person37@example.invalid",
+          "full": [
+            {
+              "f": "person37@example.invalid",
+              "t": "2026-11-12T14:30",
+              "x": "text 422 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.48,
+          "last_message_at": "2026-11-12T14:30:05Z",
+          "new": true,
+          "score": 3.5,
+          "source": "mail",
+          "subject": "subject 423 (redacted)",
+          "text": "text 424 (redacted)",
+          "thread_id": "thread-226",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/94"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.25,
+          "due": null,
+          "from": "person37@example.invalid",
+          "full": [
+            {
+              "f": "person37@example.invalid",
+              "t": "2026-11-11T21:26",
+              "x": "text 425 (redacted)"
+            }
+          ],
+          "i": 0,
+          "know": 0.27,
+          "last_message_at": "2026-11-11T21:26:32Z",
+          "new": false,
+          "score": 2.2,
+          "source": "mail",
+          "subject": "subject 426 (redacted)",
+          "text": "text 427 (redacted)",
+          "thread_id": "thread-227",
+          "turn": "me",
+          "u": 0,
+          "url": "https://example.invalid/95"
+        },
+        {
+          "account": "account1@example.invalid",
+          "act": 0.22,
+          "due": null,
+          "from": "person37@example.invalid",
+          "full": [
+            {
+              "f": "person37@example.invalid",
+              "t": "2026-11-11T21:23",
+              "x": "text 428 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.32,
+          "last_message_at": "2026-11-11T21:23:33Z",
+          "new": false,
+          "score": 4.4,
+          "source": "mail",
+          "subject": "subject 429 (redacted)",
+          "text": "text 430 (redacted)",
+          "thread_id": "thread-228",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/96"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.3,
+          "due": null,
+          "from": "Person 57",
+          "full": [
+            {
+              "f": "Person 24",
+              "t": "2026-11-11T08:40:59Z",
+              "x": "text 431 (redacted)"
+            },
+            {
+              "f": "Person 55",
+              "t": "2026-11-11T09:01:24Z",
+              "x": "text 432 (redacted)"
+            },
+            {
+              "f": "Person 11",
+              "t": "2026-11-11T12:18:31Z",
+              "x": "text 433 (redacted)"
+            },
+            {
+              "f": "Person 57",
+              "t": "2026-11-11T16:00:16Z",
+              "x": "text 401 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.29,
+          "last_message_at": "2026-11-11T16:00:16Z",
+          "new": false,
+          "score": 7.8,
+          "source": "slack",
+          "subject": "subject 396 (redacted)",
+          "text": "text 434 (redacted)",
+          "thread_id": "thread-229",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/97"
+        }
+      ],
+      "mine": 0.29,
+      "noise": 0,
+      "score": 21.8,
+      "source": "case",
+      "subject": "subject 435 (redacted)",
+      "summary": {
+        "due": "2026-11-13",
+        "new": "new 436 (redacted)",
+        "next_action": "action 437 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 12",
+            "said": "said 438 (redacted)"
+          },
+          {
+            "item": 5,
+            "name": "Person 60",
+            "said": "said 439 (redacted)"
+          }
+        ],
+        "sources": [2],
+        "what": "what 440 (redacted)",
+        "who_waits": "",
+        "why_now": "why 441 (redacted)"
+      },
+      "tag": "group-6",
+      "thread_id": "thread-230",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/97",
+      "why": ""
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.54,
+      "case": "case 367 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person51@example.invalid",
+      "i": 2,
+      "know": 0.48,
+      "last_message_at": "2026-10-25T06:00:12Z",
+      "mine": 0.41,
+      "noise": 0.25,
+      "score": 20.8,
+      "source": "mail",
+      "subject": "subject 377 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-217",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/86",
+      "why": "why 442 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.72,
+      "case": "case 443 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person61@example.invalid",
+      "i": 2,
+      "know": 0.34,
+      "last_message_at": "2026-11-12T18:49:07Z",
+      "mine": 0.37,
+      "noise": 0.33,
+      "score": 20.7,
+      "source": "mail",
+      "subject": "subject 444 (redacted)",
+      "tag": "group-7",
+      "thread_id": "thread-231",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/98",
+      "why": "why 445 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.47,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person39@example.invalid",
+      "i": 1,
+      "know": 0.47,
+      "last_message_at": "2026-10-23T21:50:44Z",
+      "mine": 0.66,
+      "noise": 0.47,
+      "score": 19.3,
+      "source": "mail",
+      "subject": "subject 285 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-190",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/63",
+      "why": "why 446 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.34,
+      "case": "case 447 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person62@example.invalid",
+      "i": 2,
+      "know": 0.65,
+      "last_message_at": "2026-11-10T06:07:01Z",
+      "mine": 0.25,
+      "noise": 0.38,
+      "score": 18.9,
+      "source": "mail",
+      "subject": "subject 448 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-232",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/99",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.42,
+      "case": "case 449 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.42,
+      "last_message_at": "2026-11-08T10:39:51Z",
+      "mine": 0.3,
+      "noise": 0.69,
+      "score": 18.7,
+      "source": "mail",
+      "subject": "subject 450 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-233",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/100",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.42,
+      "case": "case 449 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.42,
+      "last_message_at": "2026-11-08T10:39:51Z",
+      "mine": 0.3,
+      "noise": 0.69,
+      "score": 18.7,
+      "source": "mail",
+      "subject": "subject 450 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-233",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/100",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.49,
+      "case": "case 451 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.46,
+      "last_message_at": "2026-11-09T06:03:09Z",
+      "mine": 0.32,
+      "noise": 0.74,
+      "score": 18.5,
+      "source": "mail",
+      "subject": "subject 452 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-234",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/101",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.49,
+      "case": "case 451 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.46,
+      "last_message_at": "2026-11-09T06:03:09Z",
+      "mine": 0.32,
+      "noise": 0.74,
+      "score": 18.5,
+      "source": "mail",
+      "subject": "subject 452 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-234",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/101",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.45,
+      "case": "case 367 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person51@example.invalid",
+      "i": 2,
+      "know": 0.45,
+      "last_message_at": "2026-10-24T06:00:18Z",
+      "mine": 0.4,
+      "noise": 0.18,
+      "score": 18.3,
+      "source": "mail",
+      "subject": "subject 377 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-218",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/87",
+      "why": "why 442 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.44,
+      "case": "case 453 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.44,
+      "last_message_at": "2026-11-08T11:17:39Z",
+      "mine": 0.3,
+      "noise": 0.73,
+      "score": 17.4,
+      "source": "mail",
+      "subject": "subject 454 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-235",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/102",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.44,
+      "case": "case 453 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.44,
+      "last_message_at": "2026-11-08T11:17:39Z",
+      "mine": 0.3,
+      "noise": 0.73,
+      "score": 17.4,
+      "source": "mail",
+      "subject": "subject 454 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-235",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/102",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.4,
+      "case": "case 455 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.43,
+      "last_message_at": "2026-11-08T11:47:07Z",
+      "mine": 0.28,
+      "noise": 0.77,
+      "score": 17.1,
+      "source": "mail",
+      "subject": "subject 456 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-236",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/103",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.4,
+      "case": "case 455 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.43,
+      "last_message_at": "2026-11-08T11:47:07Z",
+      "mine": 0.28,
+      "noise": 0.77,
+      "score": 17.1,
+      "source": "mail",
+      "subject": "subject 456 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-236",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/103",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.44,
+      "case": "case 457 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.43,
+      "last_message_at": "2026-11-08T11:45:29Z",
+      "mine": 0.29,
+      "noise": 0.7,
+      "score": 16.9,
+      "source": "mail",
+      "subject": "subject 458 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-237",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/104",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.44,
+      "case": "case 457 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.43,
+      "last_message_at": "2026-11-08T11:45:29Z",
+      "mine": 0.29,
+      "noise": 0.7,
+      "score": 16.9,
+      "source": "mail",
+      "subject": "subject 458 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-237",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/104",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.44,
+      "case": "case 459 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.4,
+      "last_message_at": "2026-11-08T11:10:26Z",
+      "mine": 0.3,
+      "noise": 0.77,
+      "score": 16.8,
+      "source": "mail",
+      "subject": "subject 460 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-238",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/105",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.44,
+      "case": "case 459 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.4,
+      "last_message_at": "2026-11-08T11:10:26Z",
+      "mine": 0.3,
+      "noise": 0.77,
+      "score": 16.8,
+      "source": "mail",
+      "subject": "subject 460 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-238",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/105",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.42,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.4,
+      "last_message_at": "2026-11-08T11:40:42Z",
+      "mine": 0.28,
+      "noise": 0.73,
+      "score": 16.6,
+      "source": "mail",
+      "subject": "subject 271 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-186",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/59",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.4,
+      "case": "case 461 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person63@example.invalid",
+      "i": 1,
+      "know": 0.27,
+      "last_message_at": "2026-10-30T19:05:53Z",
+      "mine": 0.3,
+      "noise": 0.74,
+      "score": 16.4,
+      "source": "mail",
+      "subject": "subject 462 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-239",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/106",
+      "why": "why 463 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.4,
+      "case": "case 461 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person63@example.invalid",
+      "i": 1,
+      "know": 0.27,
+      "last_message_at": "2026-10-30T19:05:53Z",
+      "mine": 0.3,
+      "noise": 0.74,
+      "score": 16.4,
+      "source": "mail",
+      "subject": "subject 462 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-239",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/106",
+      "why": "why 463 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.39,
+      "case": "case 464 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.41,
+      "last_message_at": "2026-11-09T05:15:58Z",
+      "mine": 0.27,
+      "noise": 0.75,
+      "score": 16.3,
+      "source": "mail",
+      "subject": "subject 465 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-240",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/107",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.39,
+      "case": "case 464 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.41,
+      "last_message_at": "2026-11-09T05:15:58Z",
+      "mine": 0.27,
+      "noise": 0.75,
+      "score": 16.3,
+      "source": "mail",
+      "subject": "subject 465 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-240",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/107",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.43,
+      "case": "case 466 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person64@example.invalid",
+      "i": 1,
+      "know": 0.34,
+      "last_message_at": "2026-11-12T09:29:31Z",
+      "mine": 0.22,
+      "noise": 0.69,
+      "score": 16.2,
+      "source": "mail",
+      "subject": "subject 467 (redacted)",
+      "tag": "group-5",
+      "thread_id": "thread-241",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/108",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.43,
+      "case": "case 466 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person64@example.invalid",
+      "i": 1,
+      "know": 0.34,
+      "last_message_at": "2026-11-12T09:29:31Z",
+      "mine": 0.22,
+      "noise": 0.69,
+      "score": 16.2,
+      "source": "mail",
+      "subject": "subject 467 (redacted)",
+      "tag": "group-5",
+      "thread_id": "thread-241",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/108",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.49,
+      "case": "case 367 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person51@example.invalid",
+      "i": 2,
+      "know": 0.31,
+      "last_message_at": "2026-10-25T09:31:32Z",
+      "mine": 0.43,
+      "noise": 0.26,
+      "score": 15.5,
+      "source": "mail",
+      "subject": "subject 374 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-216",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/85",
+      "why": "why 442 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.56,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person36@example.invalid",
+      "i": 1,
+      "know": 0.54,
+      "last_message_at": "2026-11-12T16:29:26Z",
+      "mine": 0.73,
+      "noise": 0.4,
+      "score": 15,
+      "source": "mail",
+      "subject": "subject 262 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-183",
+      "turn": "me",
+      "u": 3,
+      "unread": true,
+      "url": "https://example.invalid/56",
+      "why": "why 469 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.42,
+      "case": "case 470 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.39,
+      "last_message_at": "2026-11-09T05:39:53Z",
+      "mine": 0.26,
+      "noise": 0.77,
+      "score": 14.8,
+      "source": "mail",
+      "subject": "subject 471 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-242",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/109",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.42,
+      "case": "case 470 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.39,
+      "last_message_at": "2026-11-09T05:39:53Z",
+      "mine": 0.26,
+      "noise": 0.77,
+      "score": 14.8,
+      "source": "mail",
+      "subject": "subject 471 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-242",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/109",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "fireflies",
+      "act": 0.58,
+      "case": "case 292 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 8",
+      "i": 2,
+      "know": 0.27,
+      "last_message_at": "2026-11-10T13:40:00Z",
+      "mine": 0.4,
+      "noise": null,
+      "score": 14.8,
+      "source": "fireflies",
+      "subject": "subject 294 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-192",
+      "turn": "me",
+      "u": 1,
+      "unread": null,
+      "url": "https://example.invalid/64",
+      "why": null
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.42,
+      "case": "case 308 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person23@example.invalid",
+      "i": 1,
+      "know": 0.3,
+      "last_message_at": "2026-10-23T16:02:21Z",
+      "mine": 0.35,
+      "noise": 0.37,
+      "score": 14.2,
+      "source": "mail",
+      "subject": "subject 331 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-203",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/74",
+      "why": "why 389 (redacted)"
+    },
+    {
+      "account": "case",
+      "act": 0.31,
+      "case": "case 472 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 1,
+      "know": 0.32,
+      "last_message_at": "2026-11-12T10:49:04Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.2,
+          "due": null,
+          "from": "Person 53",
+          "full": [
+            {
+              "f": "Person 65",
+              "t": "2026-11-12T10:27:54Z",
+              "x": "text 473 (redacted)"
+            },
+            {
+              "f": "Person 53",
+              "t": "2026-11-12T10:32:37Z",
+              "x": "text 474 (redacted)"
+            },
+            {
+              "f": "Person 24",
+              "t": "2026-11-12T10:45:36Z",
+              "x": "text 475 (redacted)"
+            },
+            {
+              "f": "Person 65",
+              "t": "2026-11-12T10:48:32Z",
+              "x": "text 476 (redacted)"
+            },
+            {
+              "f": "Person 53",
+              "t": "2026-11-12T10:49:04Z",
+              "x": "text 477 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.21,
+          "last_message_at": "2026-11-12T10:49:04Z",
+          "new": false,
+          "score": 6.1,
+          "source": "slack",
+          "subject": "subject 478 (redacted)",
+          "text": "text 479 (redacted)",
+          "thread_id": "thread-243",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/110"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.31,
+          "due": null,
+          "from": "Person 53",
+          "full": [
+            {
+              "f": "Person 56",
+              "t": "2026-11-11T08:07:46Z",
+              "x": "text 480 (redacted)"
+            },
+            {
+              "f": "Person 53",
+              "t": "2026-11-11T10:26:23Z",
+              "x": "text 481 (redacted)"
+            },
+            {
+              "f": "Person 53",
+              "t": "2026-11-11T10:27:04Z",
+              "x": "text 482 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.32,
+          "last_message_at": "2026-11-11T10:27:04Z",
+          "new": false,
+          "score": 10.4,
+          "source": "slack",
+          "subject": "subject 478 (redacted)",
+          "text": "text 483 (redacted)",
+          "thread_id": "thread-244",
+          "turn": "me",
+          "u": 1,
+          "url": "https://example.invalid/111"
+        }
+      ],
+      "mine": 0.23,
+      "noise": 0,
+      "score": 13.4,
+      "source": "case",
+      "subject": "subject 478 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 484 (redacted)",
+        "next_action": "action 239 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 65",
+            "said": "said 485 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 24",
+            "said": "said 486 (redacted)"
+          },
+          {
+            "item": 1,
+            "name": "Person 66",
+            "said": "said 487 (redacted)"
+          }
+        ],
+        "sources": [1, 2],
+        "what": "what 488 (redacted)",
+        "who_waits": "",
+        "why_now": "why 489 (redacted)"
+      },
+      "tag": "group-5",
+      "thread_id": "thread-245",
+      "turn": "me",
+      "u": 1,
+      "unread": false,
+      "url": "https://example.invalid/111",
+      "why": ""
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.33,
+      "case": "case 490 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.31,
+      "last_message_at": "2026-11-09T18:10:10Z",
+      "mine": 0.27,
+      "noise": 0.77,
+      "score": 12.1,
+      "source": "mail",
+      "subject": "subject 491 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-246",
+      "turn": "me",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/112",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.55,
+      "case": "case 492 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.47,
+      "last_message_at": "2026-11-11T12:48:02Z",
+      "mine": 0.39,
+      "noise": 0.73,
+      "score": 11.4,
+      "source": "mail",
+      "subject": "subject 493 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-247",
+      "turn": "seen",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/113",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.55,
+      "case": "case 492 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.47,
+      "last_message_at": "2026-11-11T12:48:02Z",
+      "mine": 0.39,
+      "noise": 0.73,
+      "score": 11.4,
+      "source": "mail",
+      "subject": "subject 493 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-247",
+      "turn": "seen",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/113",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.53,
+      "case": "case 494 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.45,
+      "last_message_at": "2026-11-11T12:43:10Z",
+      "mine": 0.37,
+      "noise": 0.75,
+      "score": 11.3,
+      "source": "mail",
+      "subject": "subject 495 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-248",
+      "turn": "seen",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/114",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.53,
+      "case": "case 494 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 2,
+      "know": 0.45,
+      "last_message_at": "2026-11-11T12:43:10Z",
+      "mine": 0.37,
+      "noise": 0.75,
+      "score": 11.3,
+      "source": "mail",
+      "subject": "subject 495 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-248",
+      "turn": "seen",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/114",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.42,
+      "case": "case 308 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person23@example.invalid",
+      "i": 1,
+      "know": 0.28,
+      "last_message_at": "2026-10-23T15:08:21Z",
+      "mine": 0.36,
+      "noise": 0.45,
+      "score": 10.8,
+      "source": "mail",
+      "subject": "subject 334 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-204",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/75",
+      "why": "why 389 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.35,
+      "case": "case 496 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person67@example.invalid",
+      "i": 1,
+      "know": 0.33,
+      "last_message_at": "2026-11-12T10:17:10Z",
+      "mine": 0.28,
+      "noise": 0.64,
+      "score": 10.3,
+      "source": "mail",
+      "subject": "subject 497 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-249",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/115",
+      "why": "why 389 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.27,
+      "case": "case 498 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.27,
+      "last_message_at": "2026-11-09T18:12:02Z",
+      "mine": 0.24,
+      "noise": 0.76,
+      "score": 10.1,
+      "source": "mail",
+      "subject": "subject 499 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-250",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/116",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.43,
+      "case": "case 500 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 21",
+      "i": 4,
+      "know": 0.69,
+      "last_message_at": "2026-11-11T10:49:27Z",
+      "mine": 0.37,
+      "noise": 0.37,
+      "score": 10,
+      "source": "slack",
+      "subject": "subject 501 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-13",
+      "turn": "them",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/117",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.43,
+      "case": "case 500 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 21",
+      "i": 4,
+      "know": 0.69,
+      "last_message_at": "2026-11-11T10:49:27Z",
+      "mine": 0.37,
+      "noise": 0.37,
+      "score": 10,
+      "source": "slack",
+      "subject": "subject 501 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-13",
+      "turn": "them",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/117",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.45,
+      "case": "case 308 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person46@example.invalid",
+      "i": 1,
+      "know": 0.22,
+      "last_message_at": "2026-11-10T20:09:03Z",
+      "mine": 0.55,
+      "noise": 0.31,
+      "score": 9.3,
+      "source": "mail",
+      "subject": "subject 319 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-199",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/70",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.53,
+      "case": "case 82 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person19@example.invalid",
+      "i": 3,
+      "know": 0.67,
+      "last_message_at": "2026-11-13T05:17:51Z",
+      "mine": 0.4,
+      "noise": 0.55,
+      "score": 8.3,
+      "source": "mail",
+      "subject": "subject 84 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-154",
+      "turn": "them",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/17",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "case",
+      "act": 0,
+      "case": "case 502 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 2,
+      "know": 0.41,
+      "last_message_at": "2026-11-12T10:29:13Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.42,
+          "due": null,
+          "from": "Owner",
+          "full": [
+            {
+              "f": "Owner",
+              "t": "2026-11-12T10:29:13Z",
+              "x": "text 503 (redacted)"
+            }
+          ],
+          "i": 2,
+          "know": 0.41,
+          "last_message_at": "2026-11-12T10:29:13Z",
+          "new": false,
+          "score": 7.7,
+          "source": "slack",
+          "subject": "subject 504 (redacted)",
+          "text": "text 505 (redacted)",
+          "thread_id": "thread-251",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/78"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.15,
+          "due": null,
+          "from": "Person 27",
+          "full": [
+            {
+              "f": "Person 27",
+              "t": "2026-11-11T00:41:14Z",
+              "x": "text 506 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.31,
+          "last_message_at": "2026-11-11T00:41:14Z",
+          "new": false,
+          "score": 1.4,
+          "source": "slack",
+          "subject": "subject 504 (redacted)",
+          "text": "text 507 (redacted)",
+          "thread_id": "thread-83",
+          "turn": "them",
+          "u": 0,
+          "url": "https://example.invalid/118"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.28,
+          "due": null,
+          "from": "Person 21",
+          "full": [
+            {
+              "f": "Person 21",
+              "t": "2026-11-10T15:26:22Z",
+              "x": "text 508 (redacted)"
+            },
+            {
+              "f": "Person 21",
+              "t": "2026-11-10T15:26:39Z",
+              "x": "text 509 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.33,
+          "last_message_at": "2026-11-10T15:26:39Z",
+          "new": false,
+          "score": 4.1,
+          "source": "slack",
+          "subject": "subject 504 (redacted)",
+          "text": "text 510 (redacted)",
+          "thread_id": "thread-82",
+          "turn": "them",
+          "u": 2,
+          "url": "https://example.invalid/119"
+        }
+      ],
+      "mine": 0.33,
+      "noise": 0,
+      "score": 7.7,
+      "source": "case",
+      "subject": "subject 504 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "",
+        "next_action": "action 511 (redacted)",
+        "people": [
+          {
+            "item": 3,
+            "name": "Person 21",
+            "said": "said 512 (redacted)"
+          }
+        ],
+        "sources": [1, 3],
+        "what": "what 513 (redacted)",
+        "who_waits": "",
+        "why_now": "why 514 (redacted)"
+      },
+      "tag": "group-3",
+      "thread_id": "thread-252",
+      "turn": "them",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/78",
+      "why": ""
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.42,
+      "case": "case 502 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 2,
+      "know": 0.41,
+      "last_message_at": "2026-11-12T10:29:13Z",
+      "mine": 0.33,
+      "noise": 0.41,
+      "score": 7.7,
+      "source": "slack",
+      "subject": "subject 504 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-251",
+      "turn": "them",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/78",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "whatsapp",
+      "act": 0.68,
+      "case": "case 515 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 2,
+      "know": 0.4,
+      "last_message_at": "2026-11-13T09:28:40Z",
+      "mine": 0.38,
+      "noise": 0.22,
+      "score": 7.6,
+      "source": "whatsapp",
+      "subject": "subject 516 (redacted)",
+      "tag": "group-8",
+      "thread_id": "thread-5",
+      "turn": "them",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/120",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.31,
+      "case": "case 517 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Person 68",
+      "i": 1,
+      "know": 0.13,
+      "last_message_at": "2026-11-13T09:21:46Z",
+      "mine": 0.33,
+      "noise": 0.39,
+      "score": 7.4,
+      "source": "slack",
+      "subject": "subject 518 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-253",
+      "turn": "me",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/121",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.38,
+      "case": "case 519 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.34,
+      "last_message_at": "2026-11-09T07:38:10Z",
+      "mine": 0.24,
+      "noise": 0.75,
+      "score": 6.7,
+      "source": "mail",
+      "subject": "subject 520 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-254",
+      "turn": "seen",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/122",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.38,
+      "case": "case 519 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.34,
+      "last_message_at": "2026-11-09T07:38:10Z",
+      "mine": 0.24,
+      "noise": 0.75,
+      "score": 6.7,
+      "source": "mail",
+      "subject": "subject 520 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-254",
+      "turn": "seen",
+      "u": 2,
+      "unread": false,
+      "url": "https://example.invalid/122",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.17,
+      "case": "case 521 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.24,
+      "last_message_at": "2026-11-09T18:09:22Z",
+      "mine": 0.14,
+      "noise": 0.74,
+      "score": 6.2,
+      "source": "mail",
+      "subject": "subject 522 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-255",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/123",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.56,
+      "case": "case 337 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person19@example.invalid",
+      "i": 2,
+      "know": 0.31,
+      "last_message_at": "2026-11-12T15:12:34Z",
+      "mine": 0.39,
+      "noise": 0.47,
+      "score": 6.1,
+      "source": "mail",
+      "subject": "subject 339 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-206",
+      "turn": "them",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/76",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.17,
+      "case": "case 523 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.24,
+      "last_message_at": "2026-11-09T18:16:36Z",
+      "mine": 0.13,
+      "noise": 0.72,
+      "score": 6.1,
+      "source": "mail",
+      "subject": "subject 524 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-256",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/124",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "hypertask",
+      "act": 0.45,
+      "case": "case 367 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 2,
+      "know": 0.42,
+      "last_message_at": "2026-11-13T11:56:23.908Z",
+      "mine": 0.38,
+      "noise": 0.42,
+      "score": 5.8,
+      "source": "hypertask",
+      "subject": "subject 368 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-214",
+      "turn": "them",
+      "u": 2,
+      "unread": true,
+      "url": "https://example.invalid/83",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.17,
+      "case": "case 525 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.22,
+      "last_message_at": "2026-11-09T18:12:04Z",
+      "mine": 0.14,
+      "noise": 0.72,
+      "score": 5.8,
+      "source": "mail",
+      "subject": "subject 526 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-257",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/125",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.15,
+      "case": "case 527 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.26,
+      "last_message_at": "2026-11-11T21:00:44Z",
+      "mine": 0.13,
+      "noise": 0.77,
+      "score": 5.6,
+      "source": "mail",
+      "subject": "subject 528 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-258",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/126",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.15,
+      "case": "case 529 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person33@example.invalid",
+      "i": 1,
+      "know": 0.23,
+      "last_message_at": "2026-11-09T18:09:44Z",
+      "mine": 0.14,
+      "noise": 0.68,
+      "score": 5.2,
+      "source": "mail",
+      "subject": "subject 530 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-259",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/127",
+      "why": "why 413 (redacted)"
+    },
+    {
+      "account": "account4@example.invalid",
+      "act": 0.4,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person38@example.invalid",
+      "i": 1,
+      "know": 0.22,
+      "last_message_at": "2026-11-11T17:56:41Z",
+      "mine": 0.42,
+      "noise": 0.73,
+      "score": 4.9,
+      "source": "mail",
+      "subject": "subject 268 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-185",
+      "turn": "seen",
+      "u": 1,
+      "unread": false,
+      "url": "https://example.invalid/58",
+      "why": "why 531 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.46,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person32@example.invalid",
+      "i": 0,
+      "know": 0.28,
+      "last_message_at": "2026-11-13T00:28:59Z",
+      "mine": 0.53,
+      "noise": 0.75,
+      "score": 4.9,
+      "source": "mail",
+      "subject": "subject 250 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-179",
+      "turn": "seen",
+      "u": 3,
+      "unread": false,
+      "url": "https://example.invalid/52",
+      "why": "why 532 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.54,
+      "case": "case 337 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person19@example.invalid",
+      "i": 1,
+      "know": 0.26,
+      "last_message_at": "2026-10-24T16:22:20Z",
+      "mine": 0.51,
+      "noise": 0.58,
+      "score": 4.2,
+      "source": "mail",
+      "subject": "subject 355 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-211",
+      "turn": "them",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/81",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.29,
+      "case": "case 533 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person69@example.invalid",
+      "i": 1,
+      "know": 0.17,
+      "last_message_at": "2026-11-12T15:02:37Z",
+      "mine": 0.25,
+      "noise": 0.78,
+      "score": 4.1,
+      "source": "mail",
+      "subject": "subject 534 (redacted)",
+      "tag": "group-5",
+      "thread_id": "thread-260",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/128",
+      "why": "why 445 (redacted)"
+    },
+    {
+      "account": "whatsapp",
+      "act": 0.29,
+      "case": "case 535 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 1,
+      "know": 0.17,
+      "last_message_at": "2026-11-12T09:58:00Z",
+      "mine": 0.44,
+      "noise": 0.53,
+      "score": 3.8,
+      "source": "whatsapp",
+      "subject": "subject 536 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-107",
+      "turn": "them",
+      "u": 1,
+      "unread": null,
+      "url": "https://example.invalid/129",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.52,
+      "case": "case 537 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 1,
+      "know": 0.18,
+      "last_message_at": "2026-11-10T13:35:56Z",
+      "mine": 0.44,
+      "noise": 0.56,
+      "score": 3.7,
+      "source": "slack",
+      "subject": "subject 538 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-261",
+      "turn": "them",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/130",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.52,
+      "case": "case 537 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 1,
+      "know": 0.18,
+      "last_message_at": "2026-11-10T13:35:56Z",
+      "mine": 0.44,
+      "noise": 0.56,
+      "score": 3.7,
+      "source": "slack",
+      "subject": "subject 538 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-261",
+      "turn": "them",
+      "u": 2,
+      "unread": null,
+      "url": "https://example.invalid/130",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.1,
+      "case": "case 539 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person70@example.invalid",
+      "i": 1,
+      "know": 0.1,
+      "last_message_at": "2026-11-11T18:02:42Z",
+      "mine": 0.09,
+      "noise": 0.56,
+      "score": 3.4,
+      "source": "mail",
+      "subject": "subject 540 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-262",
+      "turn": "me",
+      "u": 0,
+      "unread": true,
+      "url": "https://example.invalid/131",
+      "why": "why 541 (redacted)"
+    },
+    {
+      "account": "account5@example.invalid",
+      "act": 0.3,
+      "case": "case 542 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person71@example.invalid",
+      "i": 0,
+      "know": 0.15,
+      "last_message_at": "2026-10-07T18:29:15Z",
+      "mine": 0.27,
+      "noise": 0.62,
+      "score": 3.3,
+      "source": "mail",
+      "subject": "subject 543 (redacted)",
+      "tag": "group-6",
+      "thread_id": "thread-263",
+      "turn": "me",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/132",
+      "why": "why 532 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.41,
+      "case": "case 337 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person19@example.invalid",
+      "i": 1,
+      "know": 0.15,
+      "last_message_at": "2026-10-25T16:17:18Z",
+      "mine": 0.38,
+      "noise": 0.57,
+      "score": 2.7,
+      "source": "mail",
+      "subject": "subject 352 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-210",
+      "turn": "them",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/80",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.45,
+      "case": "case 337 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person19@example.invalid",
+      "i": 1,
+      "know": 0.16,
+      "last_message_at": "2026-10-24T16:17:20Z",
+      "mine": 0.43,
+      "noise": 0.65,
+      "score": 2.6,
+      "source": "mail",
+      "subject": "subject 358 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-212",
+      "turn": "them",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/82",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "account1@example.invalid",
+      "act": 0.41,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person34@example.invalid",
+      "i": 0,
+      "know": 0.27,
+      "last_message_at": "2026-11-12T23:47:20Z",
+      "mine": 0.53,
+      "noise": 0.79,
+      "score": 2.6,
+      "source": "mail",
+      "subject": "subject 256 (redacted)",
+      "tag": "group-2",
+      "thread_id": "thread-181",
+      "turn": "seen",
+      "u": 1,
+      "unread": false,
+      "url": "https://example.invalid/54",
+      "why": "why 544 (redacted)"
+    },
+    {
+      "account": "account3@example.invalid",
+      "act": 0.42,
+      "case": "case 242 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person19@example.invalid",
+      "i": 1,
+      "know": 0.09,
+      "last_message_at": "2026-10-25T06:41:24Z",
+      "mine": 0.6,
+      "noise": 0.68,
+      "score": 2.5,
+      "source": "mail",
+      "subject": "subject 277 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-188",
+      "turn": "them",
+      "u": 0,
+      "unread": true,
+      "url": "https://example.invalid/61",
+      "why": "why 468 (redacted)"
+    },
+    {
+      "account": "hypertask",
+      "act": 0.27,
+      "case": "case 545 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 1,
+      "know": 0.19,
+      "last_message_at": "2026-11-11T22:11:04.045Z",
+      "mine": 0.33,
+      "noise": 0.5,
+      "score": 2.1,
+      "source": "hypertask",
+      "subject": "subject 546 (redacted)",
+      "tag": "group-3",
+      "thread_id": "thread-264",
+      "turn": "them",
+      "u": 1,
+      "unread": true,
+      "url": "https://example.invalid/133",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "case",
+      "act": 0,
+      "case": "case 547 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "",
+      "i": 1,
+      "know": 0.19,
+      "last_message_at": "2026-11-12T13:13:13Z",
+      "members": [
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.28,
+          "due": null,
+          "from": "Owner",
+          "full": [
+            {
+              "f": "Person 4",
+              "t": "2026-11-12T12:47:28Z",
+              "x": "text 548 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-12T13:10:02Z",
+              "x": "text 549 (redacted)"
+            },
+            {
+              "f": "Person 4",
+              "t": "2026-11-12T13:10:55Z",
+              "x": "text 550 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-12T13:13:13Z",
+              "x": "text 551 (redacted)"
+            }
+          ],
+          "i": 1,
+          "know": 0.19,
+          "last_message_at": "2026-11-12T13:13:13Z",
+          "new": false,
+          "score": 1.9,
+          "source": "slack",
+          "subject": "subject 552 (redacted)",
+          "text": "text 553 (redacted)",
+          "thread_id": "thread-265",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/134"
+        },
+        {
+          "account": "workspace2.slack.com",
+          "act": 0.25,
+          "due": null,
+          "from": "Person 4",
+          "full": [
+            {
+              "f": "Person 4",
+              "t": "2026-11-10T15:14:59Z",
+              "x": "text 554 (redacted)"
+            },
+            {
+              "f": "Person 4",
+              "t": "2026-11-10T15:58:26Z",
+              "x": "text 555 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-10T16:02:28Z",
+              "x": "text 556 (redacted)"
+            },
+            {
+              "f": "Owner",
+              "t": "2026-11-10T16:02:29Z",
+              "x": "text 557 (redacted)"
+            },
+            {
+              "f": "Person 4",
+              "t": "2026-11-10T16:04:52Z",
+              "x": "text 558 (redacted)"
+            }
+          ],
+          "i": 0,
+          "know": 0.13,
+          "last_message_at": "2026-11-10T16:04:52Z",
+          "new": false,
+          "score": 1.3,
+          "source": "slack",
+          "subject": "subject 552 (redacted)",
+          "text": "text 559 (redacted)",
+          "thread_id": "thread-266",
+          "turn": "them",
+          "u": 1,
+          "url": "https://example.invalid/135"
+        }
+      ],
+      "mine": 0.31,
+      "noise": 0,
+      "score": 1.9,
+      "source": "case",
+      "subject": "subject 552 (redacted)",
+      "summary": {
+        "due": "",
+        "new": "new 560 (redacted)",
+        "next_action": "action 239 (redacted)",
+        "people": [
+          {
+            "item": 1,
+            "name": "Person 4",
+            "said": "said 561 (redacted)"
+          }
+        ],
+        "sources": [1],
+        "what": "what 562 (redacted)",
+        "who_waits": "",
+        "why_now": "why 563 (redacted)"
+      },
+      "tag": "group-1",
+      "thread_id": "thread-267",
+      "turn": "them",
+      "u": 1,
+      "unread": false,
+      "url": "https://example.invalid/134",
+      "why": ""
+    },
+    {
+      "account": "workspace2.slack.com",
+      "act": 0.24,
+      "case": "case 564 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "Owner",
+      "i": 1,
+      "know": 0.26,
+      "last_message_at": "2026-11-12T10:00:12Z",
+      "mine": 0.2,
+      "noise": 0.59,
+      "score": 1.9,
+      "source": "slack",
+      "subject": "subject 565 (redacted)",
+      "tag": "group-5",
+      "thread_id": "thread-268",
+      "turn": "them",
+      "u": 1,
+      "unread": null,
+      "url": "https://example.invalid/136",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "account5@example.invalid",
+      "act": 0.17,
+      "case": "case 566 (redacted)",
+      "due": null,
+      "due_why": "",
+      "from": "person72@example.invalid",
+      "i": 0,
+      "know": 0.08,
+      "last_message_at": "2026-07-20T00:22:36Z",
+      "mine": 0.11,
+      "noise": 0.27,
+      "score": 0.6,
+      "source": "mail",
+      "subject": "subject 567 (redacted)",
+      "tag": "group-5",
+      "thread_id": "thread-269",
+      "turn": "me",
+      "u": 0,
+      "unread": true,
+      "url": "https://example.invalid/137",
+      "why": "why 216 (redacted)"
+    },
+    {
+      "account": "calendar",
+      "band": "sure",
+      "category": "meeting",
+      "confidence": 1,
+      "from": "",
+      "last_message_at": "2026-10-20",
+      "needs_reply": 0,
+      "noise": 0,
+      "score": 0,
+      "source": "calendar",
+      "subject": "subject 568 (redacted)",
+      "tag": "group-6",
+      "thread_id": "thread-270",
+      "unread": null,
+      "url": "https://example.invalid/138",
+      "why": ""
+    },
+    {
+      "account": "calendar",
+      "band": "sure",
+      "category": "meeting",
+      "confidence": 1,
+      "from": "person73@example.invalid, person74@example.invalid, person14@example.invalid, person75@example.invalid, person76@example.invalid, person77@example.invalid",
+      "last_message_at": "2026-11-13T10:30:00+01:00",
+      "needs_reply": 0,
+      "noise": 0,
+      "score": 0,
+      "source": "calendar",
+      "subject": "subject 569 (redacted)",
+      "tag": "group-1",
+      "thread_id": "thread-271",
+      "unread": null,
+      "url": "https://example.invalid/139",
+      "why": ""
+    },
+    {
+      "account": "calendar",
+      "band": "sure",
+      "category": "meeting",
+      "confidence": 1,
+      "from": "",
+      "last_message_at": "2026-11-14",
+      "needs_reply": 0,
+      "noise": 0,
+      "score": 0,
+      "source": "calendar",
+      "subject": "subject 570 (redacted)",
+      "tag": "group-6",
+      "thread_id": "thread-272",
+      "unread": null,
+      "url": "https://example.invalid/138",
+      "why": ""
+    }
+  ]
+}

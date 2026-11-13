@@ -1,0 +1,55 @@
+{
+  "run": {
+    "cost_usd": 0.00013,
+    "id": "2026-11-13-1300",
+    "state": "ok"
+  },
+  "sources": [
+    {
+      "account": "hypertask",
+      "source": "hypertask",
+      "state": "ok"
+    },
+    {
+      "account": "slack",
+      "source": "slack",
+      "state": "ok"
+    },
+    {
+      "account": "whatsapp",
+      "source": "whatsapp",
+      "state": "ok"
+    },
+    {
+      "account": "fireflies",
+      "source": "fireflies",
+      "state": "ok"
+    },
+    {
+      "account": "account6@example.invalid",
+      "reason": "reason 646 (redacted)",
+      "source": "mail",
+      "state": "failed"
+    },
+    {
+      "account": "account3@example.invalid",
+      "source": "mail",
+      "state": "ok"
+    },
+    {
+      "account": "account4@example.invalid",
+      "source": "mail",
+      "state": "ok"
+    },
+    {
+      "account": "account1@example.invalid",
+      "source": "mail",
+      "state": "ok"
+    },
+    {
+      "account": "account5@example.invalid",
+      "source": "mail",
+      "state": "ok"
+    }
+  ]
+}

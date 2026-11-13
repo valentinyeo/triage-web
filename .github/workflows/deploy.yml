@@ -2,7 +2,7 @@ name: Deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/SOFT-1949-deploy-from-github]
   workflow_dispatch:
 
 permissions:

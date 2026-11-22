@@ -26,6 +26,8 @@ Checks run on GitHub, never on the server. A commit runs nothing. The `CI` workf
 
 The fence is the type-aware lint, the Effect language-service diagnostics and the CI run. Do not silence a diagnostic to get green. Fix the cause, or record a real boundary with a reasoned directive.
 
+The `Verifier` workflow judges every pull request with an independent model through Token Ladder `ladder-call`, drove against the map in `.claude/skills/verify-triage-web/`, and comments its answer on the pull request. It needs one Token Ladder lane key as a repository secret (`DEEPSEEK_API_KEY`, `OPENCODE_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY` or `CURSOR_API_KEY`); until one is set the run records a skip instead of calling a model.
+
 ## Deploy
 
 Deploys run on GitHub, never on the server. The `Deploy` workflow runs `alchemy deploy` on every merge to `main`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The app serves at https://triage-web.yeoux.net, behind the same Cloudflare Access application as https://triage.yeoux.net.

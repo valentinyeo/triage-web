@@ -104,7 +104,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          jq -r '(.choices[0].message | (.content // .reasoning // "")) | if type == "array" then map(if type == "object" then (.text // "") else tostring end) | join("") else . end' "$ANSWER_FILE" > "$RUNNER_TEMP/answer.md"
+          jq -r '.choices[0].message as $m | (($m.content // null) as $c | (if (($c | type) == "string" and ($c | length) == 0) then null elif (($c | type) == "array" and ($c | length) == 0) then null else $c end) // ($m.reasoning // $m.reasoning_content // "")) | if type == "array" then map(if type == "object" then (.text // "") else tostring end) | join("") else . end' "$ANSWER_FILE" > "$RUNNER_TEMP/answer.md"
           verdict=$(tr -d '*_`' < "$RUNNER_TEMP/answer.md" | sed 's/^[[:space:]#]*//; s/[[:space:]]*$//' | grep -Eix '(verdict: )?(pass\+notes|pass|fail)' | tail -1 | grep -Eio 'pass\+notes|pass|fail' | tr '[:lower:]' '[:upper:]' || true)
           if [ -z "$verdict" ]; then
             echo "::error::The verifier answered without a verdict line."

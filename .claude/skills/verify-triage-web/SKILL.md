@@ -7,7 +7,7 @@ description: Drive triage-web the way a user does, capture proof, and judge whet
 
 triage-web is the triage inbox app on the Rat Stack: a Foldkit page served by a Cloudflare Worker at https://triage-web.yeoux.net, a command-line surface in `apps/cli`, and the D1 tables in `packages/database`. Read `features/README.md` before driving anything.
 
-Start from a clone of `valentinyeo/triage-web`; everything below runs from a throwaway worktree so the checkout you were given is never modified. Read commands as literal. Keep quoted values and flags unchanged.
+Start from a clone of `valentinyeo/triage-web`. Set `VERIFY_REF` to the pull request head (for example `origin/pull/12/head` after fetching it) to check a change; it defaults to `origin/main`. everything below runs from a throwaway worktree so the checkout you were given is never modified. Read commands as literal. Keep quoted values and flags unchanged.
 
 ## Launch
 
@@ -18,7 +18,7 @@ export RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 export ARTIFACTS="${TMPDIR:-/tmp}/triage-web-verify-$RUN_ID"
 export CHECKOUT="${TMPDIR:-/tmp}/triage-web-checkout-$RUN_ID"
 mkdir -p "$ARTIFACTS"
-git worktree add --detach "$CHECKOUT" origin/main
+git worktree add --detach "$CHECKOUT" "${VERIFY_REF:-origin/main}"
 cd "$CHECKOUT"
 corepack enable && corepack prepare pnpm@11.3.0 --activate
 pnpm install --frozen-lockfile

@@ -1,5 +1,5 @@
 import { defineContract } from "@triage-web/capability/contract";
-import { Schema } from "effect";
+import { Runtime, Schema } from "effect";
 
 import {
   ActionSchema,
@@ -16,6 +16,8 @@ export class InboxError extends Schema.TaggedError<
 >()("InboxError", {
   code: Schema.Literals(["storage", "invalid_cursor", "transport"]),
 }) {
+  override readonly [Runtime.errorReported] = false;
+
   override get message(): string {
     return `Inbox failed: ${this.code}`;
   }

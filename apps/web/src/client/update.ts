@@ -33,11 +33,11 @@ const findVisible = (model: AppModel, itemId: string) =>
   Option.fromNullishOr(visibleItems(model).find((item) => item.id === itemId));
 
 const focusedItem = (model: AppModel) =>
-  Option.flatMap(model.focusedId, (itemId) => findVisible(model, itemId));
+  model.focusedId.pipe(Option.flatMap((itemId) => findVisible(model, itemId)));
 
 const focusCommands = (target: Option.Option<BriefItem>) =>
   Option.toArray(
-    Option.map(target, (item) => FocusItem({ domId: domIdOf(item.id) }))
+    target.pipe(Option.map((item) => FocusItem({ domId: domIdOf(item.id) })))
   );
 
 const withHidden = (hidden: readonly string[], itemId: string) =>
@@ -81,7 +81,7 @@ const markItem = (
     ],
     model: modifyFields(model, {
       focusedId: (focusedId) =>
-        isFocused ? Option.map(nextFocus, (next) => next.id) : focusedId,
+        isFocused ? nextFocus.pipe(Option.map((next) => next.id)) : focusedId,
       hidden: (hidden) => withHidden(hidden, item.id),
       lastMark: () => Option.some(lastMark),
       notice: () => Option.none(),
@@ -90,26 +90,23 @@ const markItem = (
 };
 
 const undo = (model: AppModel): AppUpdate =>
-  Option.match(
-    Option.filter(model.lastMark, (mark) => mark.settled),
-    {
-      onNone: () => ({ model }),
-      onSome: (mark) => ({
-        commands: [
-          PostMark({
-            account: mark.account,
-            action: "undo",
-            itemId: mark.itemId,
-          }),
-        ],
-        model: modifyFields(model, {
-          hidden: (hidden) => withoutId(hidden, mark.itemId),
-          lastMark: () => Option.none(),
-          notice: () => Option.none(),
+  Option.match(model.lastMark.pipe(Option.filter((mark) => mark.settled)), {
+    onNone: () => ({ model }),
+    onSome: (mark) => ({
+      commands: [
+        PostMark({
+          account: mark.account,
+          action: "undo",
+          itemId: mark.itemId,
         }),
+      ],
+      model: modifyFields(model, {
+        hidden: (hidden) => withoutId(hidden, mark.itemId),
+        lastMark: () => Option.none(),
+        notice: () => Option.none(),
       }),
-    }
-  );
+    }),
+  });
 
 const retryArchives = (model: AppModel): AppUpdate => {
   const marks: readonly BriefMark[] = Option.match(model.brief, {
@@ -211,7 +208,7 @@ const markFailed = (
     model: modifyFields(model, {
       hidden: (hidden) => withoutId(hidden, itemId),
       lastMark: (lastMark) =>
-        Option.filter(lastMark, (mark) => mark.itemId !== itemId),
+        lastMark.pipe(Option.filter((mark) => mark.itemId !== itemId)),
       notice: () => Option.some<BriefNotice>("mark_failed"),
     }),
   };
@@ -227,8 +224,10 @@ const markSucceeded = (
       ? model
       : modifyFields(model, {
           lastMark: (lastMark) =>
-            Option.map(lastMark, (mark) =>
-              mark.itemId === itemId ? { ...mark, settled: true } : mark
+            lastMark.pipe(
+              Option.map((mark) =>
+                mark.itemId === itemId ? { ...mark, settled: true } : mark
+              )
             ),
         }),
 });
@@ -264,7 +263,7 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
         brief: () => Option.some(brief),
         load: () => Load.Ready(),
         notice: (notice) =>
-          Option.filter(notice, (current) => current !== "load_failed"),
+          notice.pipe(Option.filter((current) => current !== "load_failed")),
       }),
     }),
     SucceededPostMark: ({ action, itemId }) =>

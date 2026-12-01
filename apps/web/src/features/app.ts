@@ -52,8 +52,8 @@ const button = (
 const headerView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
   const isLoading = Load.guards.Loading(model.load);
 
-  const run = Option.flatMap(model.brief, (brief) =>
-    Option.fromNullishOr(brief.run)
+  const run = model.brief.pipe(
+    Option.flatMap((brief) => Option.fromNullishOr(brief.run))
   );
 
   return h.header(

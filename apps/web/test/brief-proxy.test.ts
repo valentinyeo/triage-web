@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, pipe } from "effect";
 
 import {
   forwardBriefRequest,
@@ -85,9 +85,12 @@ it.effect("refuses every other API route without calling the backend", () =>
       new Request(`${site}/api/ingest`, { body: "{}", method: "POST" }),
     ];
 
-    const statuses = yield* Effect.forEach(refused, (request) =>
-      forwardBriefRequest(request, backend, token).pipe(
-        Effect.map((response) => response.status)
+    const statuses = yield* pipe(
+      refused,
+      Effect.forEach((request) =>
+        forwardBriefRequest(request, backend, token).pipe(
+          Effect.map((response) => response.status)
+        )
       )
     );
 

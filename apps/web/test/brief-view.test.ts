@@ -91,9 +91,9 @@ it("offers Archive only on mail items that carry an account", () => {
   scene(
     app,
     given(loaded(brief)),
-    expectAll(role("button", { name: /^Done: / })).toHaveCount(5),
-    expectAll(role("button", { name: /^Tomorrow: / })).toHaveCount(5),
-    expectAll(role("button", { name: /^Archive: / })).toHaveCount(3),
+    expectAll(role("button", { name: /^Done: /u })).toHaveCount(5),
+    expectAll(role("button", { name: /^Tomorrow: /u })).toHaveCount(5),
+    expectAll(role("button", { name: /^Archive: /u })).toHaveCount(3),
     expect(
       role("button", { name: `Archive: ${slackPing.headline}` })
     ).toBeAbsent()

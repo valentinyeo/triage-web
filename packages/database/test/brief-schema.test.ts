@@ -171,6 +171,7 @@ it.layer(NodeServices.layer)("brief store", (test) => {
           catch: storedRowError,
           try: () => db.select().from(BriefRuns),
         });
+
         const itemRows = yield* Effect.tryPromise({
           catch: storedRowError,
           try: () => db.select().from(BriefItems),

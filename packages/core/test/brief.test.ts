@@ -187,7 +187,7 @@ describe("mergeBriefView", () => {
 
   it("lists every configured client in position order, even when empty", () => {
     const merged = view({
-      clients: [client({ position: 1, slug: "beta", name: "Beta" }), client()],
+      clients: [client({ name: "Beta", position: 1, slug: "beta" }), client()],
       items: [
         item({ clientSlug: "acme", id: "mail:a", section: "client" }),
         item({ clientSlug: "acme", id: "mail:b", section: "client" }),
@@ -463,15 +463,15 @@ describe("brief capabilities over HTTP", () => {
   it.layer(TestServices)("an in-process client", (test) => {
     test.effect("publishes and reads the current brief", () =>
       Effect.gen(function* overHttp() {
-        const client = yield* HttpApiTest.groups(projection.api, [
+        const httpClient = yield* HttpApiTest.groups(projection.api, [
           "capabilities",
         ]).pipe(Effect.provide(HandlersLayer));
 
-        const published = yield* client.capabilities.publishBrief({
+        const published = yield* httpClient.capabilities.publishBrief({
           payload: { items: [item({ id: "mail:kept" })], run },
         });
 
-        const current = yield* client.capabilities.getCurrentBrief({
+        const current = yield* httpClient.capabilities.getCurrentBrief({
           query: {},
         });
 
@@ -482,11 +482,11 @@ describe("brief capabilities over HTTP", () => {
 
     test.effect("answers a declared failure with its 422 status", () =>
       Effect.gen(function* failureStatus() {
-        const client = yield* HttpApiTest.groups(projection.api, [
+        const httpClient = yield* HttpApiTest.groups(projection.api, [
           "capabilities",
         ]).pipe(Effect.provide(HandlersLayer));
 
-        const response = yield* client.capabilities.publishBrief({
+        const response = yield* httpClient.capabilities.publishBrief({
           payload: {
             items: [item({ clientSlug: null, section: "client" })],
             run,

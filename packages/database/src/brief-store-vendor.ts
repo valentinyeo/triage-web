@@ -25,14 +25,14 @@ import type { DatabaseVendorResource } from "./vendor.js";
 export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
   Layer.unwrap(
     Effect.gen(function* buildD1BriefStore() {
-      const client = yield* Cloudflare.D1.QueryDatabase(vendor.database);
+      const d1Client = yield* Cloudflare.D1.QueryDatabase(vendor.database);
 
       const write = <A>(
         operation: DatabaseOperation,
         query: (db: DrizzleD1Database) => PromiseLike<A>
       ) =>
         Effect.gen(function* queryD1() {
-          const raw = yield* client.raw;
+          const raw = yield* d1Client.raw;
 
           return yield* Effect.tryPromise({
             catch: briefFailure(operation),
@@ -45,12 +45,17 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
 
       return briefStoreLayer({
         clearMark: (itemId) =>
-          write("record", (db) =>
-            db.batch([
-              db.delete(BriefMarks).where(clearableMark(itemId)),
-              db.select().from(BriefMarks).where(eq(BriefMarks.itemId, itemId)),
-            ])
-          ).pipe(Effect.map(([, remaining]) => remaining.length === 0)),
+          Effect.gen(function* clearMark() {
+            yield* write("record", (db) =>
+              db.delete(BriefMarks).where(clearableMark(itemId))
+            );
+
+            const remaining = yield* write("record", (db) =>
+              db.select().from(BriefMarks).where(eq(BriefMarks.itemId, itemId))
+            );
+
+            return remaining.length === 0;
+          }),
         getLatest: Effect.gen(function* latest() {
           const [runRow] = yield* write("listRecent", (db) =>
             db
@@ -59,6 +64,7 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
               .orderBy(desc(BriefRuns.publishedAt), desc(BriefRuns.id))
               .limit(1)
           );
+
           const run =
             runRow === undefined
               ? null
@@ -84,6 +90,7 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
                   ),
                   Effect.mapError(briefFailure("listRecent"))
                 );
+
           const marks = yield* write("listRecent", (db) =>
             db.select().from(BriefMarks)
           ).pipe(
@@ -92,6 +99,7 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
             ),
             Effect.mapError(briefFailure("listRecent"))
           );
+
           const clients = yield* write("listRecent", (db) =>
             db.select().from(BriefClients).orderBy(BriefClients.position)
           ).pipe(
@@ -108,6 +116,7 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
             const sourcesJson = yield* Schema.encodeEffect(StoredSourcesSchema)(
               run.sources
             ).pipe(Effect.mapError(briefFailure("record")));
+
             const row = {
               clearedCount: run.clearedCount,
               clearedSummary: run.clearedSummary,

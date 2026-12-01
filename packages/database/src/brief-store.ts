@@ -57,12 +57,12 @@ export const clearableMark = (itemId: string) =>
     )
   );
 
+const write = <A>(operation: DatabaseOperation, run: () => A) =>
+  Effect.try({ catch: briefFailure(operation), try: run });
+
 export const makeDrizzleBriefStore = (
   db: SQLJsDatabase
 ): BriefStoreOperations => {
-  const write = <A>(operation: DatabaseOperation, run: () => A) =>
-    Effect.try({ catch: briefFailure(operation), try: run });
-
   return {
     clearMark: (itemId) =>
       write("record", () => {
@@ -121,6 +121,7 @@ export const makeDrizzleBriefStore = (
         ),
         Effect.mapError(briefFailure("listRecent"))
       );
+
       const clients = yield* write("listRecent", () =>
         db.select().from(BriefClients).orderBy(BriefClients.position).all()
       ).pipe(
@@ -137,6 +138,7 @@ export const makeDrizzleBriefStore = (
         const sourcesJson = yield* Schema.encodeEffect(StoredSourcesSchema)(
           run.sources
         ).pipe(Effect.mapError(briefFailure("record")));
+
         const row = {
           clearedCount: run.clearedCount,
           clearedSummary: run.clearedSummary,

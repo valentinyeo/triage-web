@@ -49,7 +49,9 @@ export const getCurrentBriefContract = defineContract("getCurrentBrief", {
 export const getCurrentBrief = implement(getCurrentBriefContract, () =>
   Effect.gen(function* readCurrentBrief() {
     const port = yield* BriefPort;
+
     const snapshot = yield* port.getLatest;
+
     const nowIso = yield* DateTime.nowAsDate.pipe(
       Effect.map((date) => date.toISOString())
     );
@@ -105,7 +107,7 @@ const checkedMark = (
   const kind = markKindOf(command.action);
 
   if (kind === "archive") {
-    const account = command.account;
+    const { account } = command;
 
     return !command.itemId.startsWith(mailPrefix) ||
       account === null ||
@@ -123,7 +125,7 @@ const checkedMark = (
   }
 
   if (kind === "defer") {
-    const deferUntil = command.deferUntil;
+    const { deferUntil } = command;
 
     return deferUntil === null || deferUntil.trim() === ""
       ? invalidMark

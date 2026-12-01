@@ -1,34 +1,45 @@
-import { CurrentBriefViewSchema } from "@triage-web/core/brief/model";
+import {
+  InboxRuleSchema,
+  RankedInboxSchema,
+  SetIncidentTierInputSchema,
+} from "@triage-web/core/ranked/model";
 import { Clock, Effect, Option, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { Command, Dom } from "foldkit";
 
-import { tomorrowMorningIso } from "./brief.js";
+import { tomorrowMorningIso } from "./inbox.js";
 import { MarkAction, Message } from "./message.js";
+import { Placement } from "./model.js";
 
-const currentPath = "/api/brief/current";
+const feedPath = "/api/inbox/feed";
 
 const markPath = "/api/brief/mark";
 
-class BriefRequestError extends Schema.TaggedError<
-  BriefRequestError,
+const tierPath = "/api/inbox/tier";
+
+const deleteRulePath = "/api/inbox/rule/delete";
+
+export const filterInputId = "inbox-filter";
+
+class InboxRequestError extends Schema.TaggedError<
+  InboxRequestError,
   { readonly brand: unique symbol }
->()("BriefRequestError", {
+>()("InboxRequestError", {
   code: Schema.Literals(["transport", "status", "decode"]),
 }) {}
 
-const decodeBrief = Schema.decodeUnknownEffect(
-  Schema.fromJsonString(CurrentBriefViewSchema)
+const decodeFeed = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(RankedInboxSchema)
 );
 
 const send = (request: HttpClientRequest.HttpClientRequest) =>
-  Effect.gen(function* sendBriefRequest() {
+  Effect.gen(function* sendInboxRequest() {
     const client = yield* HttpClient.HttpClient;
 
     const response = yield* client.execute(request);
 
     if (response.status !== 200) {
-      return yield* new BriefRequestError({ code: "status" });
+      return yield* new InboxRequestError({ code: "status" });
     }
 
     return yield* response.text;
@@ -37,25 +48,34 @@ const send = (request: HttpClientRequest.HttpClientRequest) =>
     Effect.provide(FetchHttpClient.layer)
   );
 
-export const FetchBrief = Command.define("FetchBrief", {
-  execute: send(HttpClientRequest.get(currentPath)).pipe(
-    Effect.flatMap((text) =>
-      decodeBrief(text).pipe(
-        Effect.mapError(() => new BriefRequestError({ code: "decode" }))
-      )
-    ),
+export const FetchFeed = Command.define("FetchFeed", {
+  execute: Effect.gen(function* fetchFeed() {
+    const text = yield* send(HttpClientRequest.get(feedPath));
+
+    const feed = yield* decodeFeed(text).pipe(
+      Effect.mapError(() => new InboxRequestError({ code: "decode" }))
+    );
+
+    return { feed, nowMillis: yield* Clock.currentTimeMillis };
+  }).pipe(
     Effect.match({
-      onFailure: () => Message.FailedFetchBrief(),
-      onSuccess: (brief) => Message.SucceededFetchBrief({ brief }),
+      onFailure: () => Message.FailedFetchFeed(),
+      onSuccess: ({ feed, nowMillis }) =>
+        Message.SucceededFetchFeed({ feed, nowMillis }),
     })
   ),
   interrupt: true,
-  messages: [Message.SucceededFetchBrief, Message.FailedFetchBrief],
+  messages: [Message.SucceededFetchFeed, Message.FailedFetchFeed],
 });
 
 export const PostMark = Command.define("PostMark", {
-  args: { account: Schema.String, action: MarkAction, itemId: Schema.String },
-  execute: ({ account, action, itemId }) =>
+  args: {
+    account: Schema.String,
+    action: MarkAction,
+    before: Placement,
+    itemId: Schema.String,
+  },
+  execute: ({ account, action, before, itemId }) =>
     Effect.gen(function* postMark() {
       const deferUntil =
         action === "defer"
@@ -69,32 +89,91 @@ export const PostMark = Command.define("PostMark", {
       yield* send(request);
     }).pipe(
       Effect.match({
-        onFailure: () => Message.FailedPostMark({ action, itemId }),
-        onSuccess: () => Message.SucceededPostMark({ action, itemId }),
+        onFailure: () =>
+          Message.FailedPostMark({ before, isUndo: action === "undo" }),
+        onSuccess: () => Message.SucceededPostMark({ itemId }),
       })
     ),
   messages: [Message.SucceededPostMark, Message.FailedPostMark],
 });
 
-export const FocusItem = Command.define("FocusItem", {
-  args: { domId: Schema.String },
-  execute: ({ domId }) =>
-    Dom.focus(`#${domId}`).pipe(
+export const PostTier = Command.define("PostTier", {
+  args: { before: Placement, input: SetIncidentTierInputSchema },
+  execute: ({ before, input }) => {
+    const isRule =
+      input.ruleScope === "sender" || input.ruleScope === "channel";
+
+    return HttpClientRequest.post(tierPath).pipe(
+      HttpClientRequest.bodyJson(input),
+      Effect.flatMap(send),
       Effect.match({
-        onFailure: () => Message.CompletedFocusItem(),
-        onSuccess: () => Message.CompletedFocusItem(),
+        onFailure: () =>
+          Message.FailedPostTier({
+            before,
+            isRule,
+            isUndo: input.tier === "undo",
+          }),
+        onSuccess: () =>
+          Message.SucceededPostTier({ isRule, itemId: input.itemId }),
       })
-    ),
-  messages: [Message.CompletedFocusItem],
+    );
+  },
+  messages: [Message.SucceededPostTier, Message.FailedPostTier],
 });
 
-export const OpenItem = Command.define("OpenItem", {
+export const PostDeleteRule = Command.define("PostDeleteRule", {
+  args: { rule: InboxRuleSchema },
+  execute: ({ rule }) =>
+    HttpClientRequest.post(deleteRulePath).pipe(
+      HttpClientRequest.bodyJson({ ruleId: rule.id }),
+      Effect.flatMap(send),
+      Effect.match({
+        onFailure: () => Message.FailedDeleteRule({ rule }),
+        onSuccess: () => Message.SucceededDeleteRule({ ruleId: rule.id }),
+      })
+    ),
+  messages: [Message.SucceededDeleteRule, Message.FailedDeleteRule],
+});
+
+const completed = Effect.match({
+  onFailure: () => Message.CompletedDomTask(),
+  onSuccess: () => Message.CompletedDomTask(),
+});
+
+export const FocusFilter = Command.define("FocusFilter", {
+  execute: Dom.focus(`#${filterInputId}`).pipe(completed),
+  messages: [Message.CompletedDomTask],
+});
+
+export const BlurFilter = Command.define("BlurFilter", {
+  execute: Effect.sync(() => {
+    const active = document.activeElement;
+
+    if (active instanceof HTMLElement && active.id === filterInputId) {
+      active.blur();
+    }
+
+    return Message.CompletedDomTask();
+  }),
+  messages: [Message.CompletedDomTask],
+});
+
+export const RevealRow = Command.define("RevealRow", {
+  args: { domId: Schema.String },
+  execute: ({ domId }) =>
+    Dom.scrollIntoViewIfNotVisible(`#${domId}`, { block: "nearest" }).pipe(
+      completed
+    ),
+  messages: [Message.CompletedDomTask],
+});
+
+export const OpenIncident = Command.define("OpenIncident", {
   args: { url: Schema.String },
   execute: ({ url }) =>
     Effect.sync(() => {
       window.open(url, "_blank", "noopener,noreferrer");
 
-      return Message.CompletedOpenItem();
+      return Message.CompletedDomTask();
     }),
-  messages: [Message.CompletedOpenItem],
+  messages: [Message.CompletedDomTask],
 });

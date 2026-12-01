@@ -1,41 +1,69 @@
 import {
-  BriefMarkKindSchema,
-  CurrentBriefViewSchema,
-} from "@triage-web/core/brief/model";
+  InboxRuleSchema,
+  RankedInboxSchema,
+  TierSchema,
+} from "@triage-web/core/ranked/model";
 import { Schema } from "effect";
 import { defineMessageUnion } from "foldkit/message";
 
-export const MarkAction = Schema.Literals(["archive", "defer", "done", "undo"]);
+import { Placement, Tab } from "./model.js";
 
-export type BriefMarkAction = typeof MarkAction.Type;
+export const MarkAction = Schema.Literals(["archive", "defer", "undo"]);
+
+export type InboxMarkAction = typeof MarkAction.Type;
 
 export const Shortcut = Schema.Literals([
   "archive",
   "defer",
-  "done",
+  "escape",
+  "filter",
+  "fyi",
   "next",
+  "noise",
+  "now",
   "open",
   "previous",
   "refresh",
+  "soon",
   "undo",
 ]);
 
-export type BriefShortcut = typeof Shortcut.Type;
+export type InboxShortcut = typeof Shortcut.Type;
 
 export const Message = defineMessageUnion({
+  ChangedFilter: { value: Schema.String },
+  ClickedAlwaysRule: {},
+  ClickedArchive: { itemId: Schema.String },
+  ClickedBack: {},
+  ClickedDefer: { itemId: Schema.String },
   ClickedDismissNotice: {},
-  ClickedMark: { itemId: Schema.String, kind: BriefMarkKindSchema },
+  ClickedDismissRuleBar: {},
+  ClickedIncident: { itemId: Schema.String },
+  ClickedOpen: { itemId: Schema.String },
   ClickedRefresh: {},
+  ClickedRemoveRule: { ruleId: Schema.String },
+  ClickedRestore: { itemId: Schema.String },
   ClickedRetryArchives: {},
+  ClickedTab: { tab: Tab },
+  ClickedTier: { itemId: Schema.String, tier: TierSchema },
+  ClickedToggleRules: {},
   ClickedToggleSources: {},
   ClickedUndo: {},
-  CompletedFocusItem: {},
-  CompletedOpenItem: {},
-  FailedFetchBrief: {},
-  FailedPostMark: { action: MarkAction, itemId: Schema.String },
+  CompletedDomTask: {},
+  FailedDeleteRule: { rule: InboxRuleSchema },
+  FailedFetchFeed: {},
+  FailedPostMark: { before: Placement, isUndo: Schema.Boolean },
+  FailedPostTier: {
+    before: Placement,
+    isRule: Schema.Boolean,
+    isUndo: Schema.Boolean,
+  },
+  PressedEnter: { onControl: Schema.Boolean },
   PressedShortcut: { shortcut: Shortcut },
-  SucceededFetchBrief: { brief: CurrentBriefViewSchema },
-  SucceededPostMark: { action: MarkAction, itemId: Schema.String },
+  SucceededDeleteRule: { ruleId: Schema.String },
+  SucceededFetchFeed: { feed: RankedInboxSchema, nowMillis: Schema.Number },
+  SucceededPostMark: { itemId: Schema.String },
+  SucceededPostTier: { isRule: Schema.Boolean, itemId: Schema.String },
 });
 
 export type AppMessage = typeof Message.Type;

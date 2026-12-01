@@ -1,0 +1,327 @@
+import { expect as assert, it } from "@effect/vitest";
+import type { InboxRule } from "@triage-web/core/ranked/model";
+import { Option } from "effect";
+import {
+  Command,
+  Subscription,
+  all,
+  click,
+  expect,
+  expectAll,
+  given,
+  role,
+  scene,
+  selector,
+  text,
+  type,
+} from "foldkit/scene";
+
+import {
+  BlurFilter,
+  FetchFeed,
+  PostDeleteRule,
+  PostMark,
+  PostTier,
+  RevealRow,
+} from "../src/client/command.js";
+import { domIdOf, tomorrowMorningIso } from "../src/client/inbox.js";
+import { init } from "../src/client/init.js";
+import { Message } from "../src/client/message.js";
+import { Load, initialModel } from "../src/client/model.js";
+import { update } from "../src/client/update.js";
+import { view } from "../src/features/app.js";
+import {
+  csvQuestion,
+  feed,
+  freeAgent,
+  inInbox,
+  inneSlack,
+  loaded,
+  newsletter,
+  stripe,
+  wise,
+} from "./inbox-fixture.js";
+
+const app = { update, view };
+
+const reveal = (itemId: string) => RevealRow({ domId: domIdOf(itemId) });
+
+const archiveWise = PostMark({
+  account: wise.account,
+  action: "archive",
+  before: inInbox(wise),
+  itemId: wise.id,
+});
+
+it("init starts loading the ranked feed", () => {
+  const started = init();
+
+  assert(Load.guards.Loading(started.model.load)).toBe(true);
+  assert(started.commands?.map((command) => command.name)).toEqual([
+    "FetchFeed",
+  ]);
+});
+
+it("groups the inbox into Now, Soon and FYI and reads the top incident", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    expect(role("heading", { level: 1, name: "Triage" })).toExist(),
+    expect(role("button", { name: "Inbox 4" })).toHaveAttr(
+      "aria-current",
+      "page"
+    ),
+    expect(role("button", { name: "Deferred 1" })).toExist(),
+    expect(role("button", { name: "Archived 1" })).toExist(),
+    expect(role("heading", { level: 2, name: "Now 2" })).toExist(),
+    expect(role("heading", { level: 2, name: "Soon 1" })).toExist(),
+    expect(role("heading", { level: 2, name: "FYI 1" })).toExist(),
+    expect(selector(".is-selected")).toContainText(wise.headline),
+    expect(role("heading", { level: 2, name: wise.headline })).toExist(),
+    expect(role("heading", { name: "Why ranked #1" })).toExist(),
+    expect(text("Money issue due today")).toExist(),
+    expect(text("Top up the EUR jar before 18:00.")).toExist(),
+    expect(role("button", { name: "Now" })).toHaveAttr("aria-pressed", "true"),
+    expect(text("Score 96")).toExist(),
+    expect(role("button", { name: "2 sources ok" })).toExist(),
+    expect(text("Cleared 1 low-priority item")).toExist()
+  );
+});
+
+it("switches tabs and offers Restore outside the inbox", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    click(role("button", { name: "Deferred 1" })),
+    expect(text(freeAgent.headline)).toExist(),
+    expect(text(wise.headline)).toBeAbsent(),
+    expect(role("button", { name: /Restore to Inbox/u })).toExist(),
+    expect(text("Back in the inbox", { exact: false })).toExist(),
+    click(role("button", { name: "Archived 1" })),
+    expect(text(newsletter.headline)).toExist(),
+    expect(
+      role("button", { name: `Restore: ${newsletter.headline}` })
+    ).toExist()
+  );
+});
+
+it("filters across headline, sender, source and why, and Escape clears it", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    type(role("searchbox", { name: "Filter incidents" }), "billing"),
+    expect(text(stripe.headline)).toExist(),
+    expect(text(wise.headline, { exact: false })).toBeAbsent(),
+    type(role("searchbox", { name: "Filter incidents" }), "SLACK"),
+    expect(text(inneSlack.headline)).toExist(),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "escape" })),
+    Command.resolve(BlurFilter(), Message.CompletedDomTask()),
+    expectAll(all.selector(".row")).toHaveCount(4)
+  );
+});
+
+it("moves the selection with j and k and updates the reader", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(inneSlack.id), Message.CompletedDomTask()),
+    expect(selector(".is-selected")).toContainText(inneSlack.headline),
+    expect(role("heading", { level: 2, name: inneSlack.headline })).toExist(),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(csvQuestion.id), Message.CompletedDomTask()),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "previous" })),
+    Command.resolve(reveal(inneSlack.id), Message.CompletedDomTask()),
+    expect(selector(".is-selected")).toContainText(inneSlack.headline)
+  );
+});
+
+it("moves an incident to Now with 1 and saves Always Now for the sender", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    click(selector(`#${domIdOf(stripe.id)}`)),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "now" })),
+    expect(role("heading", { level: 2, name: "Now 3" })).toExist(),
+    expect(role("heading", { level: 2, name: /^FYI/u })).toBeAbsent(),
+    expect(text("Moved to Now.")).toExist(),
+    Command.resolve(
+      PostTier,
+      Message.SucceededPostTier({ isRule: false, itemId: stripe.id })
+    ),
+    click(role("button", { name: "Always Now for Stripe" })),
+    expect(text("Moved to Now.")).toBeAbsent(),
+    click(role("button", { name: "Rules" })),
+    expect(role("dialog", { name: "Rules" })).toContainText(
+      "Always Now for Stripe"
+    ),
+    Command.resolve(
+      PostTier,
+      Message.SucceededPostTier({ isRule: true, itemId: stripe.id })
+    ),
+    Command.resolve(
+      FetchFeed,
+      Message.SucceededFetchFeed({ feed, nowMillis: 0 })
+    )
+  );
+});
+
+it("marks Noise with 4, moves it to Archived, and offers Always mute", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "noise" })),
+    expect(text(wise.headline)).toBeAbsent(),
+    expect(role("button", { name: "Archived 2" })).toExist(),
+    expect(text("Marked as Noise.")).toExist(),
+    expect(role("button", { name: "Always mute Wise" })).toExist(),
+    expect(selector(".is-selected")).toContainText(inneSlack.headline),
+    click(role("button", { name: "Just once" })),
+    expect(text("Marked as Noise.")).toBeAbsent(),
+    Command.resolve(
+      PostTier,
+      Message.SucceededPostTier({ isRule: false, itemId: wise.id })
+    ),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "undo" })),
+    expect(text(wise.headline)).toExist(),
+    Command.resolve(
+      PostTier,
+      Message.SucceededPostTier({ isRule: false, itemId: wise.id })
+    )
+  );
+});
+
+it("archives optimistically, undoes with z, and rolls back on failure", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "archive" })),
+    expect(text(wise.headline)).toBeAbsent(),
+    expect(role("status")).toContainText(`Archived: ${wise.headline}`),
+    expect(role("button", { name: "Undo" })).toBeDisabled(),
+    Command.expectExact(archiveWise),
+    Command.resolve(
+      archiveWise,
+      Message.SucceededPostMark({ itemId: wise.id })
+    ),
+    expect(role("button", { name: "Undo" })).toBeEnabled(),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "undo" })),
+    expect(text(wise.headline)).toExist(),
+    expect(role("status")).toBeAbsent(),
+    Command.resolve(PostMark, Message.SucceededPostMark({ itemId: wise.id })),
+    click(role("button", { name: `Archive: ${inneSlack.headline}` })),
+    expect(text(inneSlack.headline)).toBeAbsent(),
+    Command.resolve(
+      PostMark,
+      Message.FailedPostMark({ before: inInbox(inneSlack), isUndo: false })
+    ),
+    expect(text(inneSlack.headline)).toExist(),
+    expect(role("alert")).toContainText("Couldn't save that change."),
+    click(role("button", { name: "Dismiss" })),
+    expect(role("alert")).toBeAbsent()
+  );
+});
+
+it("defers to tomorrow 08:00 Berlin and restores from Deferred", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    click(role("button", { name: `Defer: ${csvQuestion.headline}` })),
+    expect(text(csvQuestion.headline)).toBeAbsent(),
+    expect(role("button", { name: "Deferred 2" })).toExist(),
+    expect(role("status")).toContainText("Deferred to tomorrow 08:00"),
+    Command.resolve(
+      PostMark,
+      Message.SucceededPostMark({ itemId: csvQuestion.id })
+    ),
+    click(role("button", { name: "Deferred 2" })),
+    click(role("button", { name: `Restore: ${freeAgent.headline}` })),
+    expect(role("button", { name: "Deferred 1" })).toExist(),
+    Command.resolve(
+      PostMark,
+      Message.SucceededPostMark({ itemId: freeAgent.id })
+    )
+  );
+});
+
+it("removes a rule from the drawer and puts it back when the delete fails", () => {
+  const rule: InboxRule = {
+    createdAt: "2026-12-01T07:00:00.000Z",
+    id: "rule:sender:wise",
+    label: "Always Now for Wise",
+    matchKey: "sender:wise",
+    scope: "sender",
+    tier: "now",
+  };
+
+  scene(
+    app,
+    given(loaded({ ...feed, rules: [rule] })),
+    click(role("button", { name: "Rules" })),
+    click(role("button", { name: "Remove rule: Always Now for Wise" })),
+    expect(text("No rules yet.", { exact: false })).toExist(),
+    Command.expectExact(PostDeleteRule({ rule })),
+    Command.resolve(
+      PostDeleteRule({ rule }),
+      Message.FailedDeleteRule({ rule })
+    ),
+    expect(role("dialog", { name: "Rules" })).toContainText(
+      "Always Now for Wise"
+    ),
+    expect(role("alert")).toContainText("Couldn't save that rule change.")
+  );
+});
+
+it("names every failing source in a red alert bar", () => {
+  scene(
+    app,
+    given(
+      loaded({
+        ...feed,
+        hasFailedSource: true,
+        sources: [
+          ...feed.sources,
+          {
+            account: "personal",
+            count: null,
+            reason: "token expired",
+            source: "whatsapp",
+            status: "fail",
+          },
+        ],
+      })
+    ),
+    expect(role("alert")).toContainText("WhatsApp · personal (token expired)"),
+    expect(role("button", { name: "1 source failing" })).toExist()
+  );
+});
+
+it("opens the reader on mobile and goes back to the list", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    click(selector(`#${domIdOf(csvQuestion.id)}`)),
+    expect(selector(".app")).toHaveClass("is-reading"),
+    click(role("button", { name: "Back" })),
+    expect(selector(".app")).not.toHaveClass("is-reading")
+  );
+});
+
+it("shows a quiet loading line before the feed arrives", () => {
+  scene(
+    app,
+    given(initialModel),
+    expect(text("Loading incidents…")).toExist(),
+    expect(role("heading", { name: "Why ranked #1" })).toBeAbsent()
+  );
+});
+
+it("defers to 08:00 Berlin on the next calendar day", () => {
+  assert(tomorrowMorningIso(Date.parse("2026-12-01T20:00:00.000Z"))).toEqual(
+    Option.some("2026-12-02T07:00:00.000Z")
+  );
+  assert(tomorrowMorningIso(Date.parse("2026-12-01T23:30:00.000Z"))).toEqual(
+    Option.some("2026-12-03T07:00:00.000Z")
+  );
+});

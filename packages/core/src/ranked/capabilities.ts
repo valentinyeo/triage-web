@@ -3,20 +3,20 @@ import { implement } from "@triage-web/capability/implement";
 import { DateTime, Effect, Random, Schema } from "effect";
 
 import { BriefPort } from "../brief/port.js";
-import { SourceSchema } from "../inbox/model.js";
 import { InboxStore } from "../inbox/store.js";
 import { mergeRankedInbox } from "./merge.js";
 import {
   InboxRuleSchema,
   RankedInboxError,
   RankedInboxSchema,
+  SetIncidentTierInputSchema,
   TierSchema,
   normalizeMatchValue,
   ruleIdOf,
   ruleLabelFor,
   ruleMatchKey,
 } from "./model.js";
-import type { InboxRule, Tier } from "./model.js";
+import type { InboxRule, SetIncidentTierInput, Tier } from "./model.js";
 import { InboxFeedbackPort } from "./port.js";
 
 const storageFailed = () =>
@@ -61,36 +61,6 @@ export const getRankedInbox = implement(getRankedInboxContract, () =>
     });
   })
 );
-
-export const RuleChoiceSchema = Schema.Literals(["once", "sender", "channel"]);
-
-export type RuleChoice = typeof RuleChoiceSchema.Type;
-
-export const TierActionSchema = Schema.Literals([
-  "now",
-  "soon",
-  "fyi",
-  "noise",
-  "undo",
-]);
-
-export type TierAction = typeof TierActionSchema.Type;
-
-export const SetIncidentTierInputSchema = Schema.Struct({
-  account: Schema.String,
-  channel: Schema.optional(Schema.NullOr(Schema.String)),
-  headline: Schema.String,
-  itemId: Schema.String,
-  previousTier: TierSchema,
-  ruleLabel: Schema.optional(Schema.String),
-  ruleMatchKey: Schema.optional(Schema.String),
-  ruleScope: Schema.optional(RuleChoiceSchema),
-  sender: Schema.String,
-  source: SourceSchema,
-  tier: TierActionSchema,
-});
-
-export type SetIncidentTierInput = typeof SetIncidentTierInputSchema.Type;
 
 export const setIncidentTierContract = defineContract("setIncidentTier", {
   annotations: { idempotent: true, readOnly: false },

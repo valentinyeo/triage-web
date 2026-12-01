@@ -90,9 +90,6 @@ export {
 export { BriefPort, type BriefPortService } from "./brief/port.js";
 
 export {
-  RuleChoiceSchema,
-  SetIncidentTierInputSchema,
-  TierActionSchema,
   deleteInboxRule,
   deleteInboxRuleContract,
   getRankedInbox,
@@ -100,9 +97,6 @@ export {
   rankedCapabilities,
   setIncidentTier,
   setIncidentTierContract,
-  type RuleChoice,
-  type SetIncidentTierInput,
-  type TierAction,
 } from "./ranked/capabilities.js";
 
 export {
@@ -130,8 +124,11 @@ export {
   RankedInboxError,
   RankedInboxErrorCodeSchema,
   RankedInboxSchema,
+  RuleChoiceSchema,
   RuleScopeSchema,
+  SetIncidentTierInputSchema,
   ThreadMessageSchema,
+  TierActionSchema,
   TierChangeSchema,
   TierOverrideSchema,
   TierSchema,
@@ -153,8 +150,11 @@ export {
   type InboxRule,
   type RankedInbox,
   type RankedInboxErrorCode,
+  type RuleChoice,
   type RuleScope,
+  type SetIncidentTierInput,
   type ThreadMessage,
+  type TierAction,
   type Tier,
   type TierChange,
   type TierOverride,

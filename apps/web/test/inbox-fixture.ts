@@ -1,0 +1,143 @@
+import type { Incident, RankedInbox } from "@triage-web/core/ranked/model";
+import { Option } from "effect";
+
+import { Load, initialModel } from "../src/client/model.js";
+import type { AppModel, IncidentPlacement } from "../src/client/model.js";
+
+export const nowMillis = Date.parse("2026-12-01T08:00:00.000Z");
+
+const incident = (
+  overrides: Partial<Incident> & Pick<Incident, "id">
+): Incident => ({
+  account: "work",
+  appliedRule: null,
+  archiveReason: null,
+  body: "",
+  canSyncMailboxArchive: true,
+  channel: null,
+  deferUntil: null,
+  headline: overrides.id,
+  messages: [],
+  occurredAt: "2026-12-01T07:00:00.000Z",
+  overridden: false,
+  predictedTier: overrides.tier ?? "now",
+  rank: 1,
+  score: 50,
+  sender: "",
+  source: "mail",
+  tier: "now",
+  url: null,
+  why: "",
+  ...overrides,
+});
+
+export const wise = incident({
+  headline: "VAT payment failed on Yeo UX account",
+  id: "mail:work:wise-vat",
+  messages: [
+    {
+      sender: "noreply@wise.com",
+      sentAt: "2026-12-01T07:48:00.000Z",
+      text: "Top up the EUR jar before 18:00.",
+    },
+  ],
+  occurredAt: "2026-12-01T07:48:00.000Z",
+  score: 96,
+  sender: "Wise",
+  url: "https://mail.example.invalid/wise-vat",
+  why: "Money issue due today",
+});
+
+export const inneSlack = incident({
+  account: "inne",
+  canSyncMailboxArchive: false,
+  headline: "Eirini asked for final sign-off",
+  id: "slack:inne:signoff",
+  occurredAt: "2026-12-01T07:19:00.000Z",
+  rank: 2,
+  score: 88,
+  sender: "Eirini",
+  source: "slack",
+  why: "Client waiting on your reply",
+});
+
+export const csvQuestion = incident({
+  account: "hypertask",
+  canSyncMailboxArchive: false,
+  headline: "Two customers asked about CSV export",
+  id: "hypertask:support:csv",
+  rank: 3,
+  score: 60,
+  sender: "Support",
+  source: "hypertask",
+  tier: "soon",
+  why: "Product decision waiting",
+});
+
+export const stripe = incident({
+  headline: "December payout schedule",
+  id: "mail:work:stripe-payout",
+  rank: 4,
+  score: 20,
+  sender: "Stripe",
+  tier: "fyi",
+  why: "Routine billing notice",
+});
+
+export const freeAgent = incident({
+  deferUntil: "2026-12-02T07:00:00.000Z",
+  headline: "Unreconciled Wise transfer",
+  id: "mail:work:freeagent",
+  sender: "FreeAgent",
+  tier: "soon",
+});
+
+export const newsletter = incident({
+  archiveReason: "noise",
+  headline: "Weekly growth newsletter",
+  id: "mail:work:newsletter",
+  predictedTier: "noise",
+  sender: "Growth Weekly",
+  tier: "noise",
+});
+
+export const feed: RankedInbox = {
+  archived: [newsletter],
+  clearedCount: 1,
+  clearedSummary: "",
+  deferred: [freeAgent],
+  failedArchives: [],
+  hasFailedSource: false,
+  inbox: [wise, inneSlack, csvQuestion, stripe],
+  recentCorrections: [],
+  rules: [],
+  sources: [
+    {
+      account: "work",
+      count: null,
+      reason: null,
+      source: "mail",
+      status: "ok",
+    },
+    {
+      account: "inne",
+      count: null,
+      reason: null,
+      source: "slack",
+      status: "ok",
+    },
+  ],
+  updatedAt: "2026-12-01T07:02:00.000Z",
+};
+
+export const loaded = (current: RankedInbox): AppModel => ({
+  ...initialModel,
+  feed: Option.some(current),
+  load: Load.Ready(),
+  nowMillis,
+});
+
+export const inInbox = (value: Incident): IncidentPlacement => ({
+  bucket: "inbox",
+  incident: value,
+});

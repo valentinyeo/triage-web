@@ -1,7 +1,10 @@
+import { SourceSchema } from "@triage-web/core/inbox/model";
 import {
-  BriefMarkKindSchema,
-  CurrentBriefViewSchema,
-} from "@triage-web/core/brief/model";
+  IncidentSchema,
+  InboxRuleSchema,
+  RankedInboxSchema,
+  TierSchema,
+} from "@triage-web/core/ranked/model";
 import { Option, Schema } from "effect";
 import { defineTaggedUnion } from "foldkit/schema";
 
@@ -11,42 +14,96 @@ export const Load = defineTaggedUnion({
   Ready: {},
 });
 
-export const Notice = Schema.Literals([
-  "load_failed",
-  "mark_failed",
-  "undo_failed",
-]);
+export const Tab = Schema.Literals(["inbox", "deferred", "archived"]);
 
-export type BriefNotice = typeof Notice.Type;
+export type InboxTab = typeof Tab.Type;
 
-export const LastMark = Schema.Struct({
-  account: Schema.String,
-  headline: Schema.String,
-  itemId: Schema.String,
-  kind: BriefMarkKindSchema,
+export const Placement = Schema.Struct({
+  bucket: Tab,
+  incident: IncidentSchema,
+});
+
+export type IncidentPlacement = typeof Placement.Type;
+
+export const Overlay = Schema.Struct({
+  bucket: Tab,
+  incident: IncidentSchema,
   settled: Schema.Boolean,
 });
 
-export type BriefLastMark = typeof LastMark.Type;
+export type IncidentOverlay = typeof Overlay.Type;
+
+export const ChangeKind = Schema.Literals(["archive", "defer", "tier"]);
+
+export type InboxChangeKind = typeof ChangeKind.Type;
+
+export const LastChange = Schema.Struct({
+  before: Placement,
+  headline: Schema.String,
+  itemId: Schema.String,
+  kind: ChangeKind,
+  settled: Schema.Boolean,
+  tier: TierSchema,
+});
+
+export type InboxLastChange = typeof LastChange.Type;
+
+export const RuleBar = Schema.Struct({
+  account: Schema.String,
+  channel: Schema.NullOr(Schema.String),
+  headline: Schema.String,
+  itemId: Schema.String,
+  previousTier: TierSchema,
+  sender: Schema.String,
+  source: SourceSchema,
+  tier: TierSchema,
+});
+
+export type InboxRuleBar = typeof RuleBar.Type;
+
+export const Notice = Schema.Literals([
+  "load_failed",
+  "save_failed",
+  "undo_failed",
+  "rule_failed",
+]);
+
+export type InboxNotice = typeof Notice.Type;
 
 export const Model = Schema.Struct({
-  brief: Schema.Option(CurrentBriefViewSchema),
-  focusedId: Schema.Option(Schema.String),
-  hidden: Schema.Array(Schema.String),
-  lastMark: Schema.Option(LastMark),
+  addedRules: Schema.Array(InboxRuleSchema),
+  feed: Schema.Option(RankedInboxSchema),
+  filter: Schema.String,
+  lastChange: Schema.Option(LastChange),
   load: Load,
   notice: Schema.Option(Notice),
+  nowMillis: Schema.Number,
+  overlays: Schema.Array(Overlay),
+  readerOpen: Schema.Boolean,
+  removedRuleIds: Schema.Array(Schema.String),
+  ruleBar: Schema.Option(RuleBar),
+  rulesOpen: Schema.Boolean,
+  selectedId: Schema.Option(Schema.String),
   sourcesOpen: Schema.Boolean,
+  tab: Tab,
 });
 
 export type AppModel = typeof Model.Type;
 
 export const initialModel: AppModel = {
-  brief: Option.none(),
-  focusedId: Option.none(),
-  hidden: [],
-  lastMark: Option.none(),
+  addedRules: [],
+  feed: Option.none(),
+  filter: "",
+  lastChange: Option.none(),
   load: Load.Loading(),
   notice: Option.none(),
+  nowMillis: 0,
+  overlays: [],
+  readerOpen: false,
+  removedRuleIds: [],
+  ruleBar: Option.none(),
+  rulesOpen: false,
+  selectedId: Option.none(),
   sourcesOpen: false,
+  tab: "inbox",
 };

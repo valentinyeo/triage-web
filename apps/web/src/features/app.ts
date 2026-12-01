@@ -1,148 +1,188 @@
-import type {
-  BriefItem,
-  BriefMarkKind,
-  BriefRun,
-  BriefSourceHealth,
-  CurrentBriefView,
-} from "@triage-web/core/brief/model";
+import type { FeedSource, RankedInbox } from "@triage-web/core/ranked/model";
+import { tierLabels } from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import type { Document, Html, HtmlBuilder } from "foldkit/html";
 
+import { filterInputId } from "../client/command.js";
 import {
-  formatPublished,
-  pendingArchives,
+  formatTimestamp,
   plural,
-  slotLabels,
+  rulesOf,
   sourceLabels,
-  withoutHidden,
-} from "../client/brief.js";
+  tabCount,
+  tabLabels,
+  tabs,
+} from "../client/inbox.js";
 import { Message } from "../client/message.js";
 import type { AppMessage } from "../client/message.js";
 import { Load } from "../client/model.js";
-import type { AppModel, BriefNotice } from "../client/model.js";
-import { itemList } from "./item.js";
+import type {
+  AppModel,
+  InboxLastChange,
+  InboxNotice,
+} from "../client/model.js";
+import { listPane } from "./list.js";
+import { readerPane } from "./reader.js";
 
-const title = "Triage Brief";
+const title = "Triage";
 
-const sourcesId = "brief-sources";
+const sourcesId = "source-list";
 
-const emptyBriefCopy =
-  "No brief published yet. Runs at 08:00, 12:00, and 16:00 Berlin.";
+const rulesId = "rules-drawer";
 
 const noticeCopy = {
-  load_failed: "Couldn't load the brief.",
-  mark_failed: "Couldn't save that change. The item is back in the list.",
-  undo_failed: "Couldn't undo that change. The item stays cleared.",
-} satisfies Record<BriefNotice, string>;
+  load_failed: "Couldn't load incidents.",
+  rule_failed: "Couldn't save that rule change.",
+  save_failed: "Couldn't save that change. The incident is back where it was.",
+  undo_failed: "Couldn't undo that change.",
+} satisfies Record<InboxNotice, string>;
 
-const lastMarkCopy = {
-  archive: "Archived",
-  defer: "Moved to tomorrow 08:00",
-  done: "Done",
-} satisfies Record<BriefMarkKind, string>;
+const shortcuts = [
+  ["j k", "move"],
+  ["1–4", "tier"],
+  ["e", "archive"],
+  ["h", "defer"],
+  ["o", "open"],
+  ["/", "filter"],
+  ["z", "undo"],
+  ["r", "refresh"],
+] satisfies readonly (readonly [string, string])[];
+
+const changeCopy = (change: InboxLastChange) => {
+  if (change.kind === "archive") {
+    return "Archived";
+  }
+
+  if (change.kind === "defer") {
+    return "Deferred to tomorrow 08:00";
+  }
+
+  return change.tier === "noise"
+    ? "Marked as Noise"
+    : `Moved to ${tierLabels[change.tier]}`;
+};
 
 const button = (
   h: HtmlBuilder<AppMessage>,
   label: string,
-  message: AppMessage,
-  className: string
+  className: string,
+  message: AppMessage
 ): Html =>
   h.button([h.Type("button"), h.Class(className), h.OnClick(message)], [label]);
 
-const headerView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
-  const isLoading = Load.guards.Loading(model.load);
+const tabsView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
+  h.nav(
+    [h.Class("tabs"), h.AriaLabel("Views")],
+    tabs.map((tab) => {
+      const count = tabCount(model, tab);
 
-  const run = model.brief.pipe(
-    Option.flatMap((brief) => Option.fromNullishOr(brief.run))
-  );
-
-  return h.header(
-    [h.Class("brief-header")],
-    [
-      h.div(
-        [h.Class("brief-heading")],
-        [
-          h.h1([h.Class("brief-title")], [title]),
-          Option.match(run, {
-            onNone: () => h.empty,
-            onSome: (current) =>
-              h.p(
-                [h.Class("brief-meta")],
-                [
-                  `${slotLabels[current.slot]} · `,
-                  h.time(
-                    [h.Datetime(current.publishedAt)],
-                    [formatPublished(current.publishedAt)]
-                  ),
-                ]
-              ),
-          }),
-        ]
-      ),
-      h.button(
+      return h.button(
         [
           h.Type("button"),
-          h.Class("brief-button"),
-          h.AriaKeyshortcuts("r"),
-          h.Title("Refresh (r)"),
-          h.AriaBusy(isLoading),
-          h.OnClick(Message.ClickedRefresh()),
+          h.Class(model.tab === tab ? "tab is-active" : "tab"),
+          h.AriaCurrent(model.tab === tab ? "page" : "false"),
+          h.OnClick(Message.ClickedTab({ tab })),
         ],
-        [isLoading ? "Refreshing" : "Refresh"]
+        [
+          tabLabels[tab],
+          Option.isNone(model.feed) ? "" : " ",
+          Option.isNone(model.feed)
+            ? h.empty
+            : h.span([h.Class("tab-count")], [String(count)]),
+        ]
+      );
+    })
+  );
+
+const failingSources = (feed: RankedInbox) =>
+  feed.sources.filter((source) => source.status === "fail");
+
+const sourceName = (source: FeedSource) =>
+  `${sourceLabels[source.source]} · ${source.account}`;
+
+const healthView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
+  Option.match(model.feed, {
+    onNone: () => h.empty,
+    onSome: (feed) => {
+      const failing = failingSources(feed).length;
+      const healthy = feed.sources.length - failing;
+
+      return h.button(
+        [
+          h.Type("button"),
+          h.Class(failing > 0 ? "health is-failing" : "health"),
+          h.AriaExpanded(model.sourcesOpen),
+          h.AriaControls(sourcesId),
+          h.OnClick(Message.ClickedToggleSources()),
+        ],
+        [
+          h.span([h.Class("health-dot"), h.AriaHidden(true)]),
+          failing > 0
+            ? `${plural(failing, "source", "sources")} failing`
+            : `${plural(healthy, "source", "sources")} ok`,
+        ]
+      );
+    },
+  });
+
+const topBar = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
+  const isLoading = Load.guards.Loading(model.load);
+
+  return h.header(
+    [h.Class("topbar")],
+    [
+      h.div(
+        [h.Class("top-left")],
+        [h.h1([h.Class("brand")], [title]), tabsView(model, h)]
+      ),
+      h.div(
+        [h.Class("top-right")],
+        [
+          h.search(
+            [h.Class("filter")],
+            [
+              h.input([
+                h.Id(filterInputId),
+                h.Type("search"),
+                h.Class("filter-input"),
+                h.Placeholder("Filter incidents  /"),
+                h.AriaLabel("Filter incidents"),
+                h.AriaKeyshortcuts("/"),
+                h.Autocomplete("off"),
+                h.Value(model.filter),
+                h.OnInput((value) => Message.ChangedFilter({ value })),
+              ]),
+            ]
+          ),
+          healthView(model, h),
+          h.button(
+            [
+              h.Type("button"),
+              h.Class("quiet"),
+              h.AriaExpanded(model.rulesOpen),
+              h.AriaControls(rulesId),
+              h.OnClick(Message.ClickedToggleRules()),
+            ],
+            ["Rules"]
+          ),
+          h.button(
+            [
+              h.Type("button"),
+              h.Class("quiet"),
+              h.AriaKeyshortcuts("r"),
+              h.Title("Refresh (r)"),
+              h.AriaBusy(isLoading),
+              h.OnClick(Message.ClickedRefresh()),
+            ],
+            [isLoading ? "Refreshing" : "Refresh"]
+          ),
+        ]
       ),
     ]
   );
 };
 
-const noticeView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
-  Option.match(model.notice, {
-    onNone: () => h.empty,
-    onSome: (notice) =>
-      h.div(
-        [h.Class("brief-alert"), h.Role("alert")],
-        [
-          h.p([], [noticeCopy[notice]]),
-          notice === "load_failed"
-            ? button(h, "Retry", Message.ClickedRefresh(), "brief-alert-action")
-            : button(
-                h,
-                "Dismiss",
-                Message.ClickedDismissNotice(),
-                "brief-alert-action"
-              ),
-        ]
-      ),
-  });
-
-const archiveAlertView = (
-  brief: CurrentBriefView,
-  model: AppModel,
-  h: HtmlBuilder<AppMessage>
-): Html => {
-  const failed = pendingArchives(brief, model.hidden);
-
-  return failed.length === 0
-    ? h.empty
-    : h.div(
-        [h.Class("brief-alert"), h.Role("alert")],
-        [
-          h.p(
-            [],
-            [
-              `${plural(failed.length, "archive", "archives")} didn't reach the mailbox. ${failed.length === 1 ? "It is" : "They are"} back in the brief.`,
-            ]
-          ),
-          button(
-            h,
-            "Retry archive",
-            Message.ClickedRetryArchives(),
-            "brief-alert-action"
-          ),
-        ]
-      );
-};
-
-const sourceStatus = (source: BriefSourceHealth) => {
+const sourceStatus = (source: FeedSource) => {
   if (source.status === "fail") {
     return `failed: ${source.reason ?? "no reason given"}`;
   }
@@ -154,210 +194,186 @@ const sourceStatus = (source: BriefSourceHealth) => {
   return source.count === null ? "ok" : plural(source.count, "item", "items");
 };
 
-const healthySummary = (count: number) => {
-  if (count === 0) {
-    return "No sources reported";
-  }
-
-  return count === 1 ? "1 source ok" : `All ${count} sources ok`;
-};
-
-const sourceList = (run: BriefRun, h: HtmlBuilder<AppMessage>): Html =>
+const sourceList = (feed: RankedInbox, h: HtmlBuilder<AppMessage>): Html =>
   h.ul(
-    [h.Id(sourcesId), h.Class("brief-source-list")],
-    run.sources.map((source) =>
+    [h.Id(sourcesId), h.Class("source-list")],
+    feed.sources.map((source) =>
       h.keyed("li")(
         `${source.source}:${source.account}`,
+        [h.Class(source.status === "fail" ? "source is-failed" : "source")],
         [
-          h.Class(
-            source.status === "fail" ? "brief-source is-failed" : "brief-source"
-          ),
-        ],
-        [
-          h.span(
-            [h.Class("brief-source-name")],
-            [`${sourceLabels[source.source]} · ${source.account}`]
-          ),
-          h.span([h.Class("brief-source-status")], [sourceStatus(source)]),
+          h.span([h.Class("source-name")], [sourceName(source)]),
+          h.span([h.Class("source-status")], [sourceStatus(source)]),
         ]
       )
     )
   );
 
-const sourcesView = (
-  brief: CurrentBriefView,
-  run: BriefRun,
-  model: AppModel,
-  h: HtmlBuilder<AppMessage>
-): Html => {
-  if (brief.hasFailedSource) {
-    const failedCount = run.sources.filter(
-      (source) => source.status === "fail"
-    ).length;
+const bannersView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html[] => {
+  const feed = Option.getOrNull(model.feed);
 
-    return h.section(
-      [h.Class("brief-sources is-failing"), h.Role("alert")],
-      [
-        h.p(
-          [h.Class("brief-sources-summary")],
+  const failing = feed === null ? [] : failingSources(feed);
+
+  const failedArchives = feed === null ? [] : feed.failedArchives;
+
+  return [
+    failing.length === 0
+      ? h.empty
+      : h.div(
+          [h.Class("banner is-alert"), h.Role("alert")],
           [
-            `${plural(failedCount, "source", "sources")} failed. Showing the last good items.`,
+            h.p(
+              [],
+              [
+                `Not loading: ${failing
+                  .map(
+                    (source) =>
+                      `${sourceName(source)} (${source.reason ?? "no reason given"})`
+                  )
+                  .join(", ")}. Showing the last good incidents.`,
+              ]
+            ),
           ]
         ),
-        sourceList(run, h),
-      ]
-    );
+    feed !== null && model.sourcesOpen ? sourceList(feed, h) : h.empty,
+    Option.match(model.notice, {
+      onNone: () => h.empty,
+      onSome: (notice) =>
+        h.div(
+          [h.Class("banner is-alert"), h.Role("alert")],
+          [
+            h.p([], [noticeCopy[notice]]),
+            notice === "load_failed"
+              ? button(h, "Retry", "banner-action", Message.ClickedRefresh())
+              : button(
+                  h,
+                  "Dismiss",
+                  "banner-action",
+                  Message.ClickedDismissNotice()
+                ),
+          ]
+        ),
+    }),
+    failedArchives.length === 0
+      ? h.empty
+      : h.div(
+          [h.Class("banner is-alert"), h.Role("alert")],
+          [
+            h.p(
+              [],
+              [
+                `${plural(failedArchives.length, "archive", "archives")} didn't reach the mailbox.`,
+              ]
+            ),
+            button(
+              h,
+              "Retry archive",
+              "banner-action",
+              Message.ClickedRetryArchives()
+            ),
+          ]
+        ),
+  ];
+};
+
+const rulesDrawer = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
+  if (!model.rulesOpen) {
+    return h.empty;
   }
 
-  return h.section(
-    [h.Class("brief-sources")],
-    [
-      h.button(
-        [
-          h.Type("button"),
-          h.Class("brief-sources-toggle"),
-          h.AriaExpanded(model.sourcesOpen),
-          h.AriaControls(sourcesId),
-          h.OnClick(Message.ClickedToggleSources()),
-        ],
-        [healthySummary(run.sources.length)]
-      ),
-      model.sourcesOpen ? sourceList(run, h) : h.empty,
-    ]
-  );
-};
+  const rules = rulesOf(model);
 
-const sectionView = (
-  h: HtmlBuilder<AppMessage>,
-  heading: string,
-  children: readonly Html[]
-): Html =>
-  h.section(
-    [h.Class("brief-section")],
-    [h.h2([h.Class("brief-section-title")], [heading]), ...children]
-  );
-
-const emptyLine = (h: HtmlBuilder<AppMessage>, copy: string): Html =>
-  h.p([h.Class("brief-empty")], [copy]);
-
-const listOrEmpty = (
-  model: AppModel,
-  items: readonly BriefItem[],
-  h: HtmlBuilder<AppMessage>,
-  copy: string
-): Html =>
-  items.length === 0 ? emptyLine(h, copy) : itemList(model, items, h);
-
-const clientsView = (
-  model: AppModel,
-  brief: CurrentBriefView,
-  h: HtmlBuilder<AppMessage>
-): Html =>
-  brief.clients.length === 0
-    ? h.empty
-    : sectionView(
-        h,
-        "Clients",
-        brief.clients.map((section) =>
-          h.keyed("div")(
-            section.client.slug,
-            [h.Class("brief-client")],
-            [
-              h.h3([h.Class("brief-client-name")], [section.client.name]),
-              section.client.checkedSummary === ""
-                ? h.empty
-                : h.p(
-                    [h.Class("brief-client-summary")],
-                    [section.client.checkedSummary]
-                  ),
-              listOrEmpty(model, section.items, h, "Nothing new."),
-            ]
-          )
-        )
-      );
-
-const clearedCopy = (run: BriefRun) => {
-  const cleared = `Cleared ${plural(run.clearedCount, "item", "items")}`;
-
-  return run.clearedSummary === ""
-    ? cleared
-    : `${cleared} — ${run.clearedSummary}`;
-};
-
-const runView = (
-  model: AppModel,
-  brief: CurrentBriefView,
-  run: BriefRun,
-  h: HtmlBuilder<AppMessage>
-): readonly Html[] => [
-  sourcesView(brief, run, model, h),
-  sectionView(h, "Act now", [
-    listOrEmpty(model, brief.actNow, h, "Nothing needs you right now."),
-    brief.actNowOverflow > 0
-      ? h.p([h.Class("brief-more")], [`+${brief.actNowOverflow} more`])
-      : h.empty,
-  ]),
-  sectionView(h, "Waiting on your reply", [
-    listOrEmpty(model, brief.needsReply, h, "Nobody is waiting on you."),
-  ]),
-  clientsView(model, brief, h),
-  sectionView(h, "Schedule", [
-    listOrEmpty(model, brief.schedule, h, "Nothing on the calendar."),
-  ]),
-  h.footer(
-    [h.Class("brief-footer")],
-    [
-      h.p([h.Class("brief-cleared")], [clearedCopy(run)]),
-      h.p(
-        [h.Class("brief-keys")],
-        [
-          "j / k move · o open · e done · h tomorrow · a archive · z undo · r refresh",
-        ]
-      ),
-    ]
-  ),
-];
-
-const briefView = (
-  model: AppModel,
-  h: HtmlBuilder<AppMessage>
-): readonly Html[] =>
-  Option.match(model.brief, {
-    onNone: () => [
-      Load.guards.Loading(model.load)
-        ? h.p([h.Class("brief-loading")], ["Loading the brief…"])
-        : h.empty,
-    ],
-    onSome: (fetched) => {
-      const brief = withoutHidden(fetched, model.hidden);
-
-      return [
-        archiveAlertView(fetched, model, h),
-        ...(brief.run === null
-          ? [h.p([h.Class("brief-empty-state")], [emptyBriefCopy])]
-          : runView(model, brief, brief.run, h)),
-      ];
-    },
+  const corrections = Option.match(model.feed, {
+    onNone: () => [],
+    onSome: (feed) => feed.recentCorrections,
   });
 
-const undoView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
-  Option.match(model.lastMark, {
+  return h.aside(
+    [h.Id(rulesId), h.Class("drawer"), h.Role("dialog"), h.AriaLabel("Rules")],
+    [
+      h.header(
+        [h.Class("drawer-head")],
+        [
+          h.h2([h.Class("drawer-title")], ["Rules"]),
+          button(h, "Close", "quiet", Message.ClickedToggleRules()),
+        ]
+      ),
+      rules.length === 0
+        ? h.p(
+            [h.Class("pane-empty")],
+            ["No rules yet. Change a tier with 1–4, then pick Always."]
+          )
+        : h.ul(
+            [h.Class("rule-list")],
+            rules.map((rule) =>
+              h.keyed("li")(
+                rule.id,
+                [h.Class("rule")],
+                [
+                  h.span([h.Class("rule-label")], [rule.label]),
+                  h.button(
+                    [
+                      h.Type("button"),
+                      h.Class("row-pill"),
+                      h.AriaLabel(`Remove rule: ${rule.label}`),
+                      h.OnClick(Message.ClickedRemoveRule({ ruleId: rule.id })),
+                    ],
+                    ["Remove"]
+                  ),
+                ]
+              )
+            )
+          ),
+      h.h3([h.Class("card-label")], ["Recent corrections"]),
+      corrections.length === 0
+        ? h.p([h.Class("pane-empty")], ["No corrections yet."])
+        : h.ul(
+            [h.Class("correction-list")],
+            corrections.map((correction) =>
+              h.keyed("li")(
+                correction.id,
+                [h.Class("correction")],
+                [
+                  h.span(
+                    [h.Class("correction-headline")],
+                    [correction.headline]
+                  ),
+                  h.span(
+                    [h.Class("correction-tiers")],
+                    [
+                      `${tierLabels[correction.predictedTier]} → ${tierLabels[correction.chosenTier]} · `,
+                      h.time(
+                        [h.Datetime(correction.createdAt)],
+                        [formatTimestamp(correction.createdAt)]
+                      ),
+                    ]
+                  ),
+                ]
+              )
+            )
+          ),
+    ]
+  );
+};
+
+const toastView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
+  Option.match(model.lastChange, {
     onNone: () => h.empty,
-    onSome: (mark) =>
+    onSome: (change) =>
       h.div(
-        [h.Class("brief-undo"), h.Role("status")],
+        [h.Class("toast"), h.Role("status")],
         [
           h.span(
-            [h.Class("brief-undo-text")],
-            [`${lastMarkCopy[mark.kind]}: ${mark.headline}`]
+            [h.Class("toast-text")],
+            [`${changeCopy(change)}: ${change.headline}`]
           ),
           h.button(
             [
               h.Type("button"),
-              h.Class("brief-undo-action"),
+              h.Class("toast-undo"),
               h.AriaKeyshortcuts("z"),
               h.Title("Undo (z)"),
-              h.Disabled(!mark.settled),
+              h.Disabled(!change.settled),
               h.OnClick(Message.ClickedUndo()),
             ],
             ["Undo"]
@@ -366,17 +382,51 @@ const undoView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
       ),
   });
 
+const keyBar = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
+  h.footer(
+    [h.Class("keybar")],
+    [
+      h.ul(
+        [h.Class("keys")],
+        shortcuts.map(([keys, label]) =>
+          h.keyed("li")(keys, [], [h.kbd([], [keys]), ` ${label}`])
+        )
+      ),
+      Option.match(
+        model.feed.pipe(
+          Option.flatMap((feed) => Option.fromNullishOr(feed.updatedAt))
+        ),
+        {
+          onNone: () => h.empty,
+          onSome: (updatedAt) =>
+            h.span(
+              [h.Class("updated")],
+              [
+                "Ranked ",
+                h.time([h.Datetime(updatedAt)], [formatTimestamp(updatedAt)]),
+              ]
+            ),
+        }
+      ),
+    ]
+  );
+
 export const view = (
   model: AppModel,
   h: HtmlBuilder<AppMessage>
 ): Document => ({
-  body: h.main(
-    [h.Class("brief")],
+  body: h.div(
+    [h.Class(model.readerOpen ? "app is-reading" : "app")],
     [
-      headerView(model, h),
-      noticeView(model, h),
-      ...briefView(model, h),
-      undoView(model, h),
+      topBar(model, h),
+      ...bannersView(model, h),
+      h.main(
+        [h.Class("workspace")],
+        [listPane(model, h), readerPane(model, h)]
+      ),
+      keyBar(model, h),
+      toastView(model, h),
+      rulesDrawer(model, h),
     ]
   ),
   title,

@@ -1,271 +1,711 @@
+import {
+  ruleIdOf,
+  ruleLabelFor,
+  ruleMatchKey,
+} from "@triage-web/core/ranked/model";
 import type {
-  BriefItem,
-  BriefMark,
-  BriefMarkKind,
-} from "@triage-web/core/brief/model";
+  Incident,
+  InboxRule,
+  SetIncidentTierInput,
+  Tier,
+  TierAction,
+} from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import type { Update } from "foldkit";
 import { modifyFields } from "foldkit/struct";
 
 import {
-  canArchive,
+  BlurFilter,
+  FetchFeed,
+  FocusFilter,
+  OpenIncident,
+  PostDeleteRule,
+  PostMark,
+  PostTier,
+  RevealRow,
+} from "./command.js";
+import {
   domIdOf,
-  neighbourOf,
-  orderedItems,
-  pendingArchives,
-  withoutHidden,
-} from "./brief.js";
-import { FetchBrief, FocusItem, OpenItem, PostMark } from "./command.js";
+  findPlacement,
+  rulesOf,
+  selectedIncident,
+  tomorrowMorningIso,
+  visibleIncidents,
+} from "./inbox.js";
 import { Message } from "./message.js";
-import type { AppMessage, BriefMarkAction, BriefShortcut } from "./message.js";
+import type { AppMessage, InboxShortcut } from "./message.js";
 import { Load } from "./model.js";
-import type { AppModel, BriefLastMark, BriefNotice } from "./model.js";
+import type {
+  AppModel,
+  InboxLastChange,
+  InboxNotice,
+  InboxRuleBar,
+  InboxTab,
+  IncidentPlacement,
+} from "./model.js";
 
 type AppUpdate = Update.Return<AppModel, AppMessage>;
 
-const visibleItems = (model: AppModel): readonly BriefItem[] =>
-  Option.match(model.brief, {
-    onNone: () => [],
-    onSome: (brief) => orderedItems(withoutHidden(brief, model.hidden)),
+const unchanged = (model: AppModel): AppUpdate => ({ model });
+
+const notice = (value: InboxNotice) => () => Option.some<InboxNotice>(value);
+
+const withOverlay = (
+  model: AppModel,
+  placement: IncidentPlacement,
+  settled: boolean
+): AppModel =>
+  modifyFields(model, {
+    overlays: (overlays) => [
+      ...overlays.filter(
+        (overlay) => overlay.incident.id !== placement.incident.id
+      ),
+      { ...placement, settled },
+    ],
   });
 
-const findVisible = (model: AppModel, itemId: string) =>
-  Option.fromNullishOr(visibleItems(model).find((item) => item.id === itemId));
+const settle = (model: AppModel, itemId: string): AppModel =>
+  modifyFields(model, {
+    lastChange: (lastChange) =>
+      lastChange.pipe(
+        Option.map((change) =>
+          change.itemId === itemId ? { ...change, settled: true } : change
+        )
+      ),
+    overlays: (overlays) =>
+      overlays.map((overlay) =>
+        overlay.incident.id === itemId ? { ...overlay, settled: true } : overlay
+      ),
+  });
 
-const focusedItem = (model: AppModel) =>
-  model.focusedId.pipe(Option.flatMap((itemId) => findVisible(model, itemId)));
-
-const focusCommands = (target: Option.Option<BriefItem>) =>
-  Option.toArray(
-    target.pipe(Option.map((item) => FocusItem({ domId: domIdOf(item.id) })))
-  );
-
-const withHidden = (hidden: readonly string[], itemId: string) =>
-  hidden.includes(itemId) ? hidden : [...hidden, itemId];
-
-const withoutId = (hidden: readonly string[], itemId: string) =>
-  hidden.filter((hiddenId) => hiddenId !== itemId);
-
-const refresh = (model: AppModel): AppUpdate => ({
-  commands: [FetchBrief()],
-  model: modifyFields(model, { load: () => Load.Loading() }),
-});
-
-const markItem = (
-  model: AppModel,
-  item: BriefItem,
-  kind: BriefMarkKind
-): AppUpdate => {
-  if (kind === "archive" && !canArchive(item)) {
-    return { model };
+const nextSelection = (model: AppModel, itemId: string, leaves: boolean) => {
+  if (!leaves) {
+    return model.selectedId;
   }
 
-  const isFocused = Option.contains(model.focusedId, item.id);
+  const visible = visibleIncidents(model);
+  const index = visible.findIndex((incident) => incident.id === itemId);
 
-  const nextFocus = isFocused
-    ? neighbourOf(visibleItems(model), item.id)
-    : Option.none();
+  if (index === -1) {
+    return model.selectedId;
+  }
 
-  const lastMark: BriefLastMark = {
-    account: item.account,
-    headline: item.headline,
-    itemId: item.id,
-    kind,
+  return Option.fromNullishOr(
+    visible.at(index + 1) ?? (index > 0 ? visible.at(index - 1) : undefined)
+  ).pipe(
+    Option.filter((incident) => incident.id !== itemId),
+    Option.map((incident) => incident.id)
+  );
+};
+
+const move = (
+  model: AppModel,
+  before: IncidentPlacement,
+  after: IncidentPlacement
+): AppModel => {
+  const leaves = after.bucket !== model.tab && before.bucket === model.tab;
+
+  return withOverlay(
+    modifyFields(model, {
+      notice: () => Option.none(),
+      selectedId: () => nextSelection(model, before.incident.id, leaves),
+    }),
+    after,
+    false
+  );
+};
+
+const tierInput = (
+  incident: Incident,
+  previousTier: Tier,
+  tier: TierAction
+): SetIncidentTierInput => ({
+  account: incident.account,
+  channel: incident.channel,
+  headline: incident.headline,
+  itemId: incident.id,
+  previousTier,
+  ruleScope: "once",
+  sender: incident.sender,
+  source: incident.source,
+  tier,
+});
+
+const bucketForTier = (placement: IncidentPlacement, tier: Tier): InboxTab => {
+  const { bucket, incident } = placement;
+
+  if (bucket === "deferred") {
+    return bucket;
+  }
+
+  if (tier === "noise") {
+    return "archived";
+  }
+
+  const mutedByTier =
+    incident.archiveReason === "noise" || incident.archiveReason === "rule";
+
+  return bucket === "archived" && mutedByTier ? "inbox" : bucket;
+};
+
+const archiveReasonAt = (
+  bucket: InboxTab,
+  tier: Tier,
+  incident: Incident
+): Incident["archiveReason"] => {
+  if (bucket !== "archived") {
+    return null;
+  }
+
+  return tier === "noise" ? "noise" : incident.archiveReason;
+};
+
+const placeAtTier = (
+  placement: IncidentPlacement,
+  tier: Tier,
+  overridden: boolean
+): IncidentPlacement => {
+  const bucket = bucketForTier(placement, tier);
+  const { incident } = placement;
+
+  return {
+    bucket,
+    incident: {
+      ...incident,
+      appliedRule: overridden ? null : incident.appliedRule,
+      archiveReason: archiveReasonAt(bucket, tier, incident),
+      overridden,
+      tier,
+    },
+  };
+};
+
+const setTier = (
+  model: AppModel,
+  before: IncidentPlacement,
+  tier: Tier
+): AppUpdate => {
+  const { incident } = before;
+
+  if (incident.tier === tier && incident.overridden) {
+    return unchanged(model);
+  }
+
+  const after = placeAtTier(before, tier, true);
+
+  const ruleBar: InboxRuleBar = {
+    account: incident.account,
+    channel: incident.channel,
+    headline: incident.headline,
+    itemId: incident.id,
+    previousTier: incident.tier,
+    sender: incident.sender,
+    source: incident.source,
+    tier,
+  };
+
+  const lastChange: InboxLastChange = {
+    before,
+    headline: incident.headline,
+    itemId: incident.id,
+    kind: "tier",
     settled: false,
+    tier,
   };
 
   return {
     commands: [
-      PostMark({ account: item.account, action: kind, itemId: item.id }),
-      ...focusCommands(nextFocus),
+      PostTier({ before, input: tierInput(incident, incident.tier, tier) }),
     ],
-    model: modifyFields(model, {
-      focusedId: (focusedId) =>
-        isFocused ? nextFocus.pipe(Option.map((next) => next.id)) : focusedId,
-      hidden: (hidden) => withHidden(hidden, item.id),
-      lastMark: () => Option.some(lastMark),
-      notice: () => Option.none(),
+    model: modifyFields(move(model, before, after), {
+      lastChange: () => Option.some(lastChange),
+      ruleBar: () => Option.some(ruleBar),
+    }),
+  };
+};
+
+const markPlacement = (
+  model: AppModel,
+  before: IncidentPlacement,
+  kind: "archive" | "defer"
+): AppUpdate => {
+  const { incident } = before;
+
+  if (
+    before.bucket === "archived" ||
+    (kind === "defer" && before.bucket === "deferred")
+  ) {
+    return unchanged(model);
+  }
+
+  const after: IncidentPlacement =
+    kind === "archive"
+      ? {
+          bucket: "archived",
+          incident: {
+            ...incident,
+            archiveReason: "archived",
+            deferUntil: null,
+          },
+        }
+      : {
+          bucket: "deferred",
+          incident: {
+            ...incident,
+            deferUntil: Option.getOrNull(tomorrowMorningIso(model.nowMillis)),
+          },
+        };
+
+  const lastChange: InboxLastChange = {
+    before,
+    headline: incident.headline,
+    itemId: incident.id,
+    kind,
+    settled: false,
+    tier: incident.tier,
+  };
+
+  return {
+    commands: [
+      PostMark({
+        account: incident.account,
+        action: kind,
+        before,
+        itemId: incident.id,
+      }),
+    ],
+    model: modifyFields(move(model, before, after), {
+      lastChange: () => Option.some(lastChange),
+      ruleBar: (ruleBar) =>
+        ruleBar.pipe(Option.filter((bar) => bar.itemId !== incident.id)),
+    }),
+  };
+};
+
+const restoreTier = (incident: Incident): Tier =>
+  incident.predictedTier === "noise" ? "fyi" : incident.predictedTier;
+
+const restore = (model: AppModel, before: IncidentPlacement): AppUpdate => {
+  const { bucket, incident } = before;
+
+  if (bucket === "inbox") {
+    return unchanged(model);
+  }
+
+  const markedAway =
+    bucket === "deferred" ||
+    incident.archiveReason === "archived" ||
+    incident.archiveReason === "done";
+
+  if (markedAway) {
+    const after: IncidentPlacement = {
+      bucket: incident.tier === "noise" ? "archived" : "inbox",
+      incident: {
+        ...incident,
+        archiveReason: incident.tier === "noise" ? "noise" : null,
+        deferUntil: null,
+      },
+    };
+
+    return {
+      commands: [
+        PostMark({
+          account: incident.account,
+          action: "undo",
+          before,
+          itemId: incident.id,
+        }),
+      ],
+      model: modifyFields(move(model, before, after), {
+        lastChange: () => Option.none(),
+      }),
+    };
+  }
+
+  const target = restoreTier(incident);
+
+  const clearsOverride =
+    incident.overridden &&
+    incident.appliedRule === null &&
+    incident.predictedTier !== "noise";
+
+  const after = placeAtTier(before, target, !clearsOverride);
+
+  return {
+    commands: [
+      PostTier({
+        before,
+        input: tierInput(
+          incident,
+          incident.tier,
+          clearsOverride ? "undo" : target
+        ),
+      }),
+    ],
+    model: modifyFields(move(model, before, after), {
+      lastChange: () => Option.none(),
     }),
   };
 };
 
 const undo = (model: AppModel): AppUpdate =>
-  Option.match(model.lastMark.pipe(Option.filter((mark) => mark.settled)), {
-    onNone: () => ({ model }),
-    onSome: (mark) => ({
-      commands: [
-        PostMark({
-          account: mark.account,
-          action: "undo",
-          itemId: mark.itemId,
+  Option.match(
+    model.lastChange.pipe(Option.filter((change) => change.settled)),
+    {
+      onNone: () => unchanged(model),
+      onSome: (change) =>
+        Option.match(findPlacement(model, change.itemId), {
+          onNone: () => unchanged(model),
+          onSome: (current) => {
+            const previous = change.before.incident;
+
+            const command =
+              change.kind === "tier"
+                ? PostTier({
+                    before: current,
+                    input: tierInput(
+                      current.incident,
+                      current.incident.tier,
+                      previous.overridden ? previous.tier : "undo"
+                    ),
+                  })
+                : PostMark({
+                    account: current.incident.account,
+                    action: "undo",
+                    before: current,
+                    itemId: change.itemId,
+                  });
+
+            return {
+              commands: [command],
+              model: modifyFields(withOverlay(model, change.before, false), {
+                lastChange: () => Option.none(),
+                notice: () => Option.none(),
+                ruleBar: () => Option.none(),
+              }),
+            };
+          },
         }),
-      ],
-      model: modifyFields(model, {
-        hidden: (hidden) => withoutId(hidden, mark.itemId),
-        lastMark: () => Option.none(),
-        notice: () => Option.none(),
-      }),
-    }),
-  });
-
-const retryArchives = (model: AppModel): AppUpdate => {
-  const marks: readonly BriefMark[] = Option.match(model.brief, {
-    onNone: () => [],
-    onSome: (brief) => pendingArchives(brief, model.hidden),
-  });
-
-  const retried = marks.flatMap((mark) =>
-    mark.account === null
-      ? []
-      : [{ account: mark.account, itemId: mark.itemId }]
+    }
   );
 
-  if (retried.length === 0) {
-    return { model };
+const saveRule = (model: AppModel): AppUpdate =>
+  Option.match(
+    model.ruleBar.pipe(Option.filter((bar) => bar.sender.trim() !== "")),
+    {
+      onNone: () => unchanged(model),
+      onSome: (bar) => {
+        const matchKey = ruleMatchKey("sender", bar.sender);
+        const label = ruleLabelFor(bar.tier, bar.sender);
+
+        const rule: InboxRule = {
+          createdAt: "",
+          id: ruleIdOf(matchKey),
+          label,
+          matchKey,
+          scope: "sender",
+          tier: bar.tier,
+        };
+
+        return Option.match(findPlacement(model, bar.itemId), {
+          onNone: () => unchanged(model),
+          onSome: (current) => ({
+            commands: [
+              PostTier({
+                before: current,
+                input: {
+                  account: bar.account,
+                  channel: bar.channel,
+                  headline: bar.headline,
+                  itemId: bar.itemId,
+                  previousTier: bar.previousTier,
+                  ruleLabel: label,
+                  ruleMatchKey: bar.sender,
+                  ruleScope: "sender",
+                  sender: bar.sender,
+                  source: bar.source,
+                  tier: bar.tier,
+                },
+              }),
+            ],
+            model: modifyFields(model, {
+              addedRules: (added) => [
+                ...added.filter((entry) => entry.id !== rule.id),
+                rule,
+              ],
+              removedRuleIds: (removed) =>
+                removed.filter((ruleId) => ruleId !== rule.id),
+              ruleBar: () => Option.none(),
+            }),
+          }),
+        });
+      },
+    }
+  );
+
+const removeRule = (model: AppModel, ruleId: string): AppUpdate =>
+  Option.match(
+    Option.fromNullishOr(rulesOf(model).find((rule) => rule.id === ruleId)),
+    {
+      onNone: () => unchanged(model),
+      onSome: (rule) => ({
+        commands: [PostDeleteRule({ rule })],
+        model: modifyFields(model, {
+          addedRules: (added) => added.filter((entry) => entry.id !== ruleId),
+          removedRuleIds: (removed) => [...removed, ruleId],
+        }),
+      }),
+    }
+  );
+
+const retryArchives = (model: AppModel): AppUpdate => {
+  const failed = Option.match(model.feed, {
+    onNone: () => [],
+    onSome: (feed) => feed.failedArchives,
+  });
+
+  const retried = failed.flatMap((mark) =>
+    Option.toArray(findPlacement(model, mark.itemId)).filter(
+      (placement) => placement.bucket === "inbox"
+    )
+  );
+
+  let next = model;
+  const commands: AppUpdate["commands"][] = [];
+
+  for (const placement of retried) {
+    const result = markPlacement(next, placement, "archive");
+
+    next = result.model;
+    commands.push(result.commands);
   }
 
   return {
-    commands: retried.map(({ account, itemId }) =>
-      PostMark({ account, action: "archive", itemId })
-    ),
-    model: modifyFields(model, {
-      hidden: (hidden) => [...hidden, ...retried.map(({ itemId }) => itemId)],
-      notice: () => Option.none(),
-    }),
+    commands: commands.flatMap((entry) => entry ?? []),
+    model: modifyFields(next, { lastChange: () => Option.none() }),
   };
 };
 
-const moveFocus = (model: AppModel, step: 1 | -1): AppUpdate => {
-  const items = visibleItems(model);
+const refresh = (model: AppModel): AppUpdate => ({
+  commands: [FetchFeed()],
+  model: modifyFields(model, { load: () => Load.Loading() }),
+});
 
-  const currentIndex = Option.match(model.focusedId, {
-    onNone: () => -1,
-    onSome: (itemId) => items.findIndex((item) => item.id === itemId),
+const select = (model: AppModel, itemId: string, readerOpen: boolean) =>
+  modifyFields(model, {
+    readerOpen: () => readerOpen,
+    selectedId: () => Option.some(itemId),
   });
 
-  const startIndex = step === 1 ? 0 : items.length - 1;
+const moveSelection = (model: AppModel, step: 1 | -1): AppUpdate => {
+  const visible = visibleIncidents(model);
 
-  const nextIndex =
-    currentIndex === -1
-      ? startIndex
-      : Math.min(Math.max(currentIndex + step, 0), items.length - 1);
+  const currentIndex = Option.match(selectedIncident(model), {
+    onNone: () => -1,
+    onSome: (incident) =>
+      visible.findIndex((entry) => entry.id === incident.id),
+  });
 
-  const target = Option.fromNullishOr(items.at(nextIndex));
+  const nextIndex = Math.min(
+    Math.max(currentIndex + step, 0),
+    visible.length - 1
+  );
 
-  return Option.match(target, {
-    onNone: () => ({ model }),
-    onSome: (item) => ({
-      commands: focusCommands(target),
-      model: modifyFields(model, { focusedId: () => Option.some(item.id) }),
+  return Option.match(Option.fromNullishOr(visible.at(nextIndex)), {
+    onNone: () => unchanged(model),
+    onSome: (incident) => ({
+      commands: [RevealRow({ domId: domIdOf(incident.id) })],
+      model: select(model, incident.id, model.readerOpen),
     }),
   });
 };
 
-const withFocused = (
+const withSelected = (
   model: AppModel,
-  apply: (item: BriefItem) => AppUpdate
+  apply: (placement: IncidentPlacement) => AppUpdate
 ): AppUpdate =>
-  Option.match(focusedItem(model), {
-    onNone: () => ({ model }),
+  Option.match(
+    selectedIncident(model).pipe(
+      Option.flatMap((incident) => findPlacement(model, incident.id))
+    ),
+    { onNone: () => unchanged(model), onSome: apply }
+  );
+
+const withPlacement = (
+  model: AppModel,
+  itemId: string,
+  apply: (placement: IncidentPlacement) => AppUpdate
+): AppUpdate =>
+  Option.match(findPlacement(model, itemId), {
+    onNone: () => unchanged(model),
     onSome: apply,
   });
 
-const openItem = (model: AppModel, item: BriefItem): AppUpdate =>
-  item.url === null
-    ? { model }
-    : { commands: [OpenItem({ url: item.url })], model };
+const openUrl = (model: AppModel, incident: Incident): AppUpdate =>
+  incident.url === null
+    ? unchanged(model)
+    : { commands: [OpenIncident({ url: incident.url })], model };
 
-const shortcutHandlers = {
-  archive: (model: AppModel) =>
-    withFocused(model, (item) => markItem(model, item, "archive")),
-  defer: (model: AppModel) =>
-    withFocused(model, (item) => markItem(model, item, "defer")),
-  done: (model: AppModel) =>
-    withFocused(model, (item) => markItem(model, item, "done")),
-  next: (model: AppModel) => moveFocus(model, 1),
-  open: (model: AppModel) =>
-    withFocused(model, (item) => openItem(model, item)),
-  previous: (model: AppModel) => moveFocus(model, -1),
-  refresh,
-  undo,
-} satisfies Record<BriefShortcut, (model: AppModel) => AppUpdate>;
+const archiveOrRestore = (model: AppModel, placement: IncidentPlacement) =>
+  placement.bucket === "inbox"
+    ? markPlacement(model, placement, "archive")
+    : restore(model, placement);
 
-const markFailed = (
-  model: AppModel,
-  action: BriefMarkAction,
-  itemId: string
-): AppUpdate => {
-  if (action === "undo") {
-    return {
-      model: modifyFields(model, {
-        hidden: (hidden) => withHidden(hidden, itemId),
-        notice: () => Option.some<BriefNotice>("undo_failed"),
-      }),
-    };
+const escape = (model: AppModel): AppUpdate => {
+  if (model.rulesOpen) {
+    return { model: modifyFields(model, { rulesOpen: () => false }) };
   }
 
   return {
-    model: modifyFields(model, {
-      hidden: (hidden) => withoutId(hidden, itemId),
-      lastMark: (lastMark) =>
-        lastMark.pipe(Option.filter((mark) => mark.itemId !== itemId)),
-      notice: () => Option.some<BriefNotice>("mark_failed"),
-    }),
+    commands: [BlurFilter()],
+    model: modifyFields(model, { filter: () => "" }),
   };
 };
 
-const markSucceeded = (
+const tierShortcut = (tier: Tier) => (model: AppModel) =>
+  withSelected(model, (placement) => setTier(model, placement, tier));
+
+const shortcutHandlers = {
+  archive: (model: AppModel) =>
+    withSelected(model, (placement) => archiveOrRestore(model, placement)),
+  defer: (model: AppModel) =>
+    withSelected(model, (placement) =>
+      markPlacement(model, placement, "defer")
+    ),
+  escape,
+  filter: (model: AppModel) => ({ commands: [FocusFilter()], model }),
+  fyi: tierShortcut("fyi"),
+  next: (model: AppModel) => moveSelection(model, 1),
+  noise: tierShortcut("noise"),
+  now: tierShortcut("now"),
+  open: (model: AppModel) =>
+    withSelected(model, (placement) => openUrl(model, placement.incident)),
+  previous: (model: AppModel) => moveSelection(model, -1),
+  refresh,
+  soon: tierShortcut("soon"),
+  undo,
+} satisfies Record<InboxShortcut, (model: AppModel) => AppUpdate>;
+
+const failed = (
   model: AppModel,
-  action: BriefMarkAction,
-  itemId: string
+  before: IncidentPlacement,
+  value: InboxNotice
 ): AppUpdate => ({
-  model:
-    action === "undo"
-      ? model
-      : modifyFields(model, {
-          lastMark: (lastMark) =>
-            lastMark.pipe(
-              Option.map((mark) =>
-                mark.itemId === itemId ? { ...mark, settled: true } : mark
-              )
-            ),
-        }),
+  model: modifyFields(withOverlay(model, before, true), {
+    lastChange: (lastChange) =>
+      lastChange.pipe(
+        Option.filter((change) => change.itemId !== before.incident.id)
+      ),
+    notice: notice(value),
+    ruleBar: (ruleBar) =>
+      ruleBar.pipe(Option.filter((bar) => bar.itemId !== before.incident.id)),
+  }),
 });
+
+const fetched = (model: AppModel): AppModel =>
+  modifyFields(model, {
+    addedRules: () => [],
+    load: () => Load.Ready(),
+    notice: (current) =>
+      current.pipe(Option.filter((value) => value !== "load_failed")),
+    overlays: (overlays) => overlays.filter((overlay) => !overlay.settled),
+    removedRuleIds: () => [],
+  });
 
 export const update = (model: AppModel, message: AppMessage): AppUpdate =>
   Message.match<AppUpdate>(message, {
+    ChangedFilter: ({ value }) => ({
+      model: modifyFields(model, { filter: () => value }),
+    }),
+    ClickedAlwaysRule: () => saveRule(model),
+    ClickedArchive: ({ itemId }) =>
+      withPlacement(model, itemId, (placement) =>
+        markPlacement(model, placement, "archive")
+      ),
+    ClickedBack: () => ({
+      model: modifyFields(model, { readerOpen: () => false }),
+    }),
+    ClickedDefer: ({ itemId }) =>
+      withPlacement(model, itemId, (placement) =>
+        markPlacement(model, placement, "defer")
+      ),
     ClickedDismissNotice: () => ({
       model: modifyFields(model, { notice: () => Option.none() }),
     }),
-    ClickedMark: ({ itemId, kind }) =>
-      Option.match(findVisible(model, itemId), {
-        onNone: () => ({ model }),
-        onSome: (item) => markItem(model, item, kind),
-      }),
+    ClickedDismissRuleBar: () => ({
+      model: modifyFields(model, { ruleBar: () => Option.none() }),
+    }),
+    ClickedIncident: ({ itemId }) => ({ model: select(model, itemId, true) }),
+    ClickedOpen: ({ itemId }) =>
+      withPlacement(model, itemId, (placement) =>
+        openUrl(model, placement.incident)
+      ),
     ClickedRefresh: () => refresh(model),
+    ClickedRemoveRule: ({ ruleId }) => removeRule(model, ruleId),
+    ClickedRestore: ({ itemId }) =>
+      withPlacement(model, itemId, (placement) => restore(model, placement)),
     ClickedRetryArchives: () => retryArchives(model),
+    ClickedTab: ({ tab }) => ({
+      model: modifyFields(model, {
+        readerOpen: () => false,
+        selectedId: () => Option.none(),
+        tab: () => tab,
+      }),
+    }),
+    ClickedTier: ({ itemId, tier }) =>
+      withPlacement(model, itemId, (placement) =>
+        setTier(model, placement, tier)
+      ),
+    ClickedToggleRules: () => ({
+      model: modifyFields(model, { rulesOpen: (isOpen) => !isOpen }),
+    }),
     ClickedToggleSources: () => ({
       model: modifyFields(model, { sourcesOpen: (isOpen) => !isOpen }),
     }),
     ClickedUndo: () => undo(model),
-    CompletedFocusItem: () => ({ model }),
-    CompletedOpenItem: () => ({ model }),
-    FailedFetchBrief: () => ({
+    CompletedDomTask: () => unchanged(model),
+    FailedDeleteRule: ({ rule }) => ({
+      model: modifyFields(model, {
+        notice: notice("rule_failed"),
+        removedRuleIds: (removed) =>
+          removed.filter((ruleId) => ruleId !== rule.id),
+      }),
+    }),
+    FailedFetchFeed: () => ({
       model: modifyFields(model, {
         load: () => Load.Failed(),
-        notice: () => Option.some<BriefNotice>("load_failed"),
+        notice: notice("load_failed"),
       }),
     }),
-    FailedPostMark: ({ action, itemId }) => markFailed(model, action, itemId),
+    FailedPostMark: ({ before, isUndo }) =>
+      failed(model, before, isUndo ? "undo_failed" : "save_failed"),
+    FailedPostTier: ({ before, isRule, isUndo }) => {
+      if (isRule) {
+        return {
+          model: modifyFields(model, {
+            addedRules: () => [],
+            notice: notice("rule_failed"),
+          }),
+        };
+      }
+
+      return failed(model, before, isUndo ? "undo_failed" : "save_failed");
+    },
+    PressedEnter: ({ onControl }) =>
+      onControl ? unchanged(model) : shortcutHandlers.open(model),
     PressedShortcut: ({ shortcut }) => shortcutHandlers[shortcut](model),
-    SucceededFetchBrief: ({ brief }) => ({
-      model: modifyFields(model, {
-        brief: () => Option.some(brief),
-        load: () => Load.Ready(),
-        notice: (notice) =>
-          notice.pipe(Option.filter((current) => current !== "load_failed")),
-      }),
+    SucceededDeleteRule: () => refresh(model),
+    SucceededFetchFeed: ({ feed, nowMillis }) => ({
+      model: fetched(
+        modifyFields(model, {
+          feed: () => Option.some(feed),
+          nowMillis: () => nowMillis,
+        })
+      ),
     }),
-    SucceededPostMark: ({ action, itemId }) =>
-      markSucceeded(model, action, itemId),
+    SucceededPostMark: ({ itemId }) => ({ model: settle(model, itemId) }),
+    SucceededPostTier: ({ isRule, itemId }) =>
+      isRule
+        ? refresh(settle(model, itemId))
+        : { model: settle(model, itemId) },
   });

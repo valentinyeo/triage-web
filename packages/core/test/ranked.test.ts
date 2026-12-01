@@ -9,7 +9,6 @@ import type {
 import type { InboxData } from "../src/inbox/contracts.js";
 import type { InboxItem, Topic, TopicMember } from "../src/inbox/model.js";
 import { setIncidentTier } from "../src/ranked/capabilities.js";
-import type { SetIncidentTierInput } from "../src/ranked/capabilities.js";
 import { mergeRankedInbox, predictTier } from "../src/ranked/merge.js";
 import type { MergeRankedInboxInput } from "../src/ranked/merge.js";
 import { compareIncidents, ruleMatchKey } from "../src/ranked/model.js";
@@ -17,6 +16,7 @@ import type {
   FeedbackSnapshot,
   Incident,
   InboxRule,
+  SetIncidentTierInput,
   TierOverride,
 } from "../src/ranked/model.js";
 import { InboxFeedbackPort } from "../src/ranked/port.js";

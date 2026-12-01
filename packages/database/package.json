@@ -16,6 +16,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./inbox": {
+      "types": "./src/inbox.ts",
+      "import": "./dist/inbox.js",
+      "default": "./dist/inbox.js"
+    },
     "./d1": {
       "types": "./src/d1.ts",
       "import": "./dist/d1.js",
@@ -34,6 +39,7 @@
   "dependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.85",
     "@alchemy.run/drizzle": "2.0.0-beta.85",
+    "@triage-web/core": "workspace:*",
     "alchemy": "2.0.0-beta.85",
     "drizzle-orm": "1.0.0-rc.5",
     "effect": "4.1.2"

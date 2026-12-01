@@ -45,6 +45,11 @@ export const RunLogs = sqliteTable(
   ]
 );
 
+export const InboxBatches = sqliteTable("inbox_batches", {
+  body: text("body").notNull(),
+  seq: integer("seq").primaryKey({ autoIncrement: true }),
+});
+
 export const Runs = sqliteTable(
   "runs",
   {

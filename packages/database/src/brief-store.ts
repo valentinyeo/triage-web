@@ -62,134 +62,129 @@ const write = <A>(operation: DatabaseOperation, run: () => A) =>
 
 export const makeDrizzleBriefStore = (
   db: SQLJsDatabase
-): BriefStoreOperations => {
-  return {
-    clearMark: (itemId) =>
-      write("record", () => {
-        db.delete(BriefMarks).where(clearableMark(itemId)).run();
+): BriefStoreOperations => ({
+  clearMark: (itemId) =>
+    write("record", () => {
+      db.delete(BriefMarks).where(clearableMark(itemId)).run();
 
-        return (
-          db
-            .select()
-            .from(BriefMarks)
-            .where(eq(BriefMarks.itemId, itemId))
-            .all().length === 0
-        );
-      }),
-    getLatest: Effect.gen(function* latest() {
-      const [runRow] = yield* write("listRecent", () =>
-        db
-          .select()
-          .from(BriefRuns)
-          .orderBy(desc(BriefRuns.publishedAt), desc(BriefRuns.id))
-          .limit(1)
-          .all()
+      return (
+        db.select().from(BriefMarks).where(eq(BriefMarks.itemId, itemId)).all()
+          .length === 0
       );
-
-      const run =
-        runRow === undefined
-          ? null
-          : yield* Schema.decodeUnknownEffect(BriefRunRowSchema)({
-              ...runRow,
-              sources: yield* Schema.decodeEffect(StoredSourcesSchema)(
-                runRow.sourcesJson
-              ).pipe(Effect.mapError(briefFailure("listRecent"))),
-            }).pipe(Effect.mapError(briefFailure("listRecent")));
-
-      const items =
-        run === null
-          ? []
-          : yield* write("listRecent", () =>
-              db
-                .select()
-                .from(BriefItems)
-                .where(eq(BriefItems.runId, run.id))
-                .orderBy(BriefItems.position)
-                .all()
-            ).pipe(
-              Effect.flatMap(
-                Schema.decodeUnknownEffect(Schema.Array(BriefItemRowSchema))
-              ),
-              Effect.mapError(briefFailure("listRecent"))
-            );
-
-      const marks = yield* write("listRecent", () =>
-        db.select().from(BriefMarks).all()
-      ).pipe(
-        Effect.flatMap(
-          Schema.decodeUnknownEffect(Schema.Array(BriefMarkRowSchema))
-        ),
-        Effect.mapError(briefFailure("listRecent"))
-      );
-
-      const clients = yield* write("listRecent", () =>
-        db.select().from(BriefClients).orderBy(BriefClients.position).all()
-      ).pipe(
-        Effect.flatMap(
-          Schema.decodeUnknownEffect(Schema.Array(BriefClientRowSchema))
-        ),
-        Effect.mapError(briefFailure("listRecent"))
-      );
-
-      return { clients, items, marks, run };
     }),
-    publishRun: (run, items) =>
-      Effect.gen(function* publish() {
-        const sourcesJson = yield* Schema.encodeEffect(StoredSourcesSchema)(
-          run.sources
-        ).pipe(Effect.mapError(briefFailure("record")));
+  getLatest: Effect.gen(function* latest() {
+    const [runRow] = yield* write("listRecent", () =>
+      db
+        .select()
+        .from(BriefRuns)
+        .orderBy(desc(BriefRuns.publishedAt), desc(BriefRuns.id))
+        .limit(1)
+        .all()
+    );
 
-        const row = {
-          clearedCount: run.clearedCount,
-          clearedSummary: run.clearedSummary,
-          id: run.id,
-          publishedAt: run.publishedAt,
-          slot: run.slot,
-          sourcesJson,
-          windowEnd: run.windowEnd,
-          windowStart: run.windowStart,
-        };
+    const run =
+      runRow === undefined
+        ? null
+        : yield* Schema.decodeUnknownEffect(BriefRunRowSchema)({
+            ...runRow,
+            sources: yield* Schema.decodeEffect(StoredSourcesSchema)(
+              runRow.sourcesJson
+            ).pipe(Effect.mapError(briefFailure("listRecent"))),
+          }).pipe(Effect.mapError(briefFailure("listRecent")));
 
-        return yield* write("record", () =>
-          db.transaction((tx) => {
-            tx.insert(BriefRuns)
-              .values(row)
-              .onConflictDoUpdate({ set: row, target: BriefRuns.id })
-              .run();
-            tx.delete(BriefItems).where(eq(BriefItems.runId, run.id)).run();
+    const items =
+      run === null
+        ? []
+        : yield* write("listRecent", () =>
+            db
+              .select()
+              .from(BriefItems)
+              .where(eq(BriefItems.runId, run.id))
+              .orderBy(BriefItems.position)
+              .all()
+          ).pipe(
+            Effect.flatMap(
+              Schema.decodeUnknownEffect(Schema.Array(BriefItemRowSchema))
+            ),
+            Effect.mapError(briefFailure("listRecent"))
+          );
 
-            if (items.length > 0) {
-              tx.insert(BriefItems)
-                .values(items.map((item) => ({ ...item, runId: run.id })))
-                .run();
-            }
+    const marks = yield* write("listRecent", () =>
+      db.select().from(BriefMarks).all()
+    ).pipe(
+      Effect.flatMap(
+        Schema.decodeUnknownEffect(Schema.Array(BriefMarkRowSchema))
+      ),
+      Effect.mapError(briefFailure("listRecent"))
+    );
 
-            return { itemCount: items.length, runId: run.id };
-          })
-        );
-      }),
-    setMark: (mark) =>
-      write("record", () => {
-        db.insert(BriefMarks)
-          .values(mark)
-          .onConflictDoUpdate({ set: mark, target: BriefMarks.itemId })
-          .run();
-      }),
-    upsertClients: (clients) =>
-      write("record", () =>
+    const clients = yield* write("listRecent", () =>
+      db.select().from(BriefClients).orderBy(BriefClients.position).all()
+    ).pipe(
+      Effect.flatMap(
+        Schema.decodeUnknownEffect(Schema.Array(BriefClientRowSchema))
+      ),
+      Effect.mapError(briefFailure("listRecent"))
+    );
+
+    return { clients, items, marks, run };
+  }),
+  publishRun: (run, items) =>
+    Effect.gen(function* publish() {
+      const sourcesJson = yield* Schema.encodeEffect(StoredSourcesSchema)(
+        run.sources
+      ).pipe(Effect.mapError(briefFailure("record")));
+
+      const row = {
+        clearedCount: run.clearedCount,
+        clearedSummary: run.clearedSummary,
+        id: run.id,
+        publishedAt: run.publishedAt,
+        slot: run.slot,
+        sourcesJson,
+        windowEnd: run.windowEnd,
+        windowStart: run.windowStart,
+      };
+
+      return yield* write("record", () =>
         db.transaction((tx) => {
-          for (const client of clients) {
-            tx.insert(BriefClients)
-              .values(client)
-              .onConflictDoUpdate({ set: client, target: BriefClients.slug })
+          tx.insert(BriefRuns)
+            .values(row)
+            .onConflictDoUpdate({ set: row, target: BriefRuns.id })
+            .run();
+          tx.delete(BriefItems).where(eq(BriefItems.runId, run.id)).run();
+
+          if (items.length > 0) {
+            tx.insert(BriefItems)
+              .values(items.map((item) => ({ ...item, runId: run.id })))
               .run();
           }
 
-          return clients.length;
+          return { itemCount: items.length, runId: run.id };
         })
-      ),
-  };
-};
+      );
+    }),
+  setMark: (mark) =>
+    write("record", () => {
+      db.insert(BriefMarks)
+        .values(mark)
+        .onConflictDoUpdate({ set: mark, target: BriefMarks.itemId })
+        .run();
+    }),
+  upsertClients: (clients) =>
+    write("record", () =>
+      db.transaction((tx) => {
+        for (const client of clients) {
+          tx.insert(BriefClients)
+            .values(client)
+            .onConflictDoUpdate({ set: client, target: BriefClients.slug })
+            .run();
+        }
+
+        return clients.length;
+      })
+    ),
+});
 
 export const briefStoreLayer = (operations: BriefStoreOperations) =>
   Layer.succeed(BriefStore, operations);

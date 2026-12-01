@@ -148,6 +148,7 @@ it.effect(
           itemId: "synthetic-item-1",
           kind: "archive",
         };
+
         yield* Effect.promise(() =>
           worker.unsafeEvictDurableObject("live-test", "TestLiveRoom", {
             name: "inbox",
@@ -328,22 +329,26 @@ it.effect(
 
         expect(response.status).toBe(200);
         expect(JSON.parse(yield* Fiber.join(freshness))).toMatchObject({
-          type: "freshness",
           stale: false,
+          type: "freshness",
         });
 
         const state = yield* invoke(worker, "/api/liveState", "{}");
 
         expect(yield* Effect.promise(() => state.json())).toMatchObject({
-          stale: false,
           marks: [],
+          stale: false,
         });
 
         const alarm = yield* invoke(worker, "/synthetic/alarm", "{}");
 
-        expect(yield* Effect.promise(() => alarm.json())).toMatchObject({
-          alarm: expect.any(Number),
-        });
+        const alarmState = yield* Effect.promise(() => alarm.json()).pipe(
+          Effect.flatMap(
+            Schema.decodeUnknownEffect(Schema.Struct({ alarm: Schema.Number }))
+          )
+        );
+
+        expect(alarmState.alarm).toBeGreaterThan(0);
 
         const staleMessage = yield* Effect.forkChild(receive(socket), {
           startImmediately: true,
@@ -351,8 +356,8 @@ it.effect(
 
         yield* invoke(worker, "/synthetic/stale", "{}");
         expect(JSON.parse(yield* Fiber.join(staleMessage))).toMatchObject({
-          type: "freshness",
           stale: true,
+          type: "freshness",
         });
 
         yield* invoke(
@@ -376,8 +381,8 @@ it.effect(
 
         yield* invoke(worker, "/api/ingest", JSON.stringify(safeInbox));
         expect(JSON.parse(yield* Fiber.join(cleared))).toMatchObject({
-          type: "freshness",
           stale: false,
+          type: "freshness",
         });
         socket.close();
       })

@@ -5,6 +5,7 @@ import type {
   WebSocket,
 } from "@cloudflare/workers-types";
 import { InboxError, InboxStore } from "@triage-web/core";
+import type { InboxData } from "@triage-web/core";
 import {
   LiveStore,
   isStale,
@@ -33,6 +34,10 @@ export interface RoomEnvironment {
 
 const storageError = () => new InboxError({ code: "storage" });
 
+const closeSocket = (socket: WebSocket, code: number): void => {
+  socket.close(code);
+};
+
 export class LiveRoom {
   protected readonly context: DurableObjectState;
   private readonly environment: RoomEnvironment;
@@ -50,7 +55,7 @@ export class LiveRoom {
       InboxStore.pipe(
         Effect.map((inbox) => ({
           ...inbox,
-          ingest: (data: import("@triage-web/core").InboxData) =>
+          ingest: (data: InboxData) =>
             inbox
               .ingest(data)
               .pipe(
@@ -255,14 +260,12 @@ export class LiveRoom {
   }
 
   webSocketMessage = (socket: WebSocket): void => {
-    socket.close(1008, "use_action_api");
+    this.webSocketClose(socket, 1008);
   };
 
-  webSocketClose = (socket: WebSocket, code: number): void => {
-    socket.close(code);
-  };
+  webSocketClose = closeSocket;
 
   webSocketError = (socket: WebSocket): void => {
-    socket.close(1011, "socket_failed");
+    this.webSocketClose(socket, 1011);
   };
 }

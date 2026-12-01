@@ -33,6 +33,11 @@
       "types": "./src/inbox/redact.ts",
       "import": "./dist/inbox/redact.js",
       "default": "./dist/inbox/redact.js"
+    },
+    "./inbox/saved-run": {
+      "types": "./src/inbox/saved-run.ts",
+      "import": "./dist/inbox/saved-run.js",
+      "default": "./dist/inbox/saved-run.js"
     }
   },
   "scripts": {

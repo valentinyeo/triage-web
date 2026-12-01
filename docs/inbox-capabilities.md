@@ -28,6 +28,13 @@ The CLI projects the same contracts through `toCommand`. It calls the deployed H
 triage-web snapshot
 triage-web sync --since 0
 triage-web ingest --items '[...]' --topics '[...]' --todos '[...]' --run '{...}' --sources '[...]' --actions '[...]'
+triage-web ingest-run ~/.local/state/inbox-rank/<YYYY-MM-DD-HHMM>
 ```
+
+`ingest-run` reads one finished ranking run folder, maps it to the same payload, sends it, and prints `items=<n> seq=<n>`. It prints counts only, never inbox text. A missing or malformed folder exits non-zero with a message naming the folder or the file.
+
+## Release
+
+`.github/workflows/release-cli.yml` bundles the CLI into one file with plain `node` as its only runtime and publishes it on the `cli-latest` GitHub release as `triage-web.mjs`, with a sha256 checksum beside it. The release is replaced on every push to `main` that touches `apps/cli`, `packages/core` or `packages/capability`. Download it with `gh release download cli-latest -R valentinyeo/triage-web` and run `node triage-web.mjs <command>`.
 
 Use redacted fixtures only. CI tests cover the complete nested payload, replacement with empty lists, pagination, invalid cursors, HTTP validation, RPC dispatch, and missing or incorrect bearer credentials. Deployment runs on GitHub Actions with the scoped Cloudflare key and the repository `INGEST_TOKEN` secret.

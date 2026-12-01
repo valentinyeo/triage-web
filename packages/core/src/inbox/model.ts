@@ -303,6 +303,14 @@ export const RunFileSchema = Schema.Struct({
 
 export type RunFile = typeof RunFileSchema.Type;
 
+export interface SavedRun {
+  readonly labels: LabelsFile;
+  readonly priorities: PrioritiesFile;
+  readonly ranked: RankedFile;
+  readonly run: RunFile;
+  readonly todos: TodosFile;
+}
+
 export interface InboxSnapshot {
   readonly actions: readonly Action[];
   readonly items: readonly InboxItem[];

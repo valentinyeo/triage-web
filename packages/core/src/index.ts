@@ -137,6 +137,7 @@ export {
   type Run,
   type RunFile,
   type Source,
+  type SavedRun,
   type SourceHealth,
   type Todo,
   type TodosFile,
@@ -151,8 +152,13 @@ export {
   findLeaks,
   redactSavedRun,
   savedRunPrivateValues,
-  type SavedRun,
 } from "./inbox/redact.js";
+
+export {
+  LoadedRunError,
+  readSavedRun,
+  type LoadedRun,
+} from "./inbox/saved-run.js";
 
 export {
   inspectMachine,

@@ -1,0 +1,71 @@
+name: Release CLI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/cli/**"
+      - "packages/core/**"
+      - "packages/capability/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/release-cli.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-cli
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TURBO_CACHE: local:rw
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Use Node.js 24.18.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.0
+      - name: Enable corepack pnpm
+        run: corepack enable && corepack prepare pnpm@11.3.0 --activate
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build the workspace packages the CLI imports
+        run: pnpm turbo run build --filter=@triage-web/cli
+      - name: Bundle the CLI into one file
+        run: pnpm --filter @triage-web/cli run bundle
+      - name: Check the bundle runs with plain node
+        run: |
+          test -f apps/cli/bundle/triage-web.mjs
+          node apps/cli/bundle/triage-web.mjs --help | grep -F "ingest-run"
+          if node apps/cli/bundle/triage-web.mjs ingest-run ./absent-folder; then
+            echo "the bundle read a folder that does not exist"
+            exit 1
+          fi
+      - name: Collect the release files
+        run: |
+          mkdir -p release
+          cp apps/cli/bundle/triage-web.mjs release/triage-web.mjs
+          chmod +x release/triage-web.mjs
+          (cd release && sha256sum triage-web.mjs > triage-web.mjs.sha256)
+      - name: Publish the cli-latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete cli-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create cli-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Triage Web CLI latest" \
+            --notes "Single-file CLI bundle built from ${GITHUB_SHA}. Run it with node triage-web.mjs <command>." \
+            release/triage-web.mjs \
+            release/triage-web.mjs.sha256
+      - name: Report the asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view cli-latest --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'

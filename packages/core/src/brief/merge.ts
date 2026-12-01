@@ -20,10 +20,8 @@ export interface MergeBriefViewInput {
 const byPosition = (left: BriefItem, right: BriefItem) =>
   left.position - right.position;
 
-const byClientPosition = (
-  left: BriefClient,
-  right: BriefClient
-) => left.position - right.position;
+const byClientPosition = (left: BriefClient, right: BriefClient) =>
+  left.position - right.position;
 
 const byItemId = (left: BriefMark, right: BriefMark) =>
   left.itemId.localeCompare(right.itemId);
@@ -41,7 +39,7 @@ const hidesItem = (mark: BriefMark, nowIso: string) => {
 };
 
 const marksByItem = (marks: readonly BriefMark[]) =>
-  new Map(marks.map((mark) => [mark.itemId, mark] as const));
+  new Map<string, BriefMark>(marks.map((mark) => [mark.itemId, mark]));
 
 const visibleItems = (
   items: readonly BriefItem[],
@@ -69,12 +67,10 @@ const clientSections = (
   clients: readonly BriefClient[],
   clientItems: readonly BriefItem[]
 ): readonly ClientBriefSection[] =>
-  clients
-    .toSorted(byClientPosition)
-    .map((client) => ({
-      client,
-      items: clientItems.filter((item) => item.clientSlug === client.slug),
-    }));
+  clients.toSorted(byClientPosition).map((client) => ({
+    client,
+    items: clientItems.filter((item) => item.clientSlug === client.slug),
+  }));
 
 const marksOfPresentItems = (
   marks: readonly BriefMark[],
@@ -91,7 +87,7 @@ const activeMarks = (
   nowIso: string
 ) =>
   marksOfPresentItems(marks, items)
-    .filter((mark) => !hidesItem(mark, nowIso))
+    .filter((mark) => hidesItem(mark, nowIso))
     .toSorted(byItemId);
 
 const failedArchives = (
@@ -105,7 +101,9 @@ const failedArchives = (
 const hasFailedSource = (run: BriefRun | null) =>
   run !== null && run.sources.some((source) => source.status === "fail");
 
-export const mergeBriefView = (input: MergeBriefViewInput): CurrentBriefView => {
+export const mergeBriefView = (
+  input: MergeBriefViewInput
+): CurrentBriefView => {
   const { clients, items, marks, nowIso, run } = input;
   const indexed = marksByItem(marks);
 

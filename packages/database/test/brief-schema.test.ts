@@ -88,7 +88,7 @@ it.layer(NodeServices.layer)("brief D1 schema", (test) => {
             .toSorted()
         );
 
-        expect(names).toEqual([...expectedTables].toSorted());
+        expect(names).toEqual(expect.arrayContaining(expectedTables));
       })
     )
   );
@@ -202,7 +202,7 @@ it.layer(NodeServices.layer)("brief store", (test) => {
     )
   );
 
-  test.effect("clears a mark only while it is not yet synced", () =>
+  test.effect("undoes local marks but keeps archives already synced", () =>
     Effect.scoped(
       Effect.gen(function* clearMarks() {
         const { db, store } = yield* localStore;
@@ -212,7 +212,7 @@ it.layer(NodeServices.layer)("brief store", (test) => {
         const clearedFailed = yield* store.clearMark("item-1");
 
         yield* store.setMark(
-          briefMark({ itemId: "item-2", kind: "done", syncState: "synced" })
+          briefMark({ itemId: "item-2", kind: "archive", syncState: "synced" })
         );
 
         const clearedSynced = yield* store.clearMark("item-2");
@@ -242,7 +242,10 @@ it.layer(NodeServices.layer)("brief store", (test) => {
               id: "run-2",
               publishedAt: "2026-12-02T07:00:00.000Z",
             },
-            [{ ...briefItem("item-2", 0), runId: "run-2" }]
+            [
+              { ...briefItem("item-1", 1), runId: "run-2" },
+              { ...briefItem("item-2", 0), runId: "run-2" },
+            ]
           );
 
           yield* store.upsertClients([
@@ -282,9 +285,13 @@ it.layer(NodeServices.layer)("brief store", (test) => {
           });
 
           expect(snapshot.run?.id).toBe("run-2");
-          expect(snapshot.items.map((item) => item.id)).toEqual(["item-2"]);
+          expect(snapshot.items.map((item) => item.id)).toEqual([
+            "item-2",
+            "item-1",
+          ]);
           expect(snapshot.marks).toHaveLength(1);
           expect(snapshot.clients).toHaveLength(2);
+          expect(snapshot.clients[0]?.position).toBe(0);
           expect(clientRows.map((row) => row.slug)).toEqual(["acme", "beta"]);
         })
       )

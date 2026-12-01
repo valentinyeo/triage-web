@@ -3,6 +3,7 @@ import * as Drizzle from "@alchemy.run/drizzle";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
+import { briefPortLayer } from "./brief-port.js";
 import { BriefStoreLayer } from "./brief-store-vendor.js";
 import {
   databaseMigrationDirectory,
@@ -39,7 +40,7 @@ export const D1 = (options: D1Options) =>
 
       return Layer.mergeAll(
         RunLogLayer(vendor),
-        BriefStoreLayer(vendor),
+        briefPortLayer.pipe(Layer.provideMerge(BriefStoreLayer(vendor))),
         Layer.succeed(DatabaseVendor, vendor)
       );
     })

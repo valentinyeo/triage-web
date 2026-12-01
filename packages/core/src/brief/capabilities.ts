@@ -156,7 +156,11 @@ export const markBriefItem = implement(
       const port = yield* BriefPort;
 
       if (action === "undo") {
-        yield* port.clearMark(itemId);
+        const cleared = yield* port.clearMark(itemId);
+
+        if (!cleared) {
+          return yield* invalidMark;
+        }
 
         return { itemId, mark: null };
       }
@@ -198,9 +202,9 @@ export const upsertBriefClients = implement(
     )
 );
 
-export const briefCapabilities = [
-  publishBrief,
-  getCurrentBrief,
-  markBriefItem,
-  upsertBriefClients,
-] as const;
+export const briefCapabilities: readonly [
+  typeof publishBrief,
+  typeof getCurrentBrief,
+  typeof markBriefItem,
+  typeof upsertBriefClients,
+] = [publishBrief, getCurrentBrief, markBriefItem, upsertBriefClients];

@@ -6,7 +6,7 @@ CREATE TABLE `brief_clients` (
 );
 --> statement-breakpoint
 CREATE TABLE `brief_items` (
-	`id` text PRIMARY KEY NOT NULL,
+	`id` text NOT NULL,
 	`run_id` text NOT NULL,
 	`section` text NOT NULL,
 	`client_slug` text,
@@ -18,6 +18,7 @@ CREATE TABLE `brief_items` (
 	`url` text,
 	`occurred_at` text NOT NULL,
 	`position` integer NOT NULL,
+	PRIMARY KEY (`run_id`, `id`),
 	CONSTRAINT "brief_items_section_check" CHECK("section" IN ('act_now', 'needs_reply', 'client', 'schedule')),
 	CONSTRAINT "brief_items_source_check" CHECK("source" IN ('mail', 'slack', 'whatsapp', 'calendar')),
 	CONSTRAINT "brief_items_client_slug_check" CHECK(("section" = 'client' AND "client_slug" IS NOT NULL) OR ("section" <> 'client'))

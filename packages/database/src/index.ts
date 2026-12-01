@@ -1,3 +1,5 @@
+export { briefPortLayer } from "./brief-port.js";
+
 export { RunLog } from "./run-log.js";
 
 export {
@@ -24,7 +26,6 @@ export {
   BriefSyncStateSchema,
   BriefMarkKindSchema,
   PublishedBriefSchema,
-  PublishBriefInputSchema,
   StoredSourcesSchema,
   type BriefClientRow,
   type BriefItemRow,
@@ -39,7 +40,6 @@ export {
   type BriefSyncState,
   type BriefMarkKind,
   type PublishedBrief,
-  type PublishBriefInput,
 } from "./brief-model.js";
 
 export { DatabaseVendor } from "./vendor.js";

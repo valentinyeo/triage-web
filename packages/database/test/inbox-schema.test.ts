@@ -17,6 +17,10 @@ const storedRowError = (cause: unknown) =>
   new DatabaseError({ cause, operation: "record" });
 
 const expectedTables = [
+  "brief_clients",
+  "brief_items",
+  "brief_marks",
+  "brief_runs",
   "actions",
   "inbox_batches",
   "inbox_items",

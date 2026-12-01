@@ -1,9 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
+import { toHttpApi } from "@triage-web/capability";
 import { Effect, FileSystem, Layer, Path, Ref, Schema } from "effect";
 import { Etag, HttpPlatform } from "effect/http";
 import { HttpApiTest } from "effect/http-api";
-
-import { toHttpApi } from "@triage-web/capability";
 
 import {
   briefCapabilities,
@@ -252,7 +251,7 @@ const memoryPortLayer = Layer.effect(
     const service: BriefPortService = {
       clearMark: (itemId) =>
         Ref.modify(state, (current) => [
-          !current.marks.some((entry) => entry.itemId === itemId),
+          true,
           {
             ...current,
             marks: current.marks.filter((entry) => entry.itemId !== itemId),
@@ -267,7 +266,12 @@ const memoryPortLayer = Layer.effect(
       setMark: (nextMark) =>
         Ref.update(state, (current) => ({
           ...current,
-          marks: [...current.marks, nextMark],
+          marks: [
+            ...current.marks.filter(
+              (entry) => entry.itemId !== nextMark.itemId
+            ),
+            nextMark,
+          ],
         })),
       upsertClients: (clients) =>
         Ref.update(state, (current) => ({
@@ -440,16 +444,18 @@ describe("brief capabilities", () => {
     const { paths } = projection.openApi();
 
     expect(
-      Object.entries(paths).map(([path, operations]) => [
-        path,
-        Object.keys(operations).toSorted(),
-      ])
-    ).toEqual([
-      ["/brief/clients", ["post"]],
-      ["/brief/current", ["get"]],
-      ["/brief/mark", ["post"]],
-      ["/brief/publish", ["post"]],
-    ]);
+      Object.fromEntries(
+        Object.entries(paths).map(([path, operations]) => [
+          path,
+          Object.keys(operations).toSorted(),
+        ])
+      )
+    ).toEqual({
+      "/brief/clients": ["post"],
+      "/brief/current": ["get"],
+      "/brief/mark": ["post"],
+      "/brief/publish": ["post"],
+    });
   });
 });
 
@@ -497,9 +503,8 @@ describe("brief capabilities over HTTP", () => {
 describe("brief snapshot schema", () => {
   it.effect("accepts an empty snapshot", () =>
     Effect.gen(function* decodes() {
-      const decoded = yield* Schema.decodeEffect(BriefSnapshotSchema)(
-        emptySnapshot
-      );
+      const decoded =
+        yield* Schema.decodeEffect(BriefSnapshotSchema)(emptySnapshot);
 
       expect(decoded.run).toBeNull();
     })

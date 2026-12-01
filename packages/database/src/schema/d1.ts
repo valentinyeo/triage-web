@@ -348,7 +348,7 @@ export const BriefItems = sqliteTable(
     clientSlug: text("client_slug"),
     detail: text("detail").notNull(),
     headline: text("headline").notNull(),
-    id: text("id").primaryKey().notNull(),
+    id: text("id").notNull(),
     occurredAt: text("occurred_at").notNull(),
     position: integer("position").notNull(),
     runId: text("run_id").notNull(),
@@ -357,6 +357,7 @@ export const BriefItems = sqliteTable(
     url: text("url"),
   },
   (table) => [
+    primaryKey({ columns: [table.runId, table.id] }),
     index("brief_items_run_position_idx").on(table.runId, table.position),
     check(
       "brief_items_section_check",

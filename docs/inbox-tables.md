@@ -17,6 +17,8 @@
 | `topic_summary_sources` | one source index in a summary | `topic_id`, `position` |
 | `todos` | one to-do | `id` |
 | `actions` | one label or archive action | `kind`, `account`, `thread_id` |
+| `live_actions` | one idempotent device action | `seq`, unique `action_id` |
+| `live_marks` | current action for an item | `item_id`, references the action `seq` |
 
 `unread` and `is_new` are booleans stored as integers. Scores and confidences are `real`. The judgement is one-to-one with an item, so its columns sit on `inbox_items` rather than in a table of their own.
 

@@ -24,6 +24,8 @@ const expectedTables = [
   "actions",
   "inbox_batches",
   "inbox_items",
+  "live_actions",
+  "live_marks",
   "messages",
   "rank_archive",
   "rank_defer",

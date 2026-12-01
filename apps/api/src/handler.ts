@@ -30,7 +30,7 @@ const services = Layer.mergeAll(
 const digest = (value: string) =>
   crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
 
-const matchesToken = (authorization: string | null, token: string) =>
+export const matchesToken = (authorization: string | null, token: string) =>
   Effect.gen(function* checkToken() {
     if (
       token.length === 0 ||

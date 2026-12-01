@@ -1,43 +1,15 @@
-import type { D1Database } from "@cloudflare/workers-types";
-import { briefD1Layer } from "@triage-web/database/brief";
-import { inboxD1Layer } from "@triage-web/database/inbox";
-import { Effect, Layer, ManagedRuntime } from "effect";
-
-import { InboxHandler, inboxHandlerLayer } from "./handler.js";
+export { LiveRoom } from "./live-room.js";
 
 interface Environment {
-  readonly INBOX: D1Database;
-  readonly INGEST_TOKEN: string;
+  readonly LIVE_ROOM: {
+    readonly getByName: (name: string) => {
+      readonly fetch: (request: Request) => Promise<Response>;
+    };
+  };
 }
-
-const handlers = new WeakMap<
-  Environment,
-  ManagedRuntime.ManagedRuntime<InboxHandler, never>
->();
 
 export default {
   fetch(request: Request, environment: Environment): Promise<Response> {
-    let web = handlers.get(environment);
-
-    if (web === undefined) {
-      web = ManagedRuntime.make(
-        inboxHandlerLayer(
-          Layer.mergeAll(
-            inboxD1Layer(environment.INBOX),
-            briefD1Layer(environment.INBOX)
-          ),
-          environment.INGEST_TOKEN ?? ""
-        )
-      );
-      handlers.set(environment, web);
-    }
-
-    return web.runPromise(
-      Effect.gen(function* handleRequest() {
-        const handler = yield* InboxHandler;
-
-        return yield* Effect.promise(() => handler.handler(request));
-      })
-    );
+    return environment.LIVE_ROOM.getByName("inbox").fetch(request);
   },
 };

@@ -21,7 +21,11 @@ export default Alchemy.Stack(
 
     const api = yield* Cloudflare.Worker("InboxApi", {
       domain: "triage-web-api.yeoux.net",
-      env: { INBOX: database, INGEST_TOKEN: Config.Redacted("INGEST_TOKEN") },
+      env: {
+        INBOX: database,
+        INGEST_TOKEN: Config.Redacted("INGEST_TOKEN"),
+        LIVE_ROOM: Cloudflare.DurableObject("LiveRoom"),
+      },
       main: "../api/src/worker.ts",
       name: "triage-web-api",
       workersDev: false,

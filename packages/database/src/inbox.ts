@@ -5,7 +5,7 @@ import {
   InboxStore,
   InboxVersionSchema,
 } from "@triage-web/core";
-import type { InboxData } from "@triage-web/core";
+import type { InboxData, Snapshot } from "@triage-web/core";
 import { Effect, Layer, Schema } from "effect";
 
 const RowSchema = Schema.Struct({
@@ -24,9 +24,7 @@ const storageError = () => new InboxError({ code: "storage" });
 
 const decodeRows = Schema.decodeUnknownEffect(InboxRowsSchema);
 
-const decodeData = Schema.decodeUnknownEffect(
-  Schema.fromJsonString(InboxDataSchema)
-);
+const decodeData = Schema.decodeEffect(Schema.fromJsonString(InboxDataSchema));
 
 const decodeVersion = (row: typeof RowSchema.Type) =>
   decodeData(row.body).pipe(
@@ -37,15 +35,16 @@ const decodeVersion = (row: typeof RowSchema.Type) =>
   );
 
 export const inboxStoreLayer = (query: InboxQuery) => {
-  const latest = () =>
+  const latest = (): Effect.Effect<Snapshot, InboxError> =>
     query(
       "SELECT seq, body FROM inbox_batches ORDER BY seq DESC LIMIT 1",
       []
     ).pipe(
-      Effect.flatMap(([row]) =>
-        row === undefined
-          ? Effect.succeed({ data: null, seq: 0 })
-          : decodeVersion(row)
+      Effect.flatMap(
+        ([row]): Effect.Effect<Snapshot, InboxError> =>
+          row === undefined
+            ? Effect.succeed<Snapshot>({ data: null, seq: 0 })
+            : decodeVersion(row)
       )
     );
 

@@ -1,4 +1,3 @@
-import { env } from "cloudflare:workers";
 import { Effect } from "effect";
 import {
   Rendered,
@@ -17,10 +16,14 @@ export const renderPage = (request: Request) =>
   Effect.runPromise(
     Effect.gen(function* renderRequest() {
       if (isApiRequest(request)) {
+        const workers = yield* Effect.promise(
+          () => import("cloudflare:workers")
+        );
+
         const response = yield* forwardBriefRequest(
           request,
-          env.BACKEND,
-          env.INGEST_TOKEN
+          workers.env.BACKEND,
+          workers.env.INGEST_TOKEN
         );
 
         return Responded(response);

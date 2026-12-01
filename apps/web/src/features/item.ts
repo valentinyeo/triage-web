@@ -23,22 +23,32 @@ const externalLink = (
     [label]
   );
 
-const headlineView = (item: BriefItem, h: HtmlBuilder<AppMessage>): Html =>
-  item.url === null || item.section === "schedule"
-    ? h.span(
-        [h.Id(domIdOf(item.id)), h.Class("brief-headline"), h.Tabindex(-1)],
-        [item.headline]
-      )
+const headlineView = (item: BriefItem, h: HtmlBuilder<AppMessage>): Html => {
+  if (item.url === null) {
+    return h.span(
+      [h.Id(domIdOf(item.id)), h.Class("brief-headline"), h.Tabindex(-1)],
+      [item.headline]
+    );
+  }
+
+  return item.section === "schedule"
+    ? h.span([h.Class("brief-headline")], [item.headline])
     : externalLink(
         h,
         item.url,
         [h.Id(domIdOf(item.id)), h.Class("brief-headline")],
         item.headline
       );
+};
 
 const joinView = (item: BriefItem, h: HtmlBuilder<AppMessage>): Html =>
   item.url !== null && item.section === "schedule"
-    ? externalLink(h, item.url, [h.Class("brief-link")], "Join")
+    ? externalLink(
+        h,
+        item.url,
+        [h.Id(domIdOf(item.id)), h.Class("brief-link")],
+        "Join"
+      )
     : h.empty;
 
 const actionButton = (

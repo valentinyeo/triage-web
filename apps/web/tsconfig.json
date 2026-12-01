@@ -8,7 +8,11 @@
           "@effect/platform-node/NodeServices",
           "@effect/vitest",
           "effect/FileSystem",
-          "effect/Path"
+          "effect/Path",
+          "effect/http/FetchHttpClient",
+          "effect/http/HttpClient",
+          "effect/http/HttpClientRequest",
+          "effect/http/HttpClientResponse"
         ]
       }
     ],

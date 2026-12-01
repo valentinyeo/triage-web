@@ -1,5 +1,6 @@
 import { CurrentBriefViewSchema } from "@triage-web/core/brief/model";
 import { Clock, Effect, Option, Schema } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { Command, Dom } from "foldkit";
 
 import { tomorrowMorningIso } from "./brief.js";
@@ -13,33 +14,31 @@ class BriefRequestError extends Schema.TaggedError<
   BriefRequestError,
   { readonly brand: unique symbol }
 >()("BriefRequestError", {
-  code: Schema.Literals(["network", "status", "decode"]),
+  code: Schema.Literals(["transport", "status", "decode"]),
 }) {}
 
 const decodeBrief = Schema.decodeUnknownEffect(
   Schema.fromJsonString(CurrentBriefViewSchema)
 );
 
-const request = (path: string, init: RequestInit) =>
-  Effect.tryPromise({
-    catch: () => new BriefRequestError({ code: "network" }),
-    try: () => fetch(path, init),
+const send = (request: HttpClientRequest.HttpClientRequest) =>
+  Effect.gen(function* sendBriefRequest() {
+    const client = yield* HttpClient.HttpClient;
+
+    const response = yield* client.execute(request);
+
+    if (response.status !== 200) {
+      return yield* new BriefRequestError({ code: "status" });
+    }
+
+    return yield* response.text;
   }).pipe(
-    Effect.filterOrFail(
-      (response) => response.ok,
-      () => new BriefRequestError({ code: "status" })
-    )
+    Effect.provideService(FetchHttpClient.RequestInit, { cache: "no-store" }),
+    Effect.provide(FetchHttpClient.layer)
   );
 
-const readText = (response: Response) =>
-  Effect.tryPromise({
-    catch: () => new BriefRequestError({ code: "network" }),
-    try: () => response.text(),
-  });
-
 export const FetchBrief = Command.define("FetchBrief", {
-  execute: request(currentPath, { cache: "no-store", method: "GET" }).pipe(
-    Effect.flatMap(readText),
+  execute: send(HttpClientRequest.get(currentPath)).pipe(
     Effect.flatMap((text) =>
       decodeBrief(text).pipe(
         Effect.mapError(() => new BriefRequestError({ code: "decode" }))
@@ -63,11 +62,11 @@ export const PostMark = Command.define("PostMark", {
           ? Option.getOrNull(tomorrowMorningIso(yield* Clock.currentTimeMillis))
           : null;
 
-      yield* request(markPath, {
-        body: JSON.stringify({ account, action, deferUntil, itemId }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
+      const request = yield* HttpClientRequest.post(markPath).pipe(
+        HttpClientRequest.bodyJson({ account, action, deferUntil, itemId })
+      );
+
+      yield* send(request);
     }).pipe(
       Effect.match({
         onFailure: () => Message.FailedPostMark({ action, itemId }),

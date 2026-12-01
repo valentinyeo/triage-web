@@ -4,6 +4,7 @@ import { Option } from "effect";
 import {
   Command,
   Subscription,
+  all,
   click,
   expect,
   expectAll,
@@ -69,7 +70,7 @@ it("renders all four sections from a published brief", () => {
     expect(role("heading", { level: 3, name: "Acme" })).toExist(),
     expect(text(acmeUpdate.headline)).toExist(),
     expect(role("heading", { level: 3, name: "Globex" })).toExist(),
-    expectAll(text("Nothing new.")).toHaveCount(1),
+    expectAll(all.text("Nothing new.")).toHaveCount(1),
     expect(role("heading", { name: "Schedule" })).toExist(),
     expect(text("Team standup")).toExist(),
     expect(role("link", { name: "Join" })).toHaveAttr(
@@ -91,9 +92,9 @@ it("offers Archive only on mail items that carry an account", () => {
   scene(
     app,
     given(loaded(brief)),
-    expectAll(role("button", { name: /^Done: /u })).toHaveCount(5),
-    expectAll(role("button", { name: /^Tomorrow: /u })).toHaveCount(5),
-    expectAll(role("button", { name: /^Archive: /u })).toHaveCount(3),
+    expectAll(all.role("button", { name: /^Done: /u })).toHaveCount(5),
+    expectAll(all.role("button", { name: /^Tomorrow: /u })).toHaveCount(5),
+    expectAll(all.role("button", { name: /^Archive: /u })).toHaveCount(3),
     expect(
       role("button", { name: `Archive: ${slackPing.headline}` })
     ).toBeAbsent()
@@ -202,7 +203,7 @@ it("defers to tomorrow and archives mail optimistically", () => {
     ),
     click(role("button", { name: `Archive: ${acmeUpdate.headline}` })),
     expect(text(acmeUpdate.headline)).toBeAbsent(),
-    expectAll(text("Nothing new.")).toHaveCount(2),
+    expectAll(all.text("Nothing new.")).toHaveCount(2),
     expect(role("status")).toContainText(`Archived: ${acmeUpdate.headline}`),
     Command.expectExact(archiveAcme),
     Command.resolve(

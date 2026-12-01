@@ -21,10 +21,17 @@
           "effect/observability/OtlpSerialization",
           "effect/observability/OtlpTracer",
           "effect/process/ChildProcess",
-          "effect/process/ChildProcessSpawner"
+          "effect/process/ChildProcessSpawner",
+          "effect/http-api/HttpApiTest",
+          "effect/http/Etag",
+          "effect/http/HttpPlatform"
         ]
       }
     ]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "scripts/**/*.ts"
+  ]
 }

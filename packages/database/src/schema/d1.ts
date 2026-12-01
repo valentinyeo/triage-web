@@ -18,6 +18,16 @@ const turnValues = sql`('me', 'seen', 'them')`;
 
 const healthValues = sql`('failed', 'ok')`;
 
+const slotValues = sql`('morning', 'midday', 'evening', 'manual')`;
+
+const sectionValues = sql`('act_now', 'needs_reply', 'client', 'schedule')`;
+
+const sourceValues = sql`('mail', 'slack', 'whatsapp', 'calendar')`;
+
+const markKindValues = sql`('done', 'defer', 'archive')`;
+
+const syncStateValues = sql`('queued', 'synced', 'failed')`;
+
 export const RunLogs = sqliteTable(
   "run_logs",
   {
@@ -311,3 +321,82 @@ export const RankDefers = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.account, table.threadId] })]
 );
+
+export const BriefRuns = sqliteTable(
+  "brief_runs",
+  {
+    clearedCount: integer("cleared_count").notNull(),
+    clearedSummary: text("cleared_summary").notNull(),
+    id: text("id").primaryKey().notNull(),
+    publishedAt: text("published_at").notNull(),
+    slot: text("slot").notNull(),
+    sourcesJson: text("sources_json").notNull(),
+    windowEnd: text("window_end").notNull(),
+    windowStart: text("window_start").notNull(),
+  },
+  (table) => [
+    check("brief_runs_slot_check", sql`${table.slot} IN ${slotValues}`),
+    check("brief_runs_cleared_count_check", sql`${table.clearedCount} >= 0`),
+  ]
+);
+
+export const BriefItems = sqliteTable(
+  "brief_items",
+  {
+    account: text("account").notNull(),
+    badge: text("badge"),
+    clientSlug: text("client_slug"),
+    detail: text("detail").notNull(),
+    headline: text("headline").notNull(),
+    id: text("id").primaryKey().notNull(),
+    occurredAt: text("occurred_at").notNull(),
+    position: integer("position").notNull(),
+    runId: text("run_id").notNull(),
+    section: text("section").notNull(),
+    source: text("source").notNull(),
+    url: text("url"),
+  },
+  (table) => [
+    index("brief_items_run_position_idx").on(table.runId, table.position),
+    check(
+      "brief_items_section_check",
+      sql`${table.section} IN ${sectionValues}`
+    ),
+    check("brief_items_source_check", sql`${table.source} IN ${sourceValues}`),
+    check(
+      "brief_items_client_slug_check",
+      sql`(${table.section} = 'client' AND ${table.clientSlug} IS NOT NULL) OR (${table.section} <> 'client')`
+    ),
+  ]
+);
+
+export const BriefMarks = sqliteTable(
+  "brief_marks",
+  {
+    account: text("account"),
+    deferUntil: text("defer_until"),
+    itemId: text("item_id").primaryKey().notNull(),
+    kind: text("kind").notNull(),
+    syncError: text("sync_error"),
+    syncState: text("sync_state"),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    check("brief_marks_kind_check", sql`${table.kind} IN ${markKindValues}`),
+    check(
+      "brief_marks_sync_state_check",
+      sql`${table.syncState} IS NULL OR ${table.syncState} IN ${syncStateValues}`
+    ),
+    check(
+      "brief_marks_defer_until_check",
+      sql`(${table.kind} = 'defer' AND ${table.deferUntil} IS NOT NULL) OR (${table.kind} <> 'defer')`
+    ),
+  ]
+);
+
+export const BriefClients = sqliteTable("brief_clients", {
+  checkedSummary: text("checked_summary").notNull(),
+  name: text("name").notNull(),
+  position: integer("position").notNull(),
+  slug: text("slug").primaryKey().notNull(),
+});

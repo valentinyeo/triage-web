@@ -40,6 +40,56 @@ export {
 export { capabilities, inspectFile } from "./inspect-file.js";
 
 export {
+  briefCapabilities,
+  getCurrentBrief,
+  getCurrentBriefContract,
+  markBriefItem,
+  markBriefItemContract,
+  publishBrief,
+  publishBriefContract,
+  upsertBriefClients,
+  upsertBriefClientsContract,
+} from "./brief/capabilities.js";
+
+export { mergeBriefView, type MergeBriefViewInput } from "./brief/merge.js";
+
+export {
+  BriefClientSchema,
+  BriefError,
+  BriefErrorCodeSchema,
+  BriefItemSchema,
+  BriefMarkKindSchema,
+  BriefMarkSchema,
+  BriefRunSchema,
+  BriefSectionSchema,
+  BriefSlotSchema,
+  BriefSnapshotSchema,
+  BriefSourceHealthSchema,
+  BriefSourceKindSchema,
+  BriefSourceStatusSchema,
+  BriefSyncStateSchema,
+  ClientBriefSectionSchema,
+  CurrentBriefViewSchema,
+  type BriefClient,
+  type BriefErrorCode,
+  type BriefItem,
+  type BriefMark,
+  type BriefMarkKind,
+  type BriefRun,
+  type BriefSection,
+  type BriefSlot,
+  type BriefSnapshot,
+  type BriefSourceHealth,
+  type BriefSourceKind,
+  type BriefSourceStatus,
+  type BriefSyncState,
+  type ClientBriefSection,
+  type CurrentBriefView,
+} from "./brief/model.js";
+
+export { BriefPort, type BriefPortService } from "./brief/port.js";
+
+export {
   AccountErrorSchema,
   ActionSchema,
   ArchiveActionSchema,

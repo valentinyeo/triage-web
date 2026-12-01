@@ -14,10 +14,10 @@ import type { ItemAction, LiveState } from "@triage-web/core/inbox/live";
 import { briefD1Layer } from "@triage-web/database/brief";
 import { inboxD1Layer } from "@triage-web/database/inbox";
 import { commitAction, readMarks } from "@triage-web/database/live";
-import { Clock, Effect, Layer } from "effect";
+import { Clock, Effect, Layer, ManagedRuntime } from "effect";
 
-import { makeInboxHandler, matchesToken } from "./handler.js";
-import { makeLiveHandler } from "./live-handler.js";
+import { InboxHandler, inboxHandlerLayer, matchesToken } from "./handler.js";
+import { LiveHandler, liveHandlerLayer } from "./live-handler.js";
 
 declare const WebSocketPair: typeof Cloudflare.WebSocketPair;
 
@@ -36,8 +36,10 @@ const storageError = () => new InboxError({ code: "storage" });
 export class LiveRoom {
   protected readonly context: DurableObjectState;
   private readonly environment: RoomEnvironment;
-  private readonly inbox: ReturnType<typeof makeInboxHandler>;
-  private readonly live: ReturnType<typeof makeLiveHandler>;
+  private readonly runtime: ManagedRuntime.ManagedRuntime<
+    InboxHandler | LiveHandler,
+    never
+  >;
 
   constructor(context: DurableObjectState, environment: RoomEnvironment) {
     this.context = context;
@@ -48,7 +50,7 @@ export class LiveRoom {
       InboxStore.pipe(
         Effect.map((inbox) => ({
           ...inbox,
-          ingest: (data) =>
+          ingest: (data: import("@triage-web/core").InboxData) =>
             inbox
               .ingest(data)
               .pipe(
@@ -61,15 +63,19 @@ export class LiveRoom {
       )
     );
 
-    this.inbox = makeInboxHandler(
-      Layer.merge(store, briefD1Layer(environment.INBOX)),
-      environment.INGEST_TOKEN ?? ""
-    );
-    this.live = makeLiveHandler(
-      Layer.succeed(LiveStore, {
-        action: (input) => this.action(input),
-        state: this.readState(),
-      })
+    this.runtime = ManagedRuntime.make(
+      Layer.merge(
+        inboxHandlerLayer(
+          Layer.merge(store, briefD1Layer(environment.INBOX)),
+          environment.INGEST_TOKEN ?? ""
+        ),
+        liveHandlerLayer(
+          Layer.succeed(LiveStore, {
+            action: (input) => this.action(input),
+            state: this.readState(),
+          })
+        )
+      )
     );
   }
 
@@ -88,16 +94,23 @@ export class LiveRoom {
     return Effect.forEach(this.context.getWebSockets(), (socket) =>
       Effect.try({
         catch: storageError,
-        try: () => socket.send(event),
+        try: () => {
+          socket.send(event);
+        },
       }).pipe(
-        Effect.catch(() => Effect.sync(() => socket.close(1011, "send_failed")))
+        Effect.catchTag("InboxError", () =>
+          Effect.sync(() => {
+            socket.close(1011, "send_failed");
+          })
+        )
       )
     );
   }
 
   private readState(): Effect.Effect<LiveState, InboxError> {
-    return Effect.gen(this, function* read() {
+    return Effect.gen({ self: this }, function* read() {
       const freshness = yield* this.freshness();
+
       const marks = yield* readMarks(this.environment.INBOX);
 
       return { ...freshness, marks };
@@ -105,12 +118,12 @@ export class LiveRoom {
   }
 
   private action(input: ItemAction) {
-    return Effect.gen(this, function* apply() {
+    return Effect.gen({ self: this }, function* apply() {
       const result = yield* commitAction(this.environment.INBOX, input);
 
       if (result.changed) {
         yield* this.broadcast(
-          JSON.stringify({ type: "action", mark: result.mark })
+          JSON.stringify({ mark: result.mark, type: "action" })
         );
       }
 
@@ -119,7 +132,7 @@ export class LiveRoom {
   }
 
   private ingested(successful: boolean, seq: number) {
-    return Effect.gen(this, function* notifyIngest() {
+    return Effect.gen({ self: this }, function* notifyIngest() {
       if (successful) {
         const now = yield* Clock.currentTimeMillis;
 
@@ -135,18 +148,20 @@ export class LiveRoom {
             }),
         });
         yield* this.broadcast(
-          JSON.stringify({ type: "freshness", lastIngestAt: now, stale: false })
+          JSON.stringify({ lastIngestAt: now, stale: false, type: "freshness" })
         );
       }
 
-      yield* this.broadcast(JSON.stringify({ type: "ingest", seq }));
+      yield* this.broadcast(JSON.stringify({ seq, type: "ingest" }));
     });
   }
 
   private checkFreshness() {
-    return Effect.gen(this, function* check() {
+    return Effect.gen({ self: this }, function* check() {
       const current = yield* this.freshness();
+
       const now = yield* Clock.currentTimeMillis;
+
       const stale = current.stale || isStale(current.lastIngestAt, now);
 
       yield* Effect.tryPromise({
@@ -173,8 +188,8 @@ export class LiveRoom {
 
   fetch(request: Request): Promise<Response> {
     return this.context.blockConcurrencyWhile(() =>
-      Effect.runPromise(
-        Effect.gen(this, function* handle() {
+      this.runtime.runPromise(
+        Effect.gen({ self: this }, function* handle() {
           const authenticated = yield* matchesToken(
             request.headers.get("authorization"),
             this.environment.INGEST_TOKEN ?? ""
@@ -183,7 +198,7 @@ export class LiveRoom {
           if (!authenticated) {
             return Response.json(
               { code: "unauthorized" },
-              { status: 401, headers: { "cache-control": "no-store" } }
+              { headers: { "cache-control": "no-store" }, status: 401 }
             );
           }
 
@@ -198,7 +213,9 @@ export class LiveRoom {
             }
 
             yield* this.checkFreshness();
+
             const state = yield* this.readState();
+
             const pair = new WebSocketPair();
 
             this.context.acceptWebSocket(pair[1]);
@@ -209,12 +226,12 @@ export class LiveRoom {
             return new Response(null, upgrade);
           }
 
-          const handler =
-            path === "/api/action" ||
-            path === "/api/liveState" ||
-            path === "/live-rpc"
-              ? this.live
-              : this.inbox;
+          const handler = yield* path === "/api/action" ||
+          path === "/api/liveState" ||
+          path === "/live-rpc"
+            ? LiveHandler
+            : InboxHandler;
+
           const response = yield* Effect.promise(() =>
             handler.handler(request)
           );
@@ -237,15 +254,15 @@ export class LiveRoom {
     );
   }
 
-  webSocketMessage(socket: WebSocket): void {
+  webSocketMessage = (socket: WebSocket): void => {
     socket.close(1008, "use_action_api");
-  }
+  };
 
-  webSocketClose(socket: WebSocket, code: number): void {
+  webSocketClose = (socket: WebSocket, code: number): void => {
     socket.close(code);
-  }
+  };
 
-  webSocketError(socket: WebSocket): void {
+  webSocketError = (socket: WebSocket): void => {
     socket.close(1011, "socket_failed");
-  }
+  };
 }

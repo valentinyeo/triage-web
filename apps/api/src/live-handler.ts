@@ -1,11 +1,13 @@
 import { toHttpApi, toRpc } from "@triage-web/capability";
-import { LiveStore, liveCapabilities } from "@triage-web/core/inbox/live";
-import { FileSystem, Layer, Path } from "effect";
+import { liveCapabilities } from "@triage-web/core/inbox/live";
+import type { LiveStore } from "@triage-web/core/inbox/live";
+import { Context, Effect, FileSystem, Layer, Path } from "effect";
 import { Etag, HttpPlatform, HttpRouter } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
 const http = toHttpApi("LiveInbox", liveCapabilities, { prefix: "/api" });
+
 const rpc = toRpc(liveCapabilities);
 
 const routes = Layer.mergeAll(
@@ -23,8 +25,24 @@ const services = Layer.mergeAll(
   HttpPlatform.layer
 ).pipe(Layer.provideMerge(FileSystem.layerNoop({})));
 
-export const makeLiveHandler = (store: Layer.Layer<LiveStore>) =>
-  HttpRouter.toWebHandler(
-    routes.pipe(Layer.provide(store), Layer.provide(services)),
-    { disableLogger: true }
+export class LiveHandler extends Context.Service<
+  LiveHandler,
+  {
+    readonly handler: (request: Request) => Promise<Response>;
+    readonly dispose: () => Promise<void>;
+  }
+>()("@triage-web/api/LiveHandler") {}
+
+export const liveHandlerLayer = (store: Layer.Layer<LiveStore>) =>
+  Layer.effect(
+    LiveHandler,
+    Effect.acquireRelease(
+      Effect.sync(() =>
+        HttpRouter.toWebHandler(
+          routes.pipe(Layer.provide(store), Layer.provide(services)),
+          { disableLogger: true }
+        )
+      ),
+      (web) => Effect.promise(web.dispose)
+    )
   );

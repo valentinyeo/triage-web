@@ -22,6 +22,6 @@ export class TestLiveRoom extends LiveRoom {
       return Response.json({ scheduled: true });
     }
 
-    return super.fetch(request);
+    return await super.fetch(request);
   }
 }

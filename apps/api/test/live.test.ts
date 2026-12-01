@@ -1,7 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 
 import { expect, it } from "@effect/vitest";
-import { Effect, Fiber } from "effect";
+import { ItemMarkSchema } from "@triage-web/core/inbox/live";
+import { Effect, Fiber, Schema } from "effect";
 import { build } from "esbuild";
 import { Miniflare } from "miniflare";
 import type { MessageEvent, WebSocket } from "miniflare";
@@ -9,64 +10,73 @@ import type { MessageEvent, WebSocket } from "miniflare";
 import { safeInbox } from "../../../packages/core/test/fixtures/inbox-data.js";
 
 const token = "synthetic-live-test-token";
+
 const migrationRoot = new URL(
   "../../../packages/database/migrations/d1/",
   import.meta.url
 );
 
 const openWorker = (configuredToken = token) =>
-  Effect.acquireRelease(
-    Effect.promise(async () => {
-      const bundle = await build({
+  Effect.gen(function* open() {
+    const bundle = yield* Effect.promise(() =>
+      build({
         bundle: true,
         entryPoints: [
-          new URL("./fixtures/live-worker.ts", import.meta.url).pathname,
+          new URL("fixtures/live-worker.ts", import.meta.url).pathname,
         ],
         external: ["node:*"],
         format: "esm",
         platform: "browser",
         target: "es2022",
         write: false,
-      });
-      const script = bundle.outputFiles[0]?.text;
+      })
+    );
 
-      if (script === undefined) {
-        throw new Error("missing_bundle");
-      }
+    const script = bundle.outputFiles[0]?.text;
 
-      const worker = new Miniflare({
-        bindings: { INGEST_TOKEN: configuredToken },
-        compatibilityDate: "2026-07-30",
-        compatibilityFlags: ["nodejs_compat"],
-        d1Databases: ["INBOX"],
-        durableObjects: {
-          LIVE_ROOM: { className: "TestLiveRoom", useSQLite: true },
-        },
-        modules: true,
-        name: "live-test",
-        script,
-      });
-      const database = await worker.getD1Database("INBOX");
+    if (script === undefined) {
+      throw new Error("missing_bundle");
+    }
 
-      for (const directory of (await readdir(migrationRoot)).toSorted()) {
-        const sql = await readFile(
-          new URL(`${directory}/migration.sql`, migrationRoot),
-          "utf8"
-        );
+    const worker = yield* Effect.acquireRelease(
+      Effect.sync(
+        () =>
+          new Miniflare({
+            bindings: { INGEST_TOKEN: configuredToken },
+            compatibilityDate: "2026-07-30",
+            compatibilityFlags: ["nodejs_compat"],
+            d1Databases: ["INBOX"],
+            durableObjects: {
+              LIVE_ROOM: { className: "TestLiveRoom", useSQLite: true },
+            },
+            modules: true,
+            name: "live-test",
+            script,
+          })
+      ),
+      (instance) => Effect.promise(() => instance.dispose())
+    );
 
-        for (const statement of sql
-          .replaceAll("--> statement-breakpoint", "")
-          .split(";")) {
-          if (statement.trim().length > 0) {
-            await database.prepare(statement).run();
-          }
+    const database = yield* Effect.promise(() => worker.getD1Database("INBOX"));
+
+    const directories = yield* Effect.promise(() => readdir(migrationRoot));
+
+    for (const directory of directories.toSorted()) {
+      const sql = yield* Effect.promise(() =>
+        readFile(new URL(`${directory}/migration.sql`, migrationRoot), "utf-8")
+      );
+
+      for (const statement of sql
+        .replaceAll("--> statement-breakpoint", "")
+        .split(";")) {
+        if (statement.trim().length > 0) {
+          yield* Effect.promise(() => database.prepare(statement).run());
         }
       }
+    }
 
-      return worker;
-    }),
-    (worker) => Effect.promise(() => worker.dispose())
-  );
+    return worker;
+  });
 
 const invoke = (worker: Miniflare, path: string, body: string) =>
   Effect.promise(() =>
@@ -81,15 +91,17 @@ const invoke = (worker: Miniflare, path: string, body: string) =>
   );
 
 const receive = (socket: WebSocket) =>
-  Effect.callback<string>((resume) => {
+  Effect.callback<string, Schema.SchemaError>((resume) => {
     const listener = (event: MessageEvent) => {
       socket.removeEventListener("message", listener);
-      resume(Effect.succeed(String(event.data)));
+      resume(Schema.decodeUnknownEffect(Schema.String)(event.data));
     };
 
     socket.addEventListener("message", listener);
 
-    return Effect.sync(() => socket.removeEventListener("message", listener));
+    return Effect.sync(() => {
+      socket.removeEventListener("message", listener);
+    });
   }).pipe(Effect.timeout("10 seconds"));
 
 const connect = (worker: Miniflare) =>
@@ -101,6 +113,7 @@ const connect = (worker: Miniflare) =>
     );
 
     expect(response.status).toBe(101);
+
     const socket = response.webSocket;
 
     if (socket === null || socket === undefined) {
@@ -108,6 +121,7 @@ const connect = (worker: Miniflare) =>
     }
 
     const initial = receive(socket);
+
     const waiting = yield* Effect.forkChild(initial, {
       startImmediately: true,
     });
@@ -124,8 +138,11 @@ it.effect(
     Effect.scoped(
       Effect.gen(function* syncDevices() {
         const worker = yield* openWorker();
+
         const first = yield* connect(worker);
+
         const second = yield* connect(worker);
+
         const action = {
           actionId: "synthetic-action-1",
           itemId: "synthetic-item-1",
@@ -137,28 +154,34 @@ it.effect(
             webSockets: "hibernate",
           })
         );
+
         const firstMessage = yield* Effect.forkChild(receive(first), {
           startImmediately: true,
         });
+
         const secondMessage = yield* Effect.forkChild(receive(second), {
           startImmediately: true,
         });
+
         const response = yield* invoke(
           worker,
           "/api/action",
           JSON.stringify(action)
         );
-        const result = yield* Effect.promise(() => response.json());
+
+        const result = yield* Effect.promise(() => response.json()).pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(ItemMarkSchema))
+        );
 
         expect(response.status).toBe(200);
         expect(result).toEqual({ ...action, seq: 1 });
         expect(JSON.parse(yield* Fiber.join(firstMessage))).toEqual({
-          type: "action",
           mark: result,
+          type: "action",
         });
         expect(JSON.parse(yield* Fiber.join(secondMessage))).toEqual({
-          type: "action",
           mark: result,
+          type: "action",
         });
 
         const later = {
@@ -168,6 +191,7 @@ it.effect(
         };
 
         yield* invoke(worker, "/api/action", JSON.stringify(later));
+
         const replay = yield* invoke(
           worker,
           "/api/action",
@@ -175,6 +199,7 @@ it.effect(
         );
 
         expect(yield* Effect.promise(() => replay.json())).toEqual(result);
+
         const state = yield* invoke(worker, "/api/liveState", "{}");
 
         expect(yield* Effect.promise(() => state.json())).toEqual({
@@ -182,9 +207,11 @@ it.effect(
           marks: [{ ...later, seq: 2 }],
           stale: true,
         });
+
         const database = yield* Effect.promise(() =>
           worker.getD1Database("INBOX")
         );
+
         const count = yield* Effect.promise(() =>
           database
             .prepare("SELECT COUNT(*) AS count FROM live_actions")
@@ -192,6 +219,7 @@ it.effect(
         );
 
         expect(count).toBe(2);
+
         const reconnected = yield* connect(worker);
 
         reconnected.close();
@@ -226,9 +254,11 @@ it.effect(
         }
 
         const unconfigured = yield* openWorker("");
+
         const rejected = yield* invoke(unconfigured, "/api/action", "not json");
 
         expect(rejected.status).toBe(401);
+
         const malformed = yield* invoke(
           worker,
           "/api/action",
@@ -246,6 +276,7 @@ it.effect(
     Effect.scoped(
       Effect.gen(function* rollback() {
         const worker = yield* openWorker();
+
         const database = yield* Effect.promise(() =>
           worker.getD1Database("INBOX")
         );
@@ -257,6 +288,7 @@ it.effect(
             )
             .run()
         );
+
         const response = yield* invoke(
           worker,
           "/api/action",
@@ -281,10 +313,13 @@ it.effect(
     Effect.scoped(
       Effect.gen(function* ingest() {
         const worker = yield* openWorker();
+
         const socket = yield* connect(worker);
+
         const freshness = yield* Effect.forkChild(receive(socket), {
           startImmediately: true,
         });
+
         const response = yield* invoke(
           worker,
           "/api/ingest",
@@ -296,17 +331,20 @@ it.effect(
           type: "freshness",
           stale: false,
         });
+
         const state = yield* invoke(worker, "/api/liveState", "{}");
 
         expect(yield* Effect.promise(() => state.json())).toMatchObject({
           stale: false,
           marks: [],
         });
+
         const alarm = yield* invoke(worker, "/synthetic/alarm", "{}");
 
         expect(yield* Effect.promise(() => alarm.json())).toMatchObject({
           alarm: expect.any(Number),
         });
+
         const staleMessage = yield* Effect.forkChild(receive(socket), {
           startImmediately: true,
         });
@@ -325,11 +363,13 @@ it.effect(
             run: { ...safeInbox.run, state: "failed" },
           })
         );
+
         const failed = yield* invoke(worker, "/api/liveState", "{}");
 
         expect(yield* Effect.promise(() => failed.json())).toMatchObject({
           stale: true,
         });
+
         const cleared = yield* Effect.forkChild(receive(socket), {
           startImmediately: true,
         });

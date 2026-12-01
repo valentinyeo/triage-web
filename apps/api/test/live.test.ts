@@ -1,8 +1,7 @@
-import { readdir, readFile } from "node:fs/promises";
-
+import { NodeServices } from "@effect/platform-node";
 import { expect, it } from "@effect/vitest";
 import { ItemMarkSchema } from "@triage-web/core/inbox/live";
-import { Effect, Fiber, Schema } from "effect";
+import { Effect, Fiber, FileSystem, Schema } from "effect";
 import { build } from "esbuild";
 import { Miniflare } from "miniflare";
 import type { MessageEvent, WebSocket } from "miniflare";
@@ -18,6 +17,8 @@ const migrationRoot = new URL(
 
 const openWorker = (configuredToken = token) =>
   Effect.gen(function* open() {
+    const fileSystem = yield* FileSystem.FileSystem;
+
     const bundle = yield* Effect.promise(() =>
       build({
         bundle: true,
@@ -59,7 +60,7 @@ const openWorker = (configuredToken = token) =>
 
     const database = yield* Effect.promise(() => worker.getD1Database("INBOX"));
 
-    const directories = yield* Effect.promise(() => readdir(migrationRoot));
+    const directories = yield* fileSystem.readDirectory(migrationRoot.pathname);
 
     for (const directory of directories.toSorted()) {
       const sql = yield* Effect.promise(() =>
@@ -76,7 +77,7 @@ const openWorker = (configuredToken = token) =>
     }
 
     return worker;
-  });
+  }).pipe(Effect.provide(NodeServices.layer));
 
 const invoke = (worker: Miniflare, path: string, body: string) =>
   Effect.promise(() =>
@@ -344,7 +345,7 @@ it.effect(
 
         const alarmState = yield* Effect.promise(() => alarm.json()).pipe(
           Effect.flatMap(
-            Schema.decodeUnknownEffect(Schema.Struct({ alarm: Schema.Number }))
+            Schema.decodeUnknownEffect(Schema.Struct({ alarm: Schema.Finite }))
           )
         );
 

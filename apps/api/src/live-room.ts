@@ -144,13 +144,15 @@ export class LiveRoom {
         yield* Effect.tryPromise({
           catch: storageError,
           try: () =>
-            this.context.storage.transaction(async (transaction) => {
-              await transaction.put("freshness", {
-                lastIngestAt: now,
-                stale: false,
-              });
-              await transaction.setAlarm(nextStaleCheck(now, now));
-            }),
+            this.context.storage.transaction((transaction) =>
+              Promise.all([
+                transaction.put("freshness", {
+                  lastIngestAt: now,
+                  stale: false,
+                }),
+                transaction.setAlarm(nextStaleCheck(now, now)),
+              ])
+            ),
         });
         yield* this.broadcast(
           JSON.stringify({ lastIngestAt: now, stale: false, type: "freshness" })

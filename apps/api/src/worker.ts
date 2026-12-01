@@ -1,9 +1,11 @@
-import type { DurableObjectNamespace } from "@cloudflare/workers-types";
-
 export { LiveRoom } from "./live-room.js";
 
 interface Environment {
-  readonly LIVE_ROOM: DurableObjectNamespace;
+  readonly LIVE_ROOM: {
+    readonly getByName: (name: string) => {
+      readonly fetch: (request: Request) => Promise<Response>;
+    };
+  };
 }
 
 export default {

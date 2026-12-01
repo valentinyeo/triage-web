@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { expect, it } from "@effect/vitest";
 import { InboxError, InboxStore } from "@triage-web/core";
-import { Effect, Schema } from "effect";
+import { Effect, Exit, Schema } from "effect";
 
 import { safeInbox } from "../../core/test/fixtures/inbox-data.js";
 import { InboxRowsSchema, inboxStoreLayer } from "../src/inbox.js";
@@ -71,8 +71,9 @@ it.layer(NodeServices.layer)("inbox persistence", (test) => {
         expect((yield* store.sync(1)).changes).toEqual([
           { data: cleared, seq: 2 },
         ]);
-        expect(yield* store.sync(3).pipe(Effect.flip)).toEqual(
-          new InboxError({ code: "invalid_cursor" })
+
+        expect(yield* store.sync(3).pipe(Effect.exit)).toEqual(
+          Exit.fail(new InboxError({ code: "invalid_cursor" }))
         );
       })
     )

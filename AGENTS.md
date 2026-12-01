@@ -36,5 +36,6 @@ Checks run on GitHub, never on the server. A commit runs nothing.
 - No code comments. `no-comments/no-comments` fails the lint with no bypass: a prose note and a `SAFETY:` note fail like any other comment, and only a tool directive that carries its reason after `--` stays.
 - No type assertions. `anti-slop/no-type-assertion` fails the lint. The one seam is `packages/capability/src/casts.ts`, where each boundary claim is a named function with a reason.
 - Errors carry codes, never message text, addresses or raw output.
+- A change to what a user can do updates the matching file under `.claude/skills/verify-triage-web/features/` in the same pull request.
 - Do not add a paid service or a paid call without Valentin's yes.
 - One pull request per ticket. Merge with a merge commit, not a squash.

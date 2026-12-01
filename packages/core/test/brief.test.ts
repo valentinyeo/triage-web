@@ -360,23 +360,50 @@ describe("brief capabilities", () => {
     }).pipe(Effect.provide(memoryPortLayer))
   );
 
-  it.effect("refuses an archive outside mail and one without an account", () =>
-    Effect.gen(function* refuses() {
-      const wrongSource = yield* errorOf(
-        markBriefItem.handler({
+  it.effect("archives every source and queues only mailbox archives", () =>
+    Effect.gen(function* archivesEverySource() {
+      yield* publishBrief.handler({
+        items: [
+          item({ id: "mail:queued" }),
+          item({ id: "slack:local", position: 1, source: "slack" }),
+          item({ id: "mail:no-account", position: 2 }),
+        ],
+        run,
+      });
+
+      const archived = [
+        yield* markBriefItem.handler({
           account: "work",
           action: "archive",
-          itemId: "slack:item-1",
-        })
-      );
+          itemId: "mail:queued",
+        }),
+        yield* markBriefItem.handler({
+          account: "yeo",
+          action: "archive",
+          itemId: "slack:local",
+        }),
+        yield* markBriefItem.handler({
+          action: "archive",
+          itemId: "mail:no-account",
+        }),
+      ];
 
-      const missingAccount = yield* errorOf(
-        markBriefItem.handler({ action: "archive", itemId: "mail:item-1" })
-      );
+      const current = yield* getCurrentBrief.handler({});
 
-      expect(wrongSource.code).toBe("invalid_mark");
-      expect(missingAccount.code).toBe("invalid_mark");
-    })
+      expect(archived.map((entry) => entry.mark)).toEqual([
+        "archive",
+        "archive",
+        "archive",
+      ]);
+      expect(current.actNow).toEqual([]);
+      expect(
+        current.activeMarks.map((entry) => [entry.itemId, entry.syncState])
+      ).toEqual([
+        ["mail:no-account", "synced"],
+        ["mail:queued", "queued"],
+        ["slack:local", "synced"],
+      ]);
+    }).pipe(Effect.provide(memoryPortLayer))
   );
 
   it.effect("refuses a defer without a date", () =>

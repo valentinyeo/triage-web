@@ -203,30 +203,52 @@ it.layer(NodeServices.layer)("brief store", (test) => {
     )
   );
 
-  test.effect("undoes local marks but keeps archives already synced", () =>
-    Effect.scoped(
-      Effect.gen(function* clearMarks() {
-        const { db, store } = yield* localStore;
+  test.effect(
+    "undoes local marks but keeps mailbox archives already synced",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* clearMarks() {
+          const { db, store } = yield* localStore;
 
-        yield* store.setMark(briefMark({ itemId: "item-1" }));
+          yield* store.setMark(briefMark({ itemId: "item-1" }));
 
-        const clearedFailed = yield* store.clearMark("item-1");
+          const clearedFailed = yield* store.clearMark("item-1");
 
-        yield* store.setMark(
-          briefMark({ itemId: "item-2", kind: "archive", syncState: "synced" })
-        );
+          yield* store.setMark(
+            briefMark({
+              account: "work",
+              itemId: "mail:item-2",
+              kind: "archive",
+              syncState: "synced",
+            })
+          );
 
-        const clearedSynced = yield* store.clearMark("item-2");
+          const clearedSynced = yield* store.clearMark("mail:item-2");
 
-        const remaining = yield* Effect.tryPromise({
-          catch: storedRowError,
-          try: () => db.select().from(BriefMarks),
-        });
+          yield* store.setMark(
+            briefMark({
+              account: "yeo",
+              itemId: "slack:item-3",
+              kind: "archive",
+              syncState: "synced",
+            })
+          );
 
-        expect([clearedFailed, clearedSynced]).toEqual([true, false]);
-        expect(remaining.map((row) => row.itemId)).toEqual(["item-2"]);
-      })
-    )
+          const clearedLocal = yield* store.clearMark("slack:item-3");
+
+          const remaining = yield* Effect.tryPromise({
+            catch: storedRowError,
+            try: () => db.select().from(BriefMarks),
+          });
+
+          expect([clearedFailed, clearedSynced, clearedLocal]).toEqual([
+            true,
+            false,
+            true,
+          ]);
+          expect(remaining.map((row) => row.itemId)).toEqual(["mail:item-2"]);
+        })
+      )
   );
 
   test.effect(

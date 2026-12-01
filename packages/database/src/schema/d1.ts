@@ -28,6 +28,10 @@ const markKindValues = sql`('done', 'defer', 'archive')`;
 
 const syncStateValues = sql`('queued', 'synced', 'failed')`;
 
+const tierValues = sql`('now', 'soon', 'fyi', 'noise')`;
+
+const ruleScopeValues = sql`('sender', 'channel')`;
+
 export const RunLogs = sqliteTable(
   "run_logs",
   {
@@ -401,3 +405,70 @@ export const BriefClients = sqliteTable("brief_clients", {
   position: integer("position").notNull(),
   slug: text("slug").primaryKey().notNull(),
 });
+
+export const InboxTierOverrides = sqliteTable(
+  "inbox_tier_overrides",
+  {
+    account: text("account").notNull(),
+    itemId: text("item_id").primaryKey().notNull(),
+    previousTier: text("previous_tier").notNull(),
+    sender: text("sender").notNull(),
+    source: text("source").notNull(),
+    tier: text("tier").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    check(
+      "inbox_tier_overrides_tier_check",
+      sql`${table.tier} IN ${tierValues}`
+    ),
+    check(
+      "inbox_tier_overrides_previous_tier_check",
+      sql`${table.previousTier} IN ${tierValues}`
+    ),
+  ]
+);
+
+export const InboxRules = sqliteTable(
+  "inbox_rules",
+  {
+    createdAt: text("created_at").notNull(),
+    id: text("id").primaryKey().notNull(),
+    label: text("label").notNull(),
+    matchKey: text("match_key").notNull(),
+    scope: text("scope").notNull(),
+    tier: text("tier").notNull(),
+  },
+  (table) => [
+    uniqueIndex("inbox_rules_match_key_idx").on(table.matchKey),
+    check("inbox_rules_scope_check", sql`${table.scope} IN ${ruleScopeValues}`),
+    check("inbox_rules_tier_check", sql`${table.tier} IN ${tierValues}`),
+  ]
+);
+
+export const InboxCorrections = sqliteTable(
+  "inbox_corrections",
+  {
+    account: text("account").notNull(),
+    chosenTier: text("chosen_tier").notNull(),
+    createdAt: text("created_at").notNull(),
+    headline: text("headline").notNull(),
+    id: text("id").primaryKey().notNull(),
+    itemId: text("item_id").notNull(),
+    predictedTier: text("predicted_tier").notNull(),
+    ruleId: text("rule_id"),
+    sender: text("sender").notNull(),
+    source: text("source").notNull(),
+  },
+  (table) => [
+    index("inbox_corrections_created_idx").on(table.createdAt, table.id),
+    check(
+      "inbox_corrections_chosen_tier_check",
+      sql`${table.chosenTier} IN ${tierValues}`
+    ),
+    check(
+      "inbox_corrections_predicted_tier_check",
+      sql`${table.predictedTier} IN ${tierValues}`
+    ),
+  ]
+);

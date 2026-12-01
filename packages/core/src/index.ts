@@ -90,6 +90,82 @@ export {
 export { BriefPort, type BriefPortService } from "./brief/port.js";
 
 export {
+  RuleChoiceSchema,
+  SetIncidentTierInputSchema,
+  TierActionSchema,
+  deleteInboxRule,
+  deleteInboxRuleContract,
+  getRankedInbox,
+  getRankedInboxContract,
+  rankedCapabilities,
+  setIncidentTier,
+  setIncidentTierContract,
+  type RuleChoice,
+  type SetIncidentTierInput,
+  type TierAction,
+} from "./ranked/capabilities.js";
+
+export {
+  NOISE_FLOOR,
+  NOW_SCORE,
+  SOON_SCORE,
+  feedFromBatch,
+  feedFromBrief,
+  mergeRankedInbox,
+  predictTier,
+  type Candidate,
+  type FeedBase,
+  type MergeRankedInboxInput,
+} from "./ranked/merge.js";
+
+export {
+  ActiveTierSchema,
+  AppliedRuleSchema,
+  ArchiveReasonSchema,
+  FeedSourceSchema,
+  FeedbackSnapshotSchema,
+  IncidentSchema,
+  InboxCorrectionSchema,
+  InboxRuleSchema,
+  RankedInboxError,
+  RankedInboxErrorCodeSchema,
+  RankedInboxSchema,
+  RuleScopeSchema,
+  ThreadMessageSchema,
+  TierChangeSchema,
+  TierOverrideSchema,
+  TierSchema,
+  activeTiers,
+  canSyncMailboxArchive,
+  compareIncidents,
+  normalizeMatchValue,
+  ruleIdOf,
+  ruleLabelFor,
+  ruleMatchKey,
+  tierLabels,
+  type ActiveTier,
+  type AppliedRule,
+  type ArchiveReason,
+  type FeedSource,
+  type FeedbackSnapshot,
+  type Incident,
+  type InboxCorrection,
+  type InboxRule,
+  type RankedInbox,
+  type RankedInboxErrorCode,
+  type RuleScope,
+  type ThreadMessage,
+  type Tier,
+  type TierChange,
+  type TierOverride,
+} from "./ranked/model.js";
+
+export {
+  InboxFeedbackPort,
+  type InboxFeedbackPortService,
+} from "./ranked/port.js";
+
+export {
   AccountErrorSchema,
   ActionSchema,
   ArchiveActionSchema,

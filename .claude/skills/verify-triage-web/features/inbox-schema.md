@@ -1,6 +1,6 @@
 # Inbox tables
 
-The database cartridge carries the inbox records as D1 tables. The migrations preserve the inbox records, run log and legacy ranking tables, and add four brief tables. A change to the schema either adds a migration that still lands on an empty database or it does not.
+The database cartridge carries the inbox records as D1 tables. The migrations preserve the inbox records, run log and legacy ranking tables, add four brief tables, and add three inbox feedback tables. A change to the schema either adds a migration that still lands on an empty database or it does not.
 
 ## Sub-features
 
@@ -9,6 +9,7 @@ The database cartridge carries the inbox records as D1 tables. The migrations pr
 - `schema-legacy` keeps the ranking tables with their original columns: `rank_archive`, `rank_label`, `rank_defer`.
 - `schema-checks` keeps the band, category, turn, state and outcome constraints in the migration.
 - `schema-brief` adds `brief_runs`, `brief_items`, `brief_marks` and `brief_clients` without removing existing inbox data.
+- `schema-feedback` adds `inbox_tier_overrides`, `inbox_rules` (unique `match_key`) and `inbox_corrections`, with tier checks on `now`, `soon`, `fyi` and `noise`.
 - `schema-order` applies from an empty database in folder order.
 
 ## How to get to it (user POV)
@@ -26,8 +27,8 @@ Preconditions:
 - `$ARTIFACTS` is set and holds no database file from an earlier attempt.
 
 - **Apply every migration.** Run `for migration in $(ls "$CHECKOUT"/packages/database/migrations/d1/*/migration.sql | sort); do sqlite3 "$ARTIFACTS/inbox.db" < "$migration" || echo "FAILED $migration"; done`. No `FAILED` line appears, and the loop prints nothing else.
-- **Read the table list.** Run `sqlite3 "$ARTIFACTS/inbox.db" '.tables'`. It includes the four brief tables and all existing tables.
-- **Count them.** Run `sqlite3 "$ARTIFACTS/inbox.db" "select count(*) from sqlite_master where type='table';"`. It prints `21`, including SQLite’s sequence table.
+- **Read the table list.** Run `sqlite3 "$ARTIFACTS/inbox.db" '.tables'`. It includes the four brief tables, the three feedback tables and all existing tables.
+- **Count them.** Run `sqlite3 "$ARTIFACTS/inbox.db" "select count(*) from sqlite_master where type='table';"`. It prints `24`, including SQLite’s sequence table.
 - **Read one constraint.** Run `sqlite3 "$ARTIFACTS/inbox.db" "select sql from sqlite_master where name='rank_label';"`. The output holds `CHECK("label" IN ('now', 'soon', 'fyi', 'noise'))`.
 - **Prove the check bites.** Run `sqlite3 "$ARTIFACTS/inbox.db" "insert into rank_label (account, at, label, thread_id) values ('a', 'now', 'later', 't');"`. It exits non-zero with a constraint error and the row count stays `0`.
 - **Read the indexes.** Run `sqlite3 "$ARTIFACTS/inbox.db" "select name from sqlite_master where type='index' and name like '%_thread_idx' order by name;"`. It prints `inbox_items_thread_idx`, `todos_thread_idx` and `topics_thread_idx`.

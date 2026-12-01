@@ -43,6 +43,11 @@
       "types": "./src/inbox/saved-run.ts",
       "import": "./dist/inbox/saved-run.js",
       "default": "./dist/inbox/saved-run.js"
+    },
+    "./ranked/model": {
+      "types": "./src/ranked/model.ts",
+      "import": "./dist/ranked/model.js",
+      "default": "./dist/ranked/model.js"
     }
   },
   "scripts": {

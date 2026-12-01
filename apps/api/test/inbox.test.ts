@@ -5,6 +5,7 @@ import { Effect, Layer, Ref } from "effect";
 
 import { safeInbox } from "../../../packages/core/test/fixtures/inbox-data.js";
 import { makeInboxHandler } from "../src/handler.js";
+import { memoryFeedbackLayer } from "./memory-feedback.js";
 
 const token = "safe-contract-test-token";
 
@@ -52,7 +53,7 @@ const storeLayer = Layer.effect(
         ),
     });
   })
-).pipe(Layer.merge(briefLayer));
+).pipe(Layer.merge(briefLayer), Layer.merge(memoryFeedbackLayer));
 
 const openHandler = Effect.acquireRelease(
   Effect.sync(() => makeInboxHandler(storeLayer, token)),

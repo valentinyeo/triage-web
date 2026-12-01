@@ -1,0 +1,573 @@
+import { describe, expect, it } from "@effect/vitest";
+import { Effect, Layer, Ref } from "effect";
+
+import type {
+  BriefItem,
+  BriefMark,
+  BriefSnapshot,
+} from "../src/brief/model.js";
+import type { InboxData } from "../src/inbox/contracts.js";
+import type { InboxItem, Topic, TopicMember } from "../src/inbox/model.js";
+import { setIncidentTier } from "../src/ranked/capabilities.js";
+import type { SetIncidentTierInput } from "../src/ranked/capabilities.js";
+import { mergeRankedInbox, predictTier } from "../src/ranked/merge.js";
+import type { MergeRankedInboxInput } from "../src/ranked/merge.js";
+import { compareIncidents, ruleMatchKey } from "../src/ranked/model.js";
+import type {
+  FeedbackSnapshot,
+  Incident,
+  InboxRule,
+  TierOverride,
+} from "../src/ranked/model.js";
+import { InboxFeedbackPort } from "../src/ranked/port.js";
+
+const nowIso = "2026-12-01T08:00:00.000Z";
+
+const member = (overrides: Partial<TopicMember> = {}): TopicMember => ({
+  account: "work",
+  act: 0.5,
+  due: null,
+  from: "Wise",
+  full: null,
+  i: 0,
+  know: 0.5,
+  last_message_at: "2026-12-01T07:00:00.000Z",
+  new: true,
+  score: 90,
+  source: "mail",
+  subject: "VAT payment failed",
+  text: null,
+  thread_id: "wise-vat",
+  turn: "them",
+  u: 1,
+  url: "https://mail.example.invalid/wise-vat",
+  ...overrides,
+});
+
+const topic = (overrides: Partial<Topic> = {}): Topic => ({
+  account: "work",
+  from: "Wise",
+  last_message_at: "2026-12-01T07:00:00.000Z",
+  noise: 0,
+  score: 96,
+  source: "mail",
+  subject: "VAT payment failed",
+  tag: "group-1",
+  thread_id: "wise-vat",
+  unread: true,
+  url: "https://mail.example.invalid/wise-vat",
+  why: "Money issue due today",
+  ...overrides,
+});
+
+const inboxItem = (overrides: Partial<InboxItem> = {}): InboxItem => ({
+  account: "work",
+  from: "Stripe",
+  judgement: {
+    band: "likely",
+    category: "notification",
+    confidence: 0.8,
+    needs_reply: 0.1,
+    noise: 0.2,
+    score: 30,
+    why: "Routine billing notice",
+  },
+  last_message_at: "2026-12-01T05:00:00.000Z",
+  source: "mail",
+  subject: "December payout schedule",
+  thread_id: "stripe-payout",
+  unread: null,
+  url: "https://mail.example.invalid/stripe-payout",
+  ...overrides,
+});
+
+const batch = (overrides: Partial<InboxData> = {}): InboxData => ({
+  actions: [],
+  items: [],
+  run: { cost_usd: 0, id: "run-1", state: "ok" },
+  sources: [{ account: "work", source: "mail", state: "ok" }],
+  todos: [],
+  topics: [],
+  ...overrides,
+});
+
+const briefItem = (overrides: Partial<BriefItem> = {}): BriefItem => ({
+  account: "work",
+  badge: null,
+  clientSlug: null,
+  detail: "detail",
+  headline: "headline",
+  id: "mail:brief-1",
+  occurredAt: "2026-12-01T06:00:00.000Z",
+  position: 0,
+  section: "act_now",
+  source: "mail",
+  url: null,
+  ...overrides,
+});
+
+const emptyBrief: BriefSnapshot = {
+  clients: [],
+  items: [],
+  marks: [],
+  run: null,
+};
+
+const emptyFeedback: FeedbackSnapshot = {
+  corrections: [],
+  overrides: [],
+  rules: [],
+};
+
+const merge = (overrides: Partial<MergeRankedInboxInput> = {}) =>
+  mergeRankedInbox({
+    batch: null,
+    brief: emptyBrief,
+    feedback: emptyFeedback,
+    nowIso,
+    ...overrides,
+  });
+
+const mark = (overrides: Partial<BriefMark> = {}): BriefMark => ({
+  account: "work",
+  deferUntil: null,
+  itemId: "mail:work:wise-vat",
+  kind: "archive",
+  syncError: null,
+  syncState: "queued",
+  updatedAt: nowIso,
+  ...overrides,
+});
+
+const rule = (overrides: Partial<InboxRule> = {}): InboxRule => ({
+  createdAt: nowIso,
+  id: "rule:sender:stripe",
+  label: "Always Now for Stripe",
+  matchKey: ruleMatchKey("sender", "Stripe"),
+  scope: "sender",
+  tier: "now",
+  ...overrides,
+});
+
+const override = (overrides: Partial<TierOverride> = {}): TierOverride => ({
+  account: "work",
+  itemId: "mail:work:wise-vat",
+  previousTier: "now",
+  sender: "Wise",
+  source: "mail",
+  tier: "fyi",
+  updatedAt: nowIso,
+  ...overrides,
+});
+
+const idsAndTiers = (incidents: readonly { id: string; tier: string }[]) =>
+  incidents.map((incident) => [incident.id, incident.tier]);
+
+describe("ranked inbox merge", () => {
+  it("maps topics with their full thread and adds items no topic covers", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem(),
+          inboxItem({ subject: "covered", thread_id: "wise-vat" }),
+        ],
+        topics: [
+          topic({
+            members: [
+              member({
+                full: [
+                  {
+                    f: "Wise",
+                    t: "2026-12-01T06:59:00.000Z",
+                    x: "Retry at 18:00",
+                  },
+                  {
+                    f: "Wise",
+                    t: "2026-12-01T06:58:00.000Z",
+                    x: "Payment failed",
+                  },
+                ],
+              }),
+              member({
+                from: "FreeAgent",
+                i: 1,
+                last_message_at: "2026-12-01T06:00:00.000Z",
+                text: "VAT return filed",
+                thread_id: "freeagent-vat",
+              }),
+            ],
+          }),
+        ],
+      }),
+    });
+
+    expect(idsAndTiers(ranked.inbox)).toEqual([
+      ["mail:work:wise-vat", "now"],
+      ["mail:work:stripe-payout", "fyi"],
+    ]);
+
+    const [wise] = ranked.inbox;
+
+    expect(wise).toMatchObject({
+      canSyncMailboxArchive: true,
+      rank: 1,
+      sender: "Wise",
+      why: "Money issue due today",
+    });
+    expect(wise?.messages.map((message) => message.text)).toEqual([
+      "VAT return filed",
+      "Payment failed",
+      "Retry at 18:00",
+    ]);
+    expect(ranked.sources).toEqual([
+      {
+        account: "work",
+        count: null,
+        reason: null,
+        source: "mail",
+        status: "ok",
+      },
+    ]);
+  });
+
+  it("predicts tiers from score, noise, category, and saved labels", () => {
+    expect([
+      predictTier(80, 0, null),
+      predictTier(50, 0, null),
+      predictTier(10, 0, null),
+      predictTier(99, 0.9, null),
+      predictTier(5, 0.9, "now"),
+    ]).toEqual(["now", "soon", "fyi", "noise", "now"]);
+
+    const ranked = merge({
+      batch: batch({
+        actions: [
+          {
+            account: "work",
+            at: nowIso,
+            kind: "label",
+            label: "soon",
+            thread_id: "stripe-payout",
+          },
+          {
+            account: "work",
+            at: nowIso,
+            kind: "archive",
+            thread_id: "archived-thread",
+          },
+        ],
+        items: [
+          inboxItem(),
+          inboxItem({
+            judgement: {
+              ...inboxItem().judgement,
+              category: "receipt",
+              score: 90,
+            },
+            thread_id: "receipt",
+          }),
+          inboxItem({ thread_id: "archived-thread" }),
+        ],
+      }),
+    });
+
+    expect(idsAndTiers(ranked.inbox)).toEqual([
+      ["mail:work:stripe-payout", "soon"],
+    ]);
+    expect(
+      ranked.archived.map((incident) => [incident.id, incident.archiveReason])
+    ).toEqual([
+      ["mail:work:archived-thread", "archived"],
+      ["mail:work:receipt", "noise"],
+    ]);
+    expect(ranked.clearedCount).toBe(1);
+  });
+
+  it("falls back to the latest brief run and maps its sections to tiers", () => {
+    const ranked = merge({
+      brief: {
+        clients: [
+          { checkedSummary: "", name: "Acme", position: 0, slug: "acme" },
+        ],
+        items: [
+          briefItem({
+            id: "calendar:standup",
+            section: "schedule",
+            source: "calendar",
+          }),
+          briefItem({ clientSlug: "acme", id: "mail:acme", section: "client" }),
+          briefItem({ id: "slack:ops", position: 1, source: "slack" }),
+          briefItem({ id: "mail:reply", section: "needs_reply" }),
+          briefItem({ id: "mail:first" }),
+        ],
+        marks: [],
+        run: {
+          clearedCount: 14,
+          clearedSummary: "9 newsletters",
+          id: "run-1",
+          publishedAt: "2026-12-01T07:02:00.000Z",
+          slot: "morning",
+          sources: [
+            {
+              account: "yeo",
+              count: null,
+              reason: "token expired",
+              source: "slack",
+              status: "fail",
+            },
+          ],
+          windowEnd: nowIso,
+          windowStart: nowIso,
+        },
+      },
+    });
+
+    expect(idsAndTiers(ranked.inbox)).toEqual([
+      ["mail:first", "now"],
+      ["slack:ops", "now"],
+      ["mail:acme", "soon"],
+      ["mail:reply", "soon"],
+      ["calendar:standup", "fyi"],
+    ]);
+    expect(
+      ranked.inbox.find((incident) => incident.id === "mail:acme")?.sender
+    ).toBe("Acme");
+    expect(
+      ranked.inbox.find((incident) => incident.id === "slack:ops")
+        ?.canSyncMailboxArchive
+    ).toBe(false);
+    expect(ranked).toMatchObject({
+      clearedCount: 14,
+      clearedSummary: "9 newsletters",
+      hasFailedSource: true,
+      updatedAt: "2026-12-01T07:02:00.000Z",
+    });
+  });
+
+  it("applies a sender rule, lets an override win, and routes Noise to Archived", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem(),
+          inboxItem({ from: "Newsletter Co", thread_id: "news" }),
+        ],
+        topics: [topic()],
+      }),
+      feedback: {
+        corrections: [],
+        overrides: [override()],
+        rules: [
+          rule(),
+          rule({
+            id: "rule:sender:newsletter co",
+            label: "Always mute Newsletter Co",
+            matchKey: ruleMatchKey("sender", "  newsletter   CO "),
+            tier: "noise",
+          }),
+        ],
+      },
+    });
+
+    expect(idsAndTiers(ranked.inbox)).toEqual([
+      ["mail:work:stripe-payout", "now"],
+      ["mail:work:wise-vat", "fyi"],
+    ]);
+    expect(ranked.inbox[0]?.appliedRule).toEqual({
+      id: "rule:sender:stripe",
+      label: "Always Now for Stripe",
+      scope: "sender",
+      tier: "now",
+    });
+    expect(ranked.inbox[1]).toMatchObject({
+      appliedRule: null,
+      overridden: true,
+      predictedTier: "now",
+    });
+    expect(
+      ranked.archived.map((incident) => [incident.id, incident.archiveReason])
+    ).toEqual([["mail:work:news", "rule"]]);
+    expect(ranked.clearedCount).toBe(0);
+  });
+
+  it("hides archived, done, and deferred incidents but keeps failed archives loud", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({ thread_id: "archived" }),
+          inboxItem({ thread_id: "done" }),
+          inboxItem({ thread_id: "later" }),
+          inboxItem({ thread_id: "expired" }),
+          inboxItem({ thread_id: "failed" }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({ itemId: "mail:work:archived" }),
+          mark({ itemId: "mail:work:done", kind: "done" }),
+          mark({
+            deferUntil: "2026-12-02T07:00:00.000Z",
+            itemId: "mail:work:later",
+            kind: "defer",
+          }),
+          mark({
+            deferUntil: "2026-12-01T07:00:00.000Z",
+            itemId: "mail:work:expired",
+            kind: "defer",
+          }),
+          mark({
+            itemId: "mail:work:failed",
+            syncError: "rejected",
+            syncState: "failed",
+          }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox.map((incident) => incident.id)).toEqual([
+      "mail:work:expired",
+      "mail:work:failed",
+    ]);
+    expect(
+      ranked.deferred.map((incident) => [incident.id, incident.deferUntil])
+    ).toEqual([["mail:work:later", "2026-12-02T07:00:00.000Z"]]);
+    expect(
+      ranked.archived.map((incident) => [incident.id, incident.archiveReason])
+    ).toEqual([
+      ["mail:work:archived", "archived"],
+      ["mail:work:done", "done"],
+    ]);
+    expect(ranked.failedArchives.map((entry) => entry.itemId)).toEqual([
+      "mail:work:failed",
+    ]);
+  });
+
+  it("sorts by tier, then score, then the newest incident", () => {
+    const incidents: readonly Pick<
+      Incident,
+      "id" | "occurredAt" | "score" | "tier"
+    >[] = [
+      {
+        id: "c",
+        occurredAt: "2026-12-01T05:00:00.000Z",
+        score: 50,
+        tier: "soon",
+      },
+      {
+        id: "b",
+        occurredAt: "2026-12-01T06:00:00.000Z",
+        score: 50,
+        tier: "soon",
+      },
+      {
+        id: "a",
+        occurredAt: "2026-12-01T01:00:00.000Z",
+        score: 10,
+        tier: "now",
+      },
+      {
+        id: "d",
+        occurredAt: "2026-12-01T07:00:00.000Z",
+        score: 90,
+        tier: "soon",
+      },
+    ];
+
+    expect(
+      incidents.toSorted(compareIncidents).map((incident) => incident.id)
+    ).toEqual(["a", "d", "b", "c"]);
+  });
+});
+
+const memoryFeedback = Layer.effect(
+  InboxFeedbackPort,
+  Effect.gen(function* buildMemoryFeedback() {
+    const state = yield* Ref.make(emptyFeedback);
+
+    return InboxFeedbackPort.of({
+      clearTier: (itemId) =>
+        Ref.update(state, (current) => ({
+          ...current,
+          overrides: current.overrides.filter(
+            (entry) => entry.itemId !== itemId
+          ),
+        })),
+      deleteRule: () => Effect.succeed(false),
+      getFeedback: Ref.get(state),
+      recordTier: (change) =>
+        Ref.update(state, (current) => ({
+          corrections: [change.correction, ...current.corrections],
+          overrides: [change.override],
+          rules: change.rule === null ? current.rules : [change.rule],
+        })),
+    });
+  })
+);
+
+describe("setIncidentTier", () => {
+  const input = {
+    account: "work",
+    headline: "VAT payment failed",
+    itemId: "mail:work:wise-vat",
+    previousTier: "now",
+    sender: "Wise",
+    source: "mail",
+  } satisfies Omit<SetIncidentTierInput, "tier">;
+
+  it.effect(
+    "records an override, a sender rule, and a correction, then undoes",
+    () =>
+      Effect.gen(function* records() {
+        const result = yield* setIncidentTier.handler({
+          ...input,
+          ruleScope: "sender",
+          tier: "noise",
+        });
+
+        const port = yield* InboxFeedbackPort;
+        const saved = yield* port.getFeedback;
+
+        expect(result.rule).toMatchObject({
+          id: "rule:sender:wise",
+          label: "Always mute Wise",
+          matchKey: "sender:wise",
+          tier: "noise",
+        });
+        expect(
+          saved.overrides.map((entry) => [entry.itemId, entry.tier])
+        ).toEqual([["mail:work:wise-vat", "noise"]]);
+        expect(saved.corrections[0]).toMatchObject({
+          chosenTier: "noise",
+          predictedTier: "now",
+          ruleId: "rule:sender:wise",
+        });
+
+        const undone = yield* setIncidentTier.handler({
+          ...input,
+          tier: "undo",
+        });
+
+        expect(undone).toEqual({
+          itemId: input.itemId,
+          rule: null,
+          tier: null,
+        });
+        expect((yield* port.getFeedback).overrides).toEqual([]);
+      }).pipe(Effect.provide(memoryFeedback))
+  );
+
+  it.effect("refuses a permanent rule for an empty sender", () =>
+    Effect.gen(function* refuses() {
+      const failure = yield* Effect.flip(
+        setIncidentTier.handler({
+          ...input,
+          ruleScope: "sender",
+          sender: "  ",
+          tier: "noise",
+        })
+      );
+
+      expect(failure.code).toBe("invalid_rule");
+    }).pipe(Effect.provide(memoryFeedback))
+  );
+});

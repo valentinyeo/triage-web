@@ -1,16 +1,30 @@
 import { toHttpApi, toRpc } from "@triage-web/capability";
-import { briefCapabilities, inboxCapabilities } from "@triage-web/core";
-import type { BriefPort, InboxStore } from "@triage-web/core";
+import {
+  briefCapabilities,
+  inboxCapabilities,
+  rankedCapabilities,
+} from "@triage-web/core";
+import type {
+  BriefPort,
+  InboxFeedbackPort,
+  InboxStore,
+} from "@triage-web/core";
 import { Context, Effect, FileSystem, Layer, Path } from "effect";
 import { Etag, HttpPlatform, HttpRouter } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
-const http = toHttpApi("Inbox", [...inboxCapabilities, ...briefCapabilities], {
-  prefix: "/api",
-});
+const http = toHttpApi(
+  "Inbox",
+  [...inboxCapabilities, ...briefCapabilities, ...rankedCapabilities],
+  { prefix: "/api" }
+);
 
-const rpc = toRpc([...inboxCapabilities, ...briefCapabilities]);
+const rpc = toRpc([
+  ...inboxCapabilities,
+  ...briefCapabilities,
+  ...rankedCapabilities,
+]);
 
 const routes = Layer.mergeAll(
   HttpApiBuilder.layer(http.api).pipe(Layer.provide(http.layer)),
@@ -64,7 +78,7 @@ export class InboxHandler extends Context.Service<
 >()("@triage-web/api/InboxHandler") {}
 
 export const makeInboxHandler = (
-  store: Layer.Layer<InboxStore | BriefPort>,
+  store: Layer.Layer<InboxStore | BriefPort | InboxFeedbackPort>,
   token: string
 ) => {
   const web = HttpRouter.toWebHandler(
@@ -100,7 +114,7 @@ export const makeInboxHandler = (
 };
 
 export const inboxHandlerLayer = (
-  store: Layer.Layer<InboxStore | BriefPort>,
+  store: Layer.Layer<InboxStore | BriefPort | InboxFeedbackPort>,
   token: string
 ) =>
   Layer.effect(

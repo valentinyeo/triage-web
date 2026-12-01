@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { briefD1Layer } from "@triage-web/database/brief";
 import { inboxD1Layer } from "@triage-web/database/inbox";
+import { inboxFeedbackD1Layer } from "@triage-web/database/ranked";
 import { Effect, Layer, ManagedRuntime } from "effect";
 
 import { InboxHandler, inboxHandlerLayer } from "./handler.js";
@@ -24,7 +25,8 @@ export default {
         inboxHandlerLayer(
           Layer.mergeAll(
             inboxD1Layer(environment.INBOX),
-            briefD1Layer(environment.INBOX)
+            briefD1Layer(environment.INBOX),
+            inboxFeedbackD1Layer(environment.INBOX)
           ),
           environment.INGEST_TOKEN ?? ""
         )

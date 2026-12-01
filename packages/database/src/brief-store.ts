@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, notLike, or } from "drizzle-orm";
 import type { SQLJsDatabase } from "drizzle-orm/sql-js";
 import { Context, Effect, Layer, Schema } from "effect";
 
@@ -53,7 +53,10 @@ export const clearableMark = (itemId: string) =>
     or(
       ne(BriefMarks.kind, "archive"),
       isNull(BriefMarks.syncState),
-      ne(BriefMarks.syncState, "synced")
+      ne(BriefMarks.syncState, "synced"),
+      notLike(BriefMarks.itemId, "mail:%"),
+      isNull(BriefMarks.account),
+      eq(BriefMarks.account, "")
     )
   );
 

@@ -15,6 +15,7 @@ import type {
 import { Effect, Layer, Ref, Schema } from "effect";
 
 import { makeInboxHandler } from "../src/handler.js";
+import { memoryFeedbackLayer } from "./memory-feedback.js";
 
 const token = "safe-brief-test-token";
 
@@ -115,7 +116,10 @@ const briefLayer = Layer.effect(
 
 const openHandler = Effect.acquireRelease(
   Effect.sync(() =>
-    makeInboxHandler(Layer.mergeAll(inboxLayer, briefLayer), token)
+    makeInboxHandler(
+      Layer.mergeAll(inboxLayer, briefLayer, memoryFeedbackLayer),
+      token
+    )
   ),
   (web) => Effect.promise(web.dispose)
 );

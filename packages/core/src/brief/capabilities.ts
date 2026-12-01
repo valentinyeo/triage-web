@@ -68,7 +68,7 @@ export const getCurrentBrief = implement(getCurrentBriefContract, () =>
 
 export const markBriefItemContract = defineContract("markBriefItem", {
   annotations: { idempotent: true, readOnly: false },
-  description: "Mark one brief item done, deferred, or archived",
+  description: "Mark one incident done, deferred, or archived from any source",
   failure: BriefError,
   http: { method: "POST", path: "/brief/mark" },
   input: Schema.Struct({
@@ -107,21 +107,18 @@ const checkedMark = (
   const kind = markKindOf(command.action);
 
   if (kind === "archive") {
-    const { account } = command;
+    const account = command.account?.trim() ?? "";
+    const queued = command.itemId.startsWith(mailPrefix) && account !== "";
 
-    return !command.itemId.startsWith(mailPrefix) ||
-      account === null ||
-      account.trim() === ""
-      ? invalidMark
-      : Effect.succeed({
-          account,
-          deferUntil: null,
-          itemId: command.itemId,
-          kind,
-          syncError: null,
-          syncState: "queued",
-          updatedAt,
-        });
+    return Effect.succeed({
+      account: account === "" ? null : account,
+      deferUntil: null,
+      itemId: command.itemId,
+      kind,
+      syncError: null,
+      syncState: queued ? "queued" : "synced",
+      updatedAt,
+    });
   }
 
   if (kind === "defer") {

@@ -11,6 +11,9 @@ const apiPrefix = "/api/";
 const forwardedRoutes = new Map([
   ["/api/brief/current", "GET"],
   ["/api/brief/mark", "POST"],
+  ["/api/inbox/feed", "GET"],
+  ["/api/inbox/tier", "POST"],
+  ["/api/inbox/rule/delete", "POST"],
 ]);
 
 const noStore = { "cache-control": "no-store" };

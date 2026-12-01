@@ -87,6 +87,7 @@ it.effect(
     Effect.scoped(
       Effect.gen(function* roundTrip() {
         const web = yield* openHandler;
+
         const invoke = (path: string, body: string) =>
           Effect.promise(() =>
             web.handler(request(path, body, `Bearer ${token}`))
@@ -135,6 +136,7 @@ it.effect("exposes the same contract handlers through HTTP RPC", () =>
   Effect.scoped(
     Effect.gen(function* rpc() {
       const web = yield* openHandler;
+
       const response = yield* Effect.promise(() =>
         web.handler(
           request(

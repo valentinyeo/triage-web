@@ -33,9 +33,11 @@ const matchesToken = (authorization: string | null, token: string) =>
     }
 
     const expected = new Uint8Array(yield* Effect.promise(() => digest(token)));
+
     const actual = new Uint8Array(
       yield* Effect.promise(() => digest(authorization.slice(7)))
     );
+
     let difference = 0;
 
     for (const [index, byte] of expected.entries()) {

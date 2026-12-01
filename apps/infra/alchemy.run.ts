@@ -1,4 +1,5 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as Drizzle from "@alchemy.run/drizzle/Providers";
 import { DatabaseVendor } from "@triage-web/database";
 import { D1Vendor } from "@triage-web/database/d1";
 import * as Alchemy from "alchemy";
@@ -10,7 +11,7 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "TriageWeb",
   {
-    providers: Layer.mergeAll(Cloudflare.providers()),
+    providers: Layer.mergeAll(Cloudflare.providers(), Drizzle.providers()),
     state: localState(),
   },
   Effect.gen(function* stack() {

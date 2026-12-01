@@ -63,8 +63,8 @@ const openWorker = (configuredToken = token) =>
     const directories = yield* fileSystem.readDirectory(migrationRoot.pathname);
 
     for (const directory of directories.toSorted()) {
-      const sql = yield* Effect.promise(() =>
-        readFile(new URL(`${directory}/migration.sql`, migrationRoot), "utf-8")
+      const sql = yield* fileSystem.readFileString(
+        new URL(`${directory}/migration.sql`, migrationRoot).pathname
       );
 
       for (const statement of sql

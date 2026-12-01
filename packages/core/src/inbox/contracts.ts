@@ -1,5 +1,5 @@
 import { defineContract } from "@triage-web/capability/contract";
-import { Schema } from "effect";
+import { Runtime, Schema } from "effect";
 
 import {
   ActionSchema,
@@ -15,7 +15,13 @@ export class InboxError extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()("InboxError", {
   code: Schema.Literals(["storage", "invalid_cursor", "transport"]),
-}) {}
+}) {
+  override readonly [Runtime.errorExitCode] = 1;
+
+  override get message(): string {
+    return `Inbox failed: ${this.code}`;
+  }
+}
 
 export const SequenceSchema = Schema.Int.check(
   Schema.isGreaterThanOrEqualTo(0)

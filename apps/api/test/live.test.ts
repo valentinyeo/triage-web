@@ -67,9 +67,7 @@ const openWorker = (configuredToken = token) =>
         new URL(`${directory}/migration.sql`, migrationRoot).pathname
       );
 
-      for (const statement of sql
-        .replaceAll("--> statement-breakpoint", "")
-        .split(";")) {
+      for (const statement of sql.split("--> statement-breakpoint")) {
         if (statement.trim().length > 0) {
           yield* Effect.promise(() => database.prepare(statement).run());
         }

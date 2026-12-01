@@ -31,6 +31,8 @@ jobs:
         run: corepack enable && corepack prepare pnpm@11.3.0 --activate
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Build the packages the stack imports
+        run: pnpm exec turbo run build --filter=@triage-web/infra...
       - name: Restore stack state
         uses: actions/cache@v4
         with:

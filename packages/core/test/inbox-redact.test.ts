@@ -71,7 +71,10 @@ const saved: SavedRun = {
   },
   ranked: {
     errors: [
-      { account: "fixture-mail-3@example.invalid", error: "Fixture account error 1" },
+      {
+        account: "fixture-mail-3@example.invalid",
+        error: "Fixture account error 1",
+      },
     ],
     items: [
       {
@@ -147,7 +150,9 @@ describe("redactSavedRun", () => {
     expect(message?.x).toContain("(redacted)");
     expect(message?.f).toBe(item?.from);
     expect(todoMessage?.x).toContain("(redacted)");
-    expect(redacted.run.sources.at(0)?.reason).not.toBe("Fixture account error 1");
+    expect(redacted.run.sources.at(0)?.reason).not.toBe(
+      "Fixture account error 1"
+    );
   });
 
   it("keeps one alias per person across files", () => {

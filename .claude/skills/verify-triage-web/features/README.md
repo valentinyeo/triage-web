@@ -46,11 +46,11 @@ Keep implementation details out of the map. Name only user paths, stable handles
 
 - [Home page](./home-page.md) covers the only screen the app serves today, its title, heading and copy, and the hydration the client performs.
 - [File stats on the command line](./cli-inspect-file.md) covers the `inspect-file` capability, its `stats` alias, and its failure on a missing path.
+- [Sending a saved run from the command line](./cli-ingest-run.md) covers `ingest-run`, its refusal paths, and the `cli-latest` release asset.
 - [Inbox tables](./inbox-schema.md) covers the D1 tables and the legacy ranking tables the migrations create.
 - [Deploy and live route](./deploy.md) covers the deploy workflow, the fixed Worker name, and what the public URL answers.
 
 ## Not in the map yet
 
-- The inbox ingest endpoint and any HTTP API: `INGEST_TOKEN` is set on the repository, but no route, handler or contract for it exists on `main`.
 - The inbox screen: the page serves a shell with the heading `Triage` and one line of copy. Journeys arrive with the first feature that adds controls.
 - Sign-in and Cloudflare Access: covered only as the `deploy` journey's live status line, because driving the login needs the operator's credentials.

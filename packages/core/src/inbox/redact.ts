@@ -8,29 +8,17 @@ import type {
   AccountError,
   ArchiveRecord,
   LabelRecord,
-  LabelsFile,
   Message,
-  PrioritiesFile,
-  RankedFile,
   RankedRow,
   Run,
-  RunFile,
+  SavedRun,
   SourceHealth,
   Todo,
-  TodosFile,
   Topic,
   TopicMember,
   TopicSummary,
   TopicSummaryPerson,
 } from "./model.js";
-
-export interface SavedRun {
-  readonly labels: LabelsFile;
-  readonly priorities: PrioritiesFile;
-  readonly ranked: RankedFile;
-  readonly run: RunFile;
-  readonly todos: TodosFile;
-}
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/u;
 

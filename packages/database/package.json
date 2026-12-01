@@ -30,6 +30,11 @@
       "types": "./src/d1.ts",
       "import": "./dist/d1.js",
       "default": "./dist/d1.js"
+    },
+    "./live": {
+      "types": "./src/live.ts",
+      "import": "./dist/live.js",
+      "default": "./dist/live.js"
     }
   },
   "scripts": {

@@ -43,6 +43,11 @@
       "types": "./src/inbox/saved-run.ts",
       "import": "./dist/inbox/saved-run.js",
       "default": "./dist/inbox/saved-run.js"
+    },
+    "./inbox/live": {
+      "types": "./src/inbox/live.ts",
+      "import": "./dist/inbox/live.js",
+      "default": "./dist/inbox/live.js"
     }
   },
   "scripts": {

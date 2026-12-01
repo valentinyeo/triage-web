@@ -401,3 +401,5 @@ export const BriefClients = sqliteTable("brief_clients", {
   position: integer("position").notNull(),
   slug: text("slug").primaryKey().notNull(),
 });
+
+export { LiveActions, LiveMarks } from "../live-schema.js";

@@ -1,8 +1,8 @@
 import { toHttpApi, toRpc } from "@triage-web/capability";
 import { inboxCapabilities } from "@triage-web/core";
 import type { InboxStore } from "@triage-web/core";
-import { Context, Effect, Layer } from "effect";
-import { HttpRouter } from "effect/http";
+import { Context, Effect, FileSystem, Layer, Path } from "effect";
+import { Etag, HttpPlatform, HttpRouter } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
@@ -18,6 +18,12 @@ const routes = Layer.mergeAll(
     protocol: "http",
   }).pipe(Layer.provide(rpc.layer), Layer.provide(RpcSerialization.layerJson))
 );
+
+const services = Layer.mergeAll(
+  Path.layer,
+  Etag.layerWeak,
+  HttpPlatform.layer
+).pipe(Layer.provideMerge(FileSystem.layerNoop({})));
 
 const digest = (value: string) =>
   crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -59,9 +65,10 @@ export const makeInboxHandler = (
   store: Layer.Layer<InboxStore>,
   token: string
 ) => {
-  const web = HttpRouter.toWebHandler(routes.pipe(Layer.provide(store)), {
-    disableLogger: true,
-  });
+  const web = HttpRouter.toWebHandler(
+    routes.pipe(Layer.provide(store), Layer.provide(services)),
+    { disableLogger: true }
+  );
 
   return {
     dispose: web.dispose,

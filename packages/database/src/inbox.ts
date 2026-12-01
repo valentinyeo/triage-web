@@ -40,11 +40,10 @@ export const inboxStoreLayer = (query: InboxQuery) => {
       "SELECT seq, body FROM inbox_batches ORDER BY seq DESC LIMIT 1",
       []
     ).pipe(
-      Effect.flatMap(
-        ([row]): Effect.Effect<Snapshot, InboxError> =>
-          row === undefined
-            ? Effect.succeed<Snapshot>({ data: null, seq: 0 })
-            : decodeVersion(row)
+      Effect.flatMap(([row]): Effect.Effect<Snapshot, InboxError> =>
+        row === undefined
+          ? Effect.succeed<Snapshot>({ data: null, seq: 0 })
+          : decodeVersion(row)
       )
     );
 

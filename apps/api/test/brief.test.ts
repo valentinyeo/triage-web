@@ -124,12 +124,15 @@ const request = (
   path: string,
   body?: string,
   authorization = `Bearer ${token}`
-) =>
-  new Request(`https://example.invalid/api/brief/${path}`, {
-    body,
-    headers: { authorization, "content-type": "application/json" },
-    method: body === undefined ? "GET" : "POST",
-  });
+) => {
+  const url = `https://example.invalid/api/brief/${path}`;
+
+  const headers = { authorization, "content-type": "application/json" };
+
+  return body === undefined
+    ? new Request(url, { headers })
+    : new Request(url, { body, headers, method: "POST" });
+};
 
 const readJson = (response: Response) => {
   expect(response.status).toBe(200);

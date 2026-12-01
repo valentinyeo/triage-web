@@ -8,7 +8,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 - Drive a checkout the run created (`$CHECKOUT` from `origin/main` or the pull request head). Never drive the operator's checkout.
 - Serve the web app on `http://127.0.0.1:5173` with a launcher that dies in cleanup.
 - Put `sqlite3`, `curl`, `node` and `gh` on `PATH`; some journeys need no more than one of them.
-- Run the doctor check and require the `Triage` title before trusting a page assertion.
+- Run the doctor check and require the `Triage Brief` title before trusting a page assertion.
 - Never drive an instance another run started.
 
 ## Driving conventions
@@ -44,7 +44,7 @@ Keep implementation details out of the map. Name only user paths, stable handles
 
 ## Features
 
-- [Home page](./home-page.md) covers the only screen the app serves today, its title, heading and copy, and the hydration the client performs.
+- [Triage Brief screen](./home-page.md) covers the brief page, its four sections, marks with undo, keyboard shortcuts, source health, and the same-origin brief routes.
 - [File stats on the command line](./cli-inspect-file.md) covers the `inspect-file` capability, its `stats` alias, and its failure on a missing path.
 - [Sending a saved run from the command line](./cli-ingest-run.md) covers `ingest-run`, its refusal paths, and the `cli-latest` release asset.
 - [Inbox tables](./inbox-schema.md) covers the D1 tables and the legacy ranking tables the migrations create.
@@ -52,5 +52,4 @@ Keep implementation details out of the map. Name only user paths, stable handles
 
 ## Not in the map yet
 
-- The inbox screen: the page serves a shell with the heading `Triage` and one line of copy. Journeys arrive with the first feature that adds controls.
 - Sign-in and Cloudflare Access: covered only as the `deploy` journey's live status line, because driving the login needs the operator's credentials.

@@ -15,13 +15,6 @@ export default Alchemy.Stack(
     state: localState(),
   },
   Effect.gen(function* stack() {
-    const website = yield* Cloudflare.Website.Foldkit("Website", {
-      domain: "triage-web.yeoux.net",
-      name: "triage-web",
-      rootDir: "../web",
-      workersDev: false,
-    });
-
     const { database } = yield* DatabaseVendor.pipe(
       Effect.provide(D1Vendor({ id: "Inbox" }))
     );
@@ -31,6 +24,14 @@ export default Alchemy.Stack(
       env: { INBOX: database, INGEST_TOKEN: Config.Redacted("INGEST_TOKEN") },
       main: "../api/src/worker.ts",
       name: "triage-web-api",
+      workersDev: false,
+    });
+
+    const website = yield* Cloudflare.Website.Foldkit("Website", {
+      domain: "triage-web.yeoux.net",
+      env: { BACKEND: api, INGEST_TOKEN: Config.Redacted("INGEST_TOKEN") },
+      name: "triage-web",
+      rootDir: "../web",
       workersDev: false,
     });
 

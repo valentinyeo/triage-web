@@ -378,9 +378,6 @@ importers:
       '@triage-web/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@triage-web/motion':
-        specifier: workspace:*
-        version: link:../../packages/motion
       alchemy:
         specifier: 2.0.0-beta.85
         version: 2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.2.1))(effect@4.1.2)(vite@8.3.6(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(ws@8.22.1)

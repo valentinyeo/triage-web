@@ -19,6 +19,11 @@
       "import": "./dist/brief/capabilities.js",
       "default": "./dist/brief/capabilities.js"
     },
+    "./brief/model": {
+      "types": "./src/brief/model.ts",
+      "import": "./dist/brief/model.js",
+      "default": "./dist/brief/model.js"
+    },
     "./contracts": {
       "types": "./src/contracts.ts",
       "import": "./dist/contracts.js",

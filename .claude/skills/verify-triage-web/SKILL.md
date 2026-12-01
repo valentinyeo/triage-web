@@ -51,7 +51,7 @@ grep -o '<title>[^<]*</title>' "$ARTIFACTS/home.html"
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://triage-web.yeoux.net/
 ```
 
-A version below `24.18.0` fails the install, a missing `PORT_5173_UP` means another process owns the port or the launch died (read `$ARTIFACTS/vite.log`), a title other than `Triage` means the wrong checkout is running, and a production status other than `302` to `cloudflareaccess.com` means the Worker or its Access policy is not in place.
+A version below `24.18.0` fails the install, a missing `PORT_5173_UP` means another process owns the port or the launch died (read `$ARTIFACTS/vite.log`), a title other than `Triage Brief` means the wrong checkout is running, and a production status other than `302` to `cloudflareaccess.com` means the Worker or its Access policy is not in place.
 
 ## Drive
 

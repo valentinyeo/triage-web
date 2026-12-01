@@ -3,5 +3,6 @@ declare module "cloudflare:workers" {
     readonly BACKEND: {
       readonly fetch: (request: Request) => Promise<Response>;
     };
+    readonly INGEST_TOKEN: string;
   };
 }

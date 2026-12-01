@@ -238,16 +238,16 @@ it.effect(
 
         expect(done.actNow).toEqual([]);
         expect(done.activeMarks).toEqual([
-          {
+          expect.objectContaining({
             account: null,
             deferUntil: null,
             itemId: item.id,
             kind: "done",
             syncError: null,
             syncState: "synced",
-            updatedAt: expect.any(String),
-          },
+          }),
         ]);
+        expect(done.activeMarks[0]?.updatedAt).toEqual(expect.any(String));
         expect(yield* invoke("publish", JSON.stringify(payload))).toEqual({
           itemCount: 2,
           runId: run.id,

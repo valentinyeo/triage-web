@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { InboxStore } from "@triage-web/core";
+import { BriefError, BriefPort, InboxStore } from "@triage-web/core";
 import type { InboxData } from "@triage-web/core";
 import { Effect, Layer, Ref } from "effect";
 
@@ -7,6 +7,18 @@ import { safeInbox } from "../../../packages/core/test/fixtures/inbox-data.js";
 import { makeInboxHandler } from "../src/handler.js";
 
 const token = "safe-contract-test-token";
+
+const unusedBrief = Effect.fail(
+  new BriefError({ code: "brief_storage_failed" })
+);
+
+const briefLayer = Layer.succeed(BriefPort, {
+  clearMark: () => unusedBrief,
+  getLatest: unusedBrief,
+  publishRun: () => unusedBrief,
+  setMark: () => unusedBrief,
+  upsertClients: () => unusedBrief,
+});
 
 const storeLayer = Layer.effect(
   InboxStore,
@@ -40,7 +52,7 @@ const storeLayer = Layer.effect(
         ),
     });
   })
-);
+).pipe(Layer.merge(briefLayer));
 
 const openHandler = Effect.acquireRelease(
   Effect.sync(() => makeInboxHandler(storeLayer, token)),

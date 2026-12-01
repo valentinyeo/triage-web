@@ -66,6 +66,7 @@ const tierControl = (incident: Incident, h: HtmlBuilder<AppMessage>): Html =>
             [
               h.Type("button"),
               h.Class(`tier-pill is-${tier}`),
+              h.AriaLabel(tierLabels[tier]),
               h.AriaPressed(incident.tier === tier ? "true" : "false"),
               h.AriaKeyshortcuts(key),
               h.Title(`${tierLabels[tier]} (${key})`),

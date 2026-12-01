@@ -141,6 +141,7 @@ it("moves an incident to Now with 1 and saves Always Now for the sender", () => 
   scene(
     app,
     given(loaded(feed)),
+    click(role("button", { name: "Rules" })),
     click(selector(`#${domIdOf(stripe.id)}`)),
     Subscription.emit(Message.PressedShortcut({ shortcut: "now" })),
     expect(role("heading", { level: 2, name: "Now 3" })).toExist(),
@@ -152,7 +153,6 @@ it("moves an incident to Now with 1 and saves Always Now for the sender", () => 
     ),
     click(role("button", { name: "Always Now for Stripe" })),
     expect(text("Moved to Now.")).toBeAbsent(),
-    click(role("button", { name: "Rules" })),
     expect(role("dialog", { name: "Rules" })).toContainText(
       "Always Now for Stripe"
     ),
@@ -177,12 +177,12 @@ it("marks Noise with 4, moves it to Archived, and offers Always mute", () => {
     expect(text("Marked as Noise.")).toExist(),
     expect(role("button", { name: "Always mute Wise" })).toExist(),
     expect(selector(".is-selected")).toContainText(inneSlack.headline),
-    click(role("button", { name: "Just once" })),
-    expect(text("Marked as Noise.")).toBeAbsent(),
     Command.resolve(
       PostTier,
       Message.SucceededPostTier({ isRule: false, itemId: wise.id })
     ),
+    click(role("button", { name: "Just once" })),
+    expect(text("Marked as Noise.")).toBeAbsent(),
     Subscription.emit(Message.PressedShortcut({ shortcut: "undo" })),
     expect(text(wise.headline)).toExist(),
     Command.resolve(

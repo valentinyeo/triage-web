@@ -103,7 +103,13 @@ const move = (
   before: IncidentPlacement,
   after: IncidentPlacement
 ): AppModel => {
-  const leaves = after.bucket !== model.tab && before.bucket === model.tab;
+  const isSelected = Option.exists(
+    selectedIncident(model),
+    (incident) => incident.id === before.incident.id
+  );
+
+  const leaves =
+    isSelected && after.bucket !== model.tab && before.bucket === model.tab;
 
   return withOverlay(
     modifyFields(model, {

@@ -165,6 +165,7 @@ kbd {
 
 .tab-count,
 .tier-count,
+.row-id,
 .row-age,
 .score,
 .updated {
@@ -391,6 +392,14 @@ kbd {
   min-width: 0;
 }
 
+.row-id {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 18px;
+}
+
 .row-source {
   color: var(--text-muted);
 }
@@ -512,6 +521,64 @@ kbd {
 .detail-head {
   border-bottom: 1px solid var(--border);
   padding-bottom: 14px;
+}
+
+.detail-id {
+  margin: 0 0 8px;
+}
+
+.copy-id {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 8px;
+  min-height: 28px;
+  padding: 3px 10px;
+  position: relative;
+}
+
+.copy-id::after {
+  content: "";
+  inset: -8px -4px;
+  position: absolute;
+}
+
+.copy-id:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.copy-id-number {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.copy-id-label {
+  color: var(--text-muted);
+}
+
+.copy-id.is-copied {
+  border-color: var(--ok);
+}
+
+.copy-id.is-copied .copy-id-label {
+  color: var(--ok);
+}
+
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 .detail-title {

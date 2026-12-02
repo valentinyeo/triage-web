@@ -62,6 +62,7 @@ export const RuleBar = Schema.Struct({
 export type InboxRuleBar = typeof RuleBar.Type;
 
 export const Notice = Schema.Literals([
+  "copy_failed",
   "load_failed",
   "save_failed",
   "undo_failed",
@@ -72,6 +73,7 @@ export type InboxNotice = typeof Notice.Type;
 
 export const Model = Schema.Struct({
   addedRules: Schema.Array(InboxRuleSchema),
+  copiedId: Schema.Option(Schema.String),
   feed: Schema.Option(RankedInboxSchema),
   filter: Schema.String,
   lastChange: Schema.Option(LastChange),
@@ -92,6 +94,7 @@ export type AppModel = typeof Model.Type;
 
 export const initialModel: AppModel = {
   addedRules: [],
+  copiedId: Option.none(),
   feed: Option.none(),
   filter: "",
   lastChange: Option.none(),

@@ -18,6 +18,7 @@ import {
 
 import {
   BlurFilter,
+  CopyIncidentNumber,
   FetchFeed,
   PostDeleteRule,
   PostMark,
@@ -118,6 +119,37 @@ it("filters across headline, sender, source and why, and Escape clears it", () =
     Subscription.emit(Message.PressedShortcut({ shortcut: "escape" })),
     Command.resolve(BlurFilter(), Message.CompletedDomTask()),
     expectAll(all.selector(".row")).toHaveCount(4)
+  );
+});
+
+it("copies the incident number with one click or c, and filters by it", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    expect(selector(".is-selected .row-id")).toHaveText("INC-42"),
+    click(role("button", { name: "Copy incident number INC-42" })),
+    Command.expectExact(
+      CopyIncidentNumber({ incidentNumber: "INC-42", itemId: wise.id })
+    ),
+    Command.resolve(
+      CopyIncidentNumber,
+      Message.SucceededCopyIncidentNumber({ itemId: wise.id })
+    ),
+    expect(text("Copied INC-42")).toExist(),
+    expect(selector(".copy-id-label")).toHaveText("Copied"),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(inneSlack.id), Message.CompletedDomTask()),
+    expect(selector(".copy-id-label")).toHaveText("Copy"),
+    expect(text("Copied INC-42")).toBeAbsent(),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "copyId" })),
+    Command.expectExact(
+      CopyIncidentNumber({ incidentNumber: "INC-7", itemId: inneSlack.id })
+    ),
+    Command.resolve(CopyIncidentNumber, Message.FailedCopyIncidentNumber()),
+    expect(role("alert")).toContainText("Couldn't copy incident number."),
+    type(role("searchbox", { name: "Filter incidents" }), "inc-13"),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(text(csvQuestion.headline)).toExist()
   );
 });
 

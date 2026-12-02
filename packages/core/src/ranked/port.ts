@@ -12,6 +12,10 @@ export interface InboxFeedbackPortService {
   readonly deleteRule: (
     ruleId: string
   ) => Effect.Effect<boolean, RankedInboxError>;
+  readonly ensureIncidentNumbers: (
+    itemIds: readonly string[],
+    createdAt: string
+  ) => Effect.Effect<ReadonlyMap<string, number>, RankedInboxError>;
   readonly getFeedback: Effect.Effect<FeedbackSnapshot, RankedInboxError>;
   readonly recordTier: (
     change: TierChange

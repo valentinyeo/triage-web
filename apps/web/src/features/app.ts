@@ -31,6 +31,7 @@ const sourcesId = "source-list";
 const rulesId = "rules-drawer";
 
 const noticeCopy = {
+  copy_failed: "Couldn't copy incident number.",
   load_failed: "Couldn't load incidents.",
   rule_failed: "Couldn't save that rule change.",
   save_failed: "Couldn't save that change. The incident is back where it was.",
@@ -43,6 +44,7 @@ const shortcuts = [
   ["e", "archive"],
   ["h", "defer"],
   ["o", "open"],
+  ["c", "copy id"],
   ["/", "filter"],
   ["z", "undo"],
   ["r", "refresh"],

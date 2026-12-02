@@ -17,6 +17,7 @@ const incident = (
   channel: null,
   deferUntil: null,
   headline: overrides.id,
+  incidentNumber: "INC-1",
   messages: [],
   occurredAt: "2026-12-01T07:00:00.000Z",
   overridden: false,
@@ -34,6 +35,7 @@ const incident = (
 export const wise = incident({
   headline: "VAT payment failed on Yeo UX account",
   id: "mail:work:wise-vat",
+  incidentNumber: "INC-42",
   messages: [
     {
       sender: "noreply@wise.com",
@@ -53,6 +55,7 @@ export const inneSlack = incident({
   canSyncMailboxArchive: false,
   headline: "Eirini asked for final sign-off",
   id: "slack:inne:signoff",
+  incidentNumber: "INC-7",
   occurredAt: "2026-12-01T07:19:00.000Z",
   rank: 2,
   score: 88,
@@ -66,6 +69,7 @@ export const csvQuestion = incident({
   canSyncMailboxArchive: false,
   headline: "Two customers asked about CSV export",
   id: "hypertask:support:csv",
+  incidentNumber: "INC-13",
   rank: 3,
   score: 60,
   sender: "Support",
@@ -77,6 +81,7 @@ export const csvQuestion = incident({
 export const stripe = incident({
   headline: "December payout schedule",
   id: "mail:work:stripe-payout",
+  incidentNumber: "INC-5",
   rank: 4,
   score: 20,
   sender: "Stripe",
@@ -88,6 +93,7 @@ export const freeAgent = incident({
   deferUntil: "2026-12-02T07:00:00.000Z",
   headline: "Unreconciled Wise transfer",
   id: "mail:work:freeagent",
+  incidentNumber: "INC-3",
   sender: "FreeAgent",
   tier: "soon",
 });
@@ -96,6 +102,7 @@ export const newsletter = incident({
   archiveReason: "noise",
   headline: "Weekly growth newsletter",
   id: "mail:work:newsletter",
+  incidentNumber: "INC-2",
   predictedTier: "noise",
   sender: "Growth Weekly",
   tier: "noise",

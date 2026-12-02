@@ -14,6 +14,7 @@ export type InboxMarkAction = typeof MarkAction.Type;
 
 export const Shortcut = Schema.Literals([
   "archive",
+  "copyId",
   "defer",
   "escape",
   "filter",
@@ -35,6 +36,7 @@ export const Message = defineMessageUnion({
   ClickedAlwaysRule: {},
   ClickedArchive: { itemId: Schema.String },
   ClickedBack: {},
+  ClickedCopyId: { itemId: Schema.String },
   ClickedDefer: { itemId: Schema.String },
   ClickedDismissNotice: {},
   ClickedDismissRuleBar: {},
@@ -50,6 +52,7 @@ export const Message = defineMessageUnion({
   ClickedToggleSources: {},
   ClickedUndo: {},
   CompletedDomTask: {},
+  FailedCopyIncidentNumber: {},
   FailedDeleteRule: { rule: InboxRuleSchema },
   FailedFetchFeed: {},
   FailedPostMark: { before: Placement, isUndo: Schema.Boolean },
@@ -60,6 +63,7 @@ export const Message = defineMessageUnion({
   },
   PressedEnter: { onControl: Schema.Boolean },
   PressedShortcut: { shortcut: Shortcut },
+  SucceededCopyIncidentNumber: { itemId: Schema.String },
   SucceededDeleteRule: { ruleId: Schema.String },
   SucceededFetchFeed: { feed: RankedInboxSchema, nowMillis: Schema.Number },
   SucceededPostMark: { itemId: Schema.String },

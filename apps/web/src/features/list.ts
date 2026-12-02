@@ -96,6 +96,9 @@ const rowView = (
               h.span(
                 [h.Class("row-meta")],
                 [
+                  incident.incidentNumber === ""
+                    ? h.empty
+                    : h.span([h.Class("row-id")], [incident.incidentNumber]),
                   h.span(
                     [h.Class("row-source")],
                     [sourceLabels[incident.source]]

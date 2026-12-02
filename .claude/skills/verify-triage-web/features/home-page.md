@@ -6,12 +6,13 @@ The home page is the ranked all-incidents inbox. It is a server-rendered documen
 
 - `inbox-render` serves `/` with the document title `Triage`, the heading `Triage`, the tabs, the filter box and a quiet `Loading incidents…` line until data arrives.
 - `inbox-tabs` shows `Inbox <n>`, `Deferred <n>` and `Archived <n>`. Deferred and Archived rows offer `Restore` and the reader offers `Restore to Inbox`.
-- `inbox-list` groups the Inbox under `NOW`, `SOON` and `FYI` with counts and omits empty groups. Each row shows a priority dot, source, sender, age, bold headline and one line of why, with `Archive` and `Defer` on hover or selection. A footer shows `Cleared N low-priority items` when the ranker auto-cleared any.
-- `inbox-reader` shows the headline, source, account, sender and time, the tier pills `1 Now`, `2 Soon`, `3 FYI`, `4 Noise` with the score, the `Why ranked #n` card (with the user rule when one applied) and the message thread.
+- `inbox-list` groups the Inbox under `NOW`, `SOON` and `FYI` with counts and omits empty groups. Each row shows a priority dot, the incident number in monospace (`INC-42`), source, sender, age, bold headline and one line of why, with `Archive` and `Defer` on hover or selection. A footer shows `Cleared N low-priority items` when the ranker auto-cleared any.
+- `inbox-reader` shows a `INC-N` copy button above the headline, then the headline, source, account, sender and time, the tier pills `1 Now`, `2 Soon`, `3 FYI`, `4 Noise` with the score, the `Why ranked #n` card (with the user rule when one applied) and the message thread.
 - `inbox-tier` moves an incident at once when a pill is clicked or `1` to `4` is pressed. `4 Noise` moves it to Archived. A bar then offers `Always <Tier> for <sender>` (or `Always mute <sender>`) and `Just once`.
 - `inbox-rules` opens a drawer from `Rules` listing every rule with `Remove`, plus the latest tier corrections.
-- `inbox-filter` narrows the list by headline, sender, source and why. `/` focuses it, `Escape` clears it, and shortcuts are ignored while typing.
-- `inbox-keys` uses `j`/`k` to move, `1`-`4` for tiers, `e` to archive or restore, `h` to defer to tomorrow 08:00 Berlin, `o` or `Enter` to open, `z` to undo and `r` to refresh.
+- `inbox-filter` narrows the list by incident number, headline, sender, source and why, so `INC-42` or `42` finds that case. `/` focuses it, `Escape` clears it, and shortcuts are ignored while typing.
+- `inbox-keys` uses `j`/`k` to move, `1`-`4` for tiers, `e` to archive or restore, `h` to defer to tomorrow 08:00 Berlin, `o` or `Enter` to open, `c` to copy the incident number, `z` to undo and `r` to refresh.
+- `inbox-copy-id` gives every case one permanent number, `INC-1`, `INC-2` and so on, saved in D1 the first time the feed sees the case. The number never changes when new cases arrive or ranks move. Clicking the reader's number button or pressing `c` copies `INC-N` to the clipboard and the button reads `Copied` until another incident is selected. A failed copy shows the red alert `Couldn't copy incident number.`.
 - `inbox-undo` shows a toast after archive, defer or tier change with `Undo`, enabled once the save lands. A failed save puts the incident back with a red alert.
 - `inbox-sources` collapses healthy sources into `N sources ok`. A failed source turns it red and opens a red bar naming every failing source and its reason.
 - `inbox-proxy` answers `GET /api/inbox/feed`, `POST /api/inbox/tier`, `POST /api/inbox/rule/delete`, `GET /api/brief/current` and `POST /api/brief/mark` on the site origin and refuses every other `/api/` path with `404`.
@@ -37,6 +38,7 @@ Preconditions:
 - **Read the live inbox.** In a signed-in browser, open https://triage-web.yeoux.net/. The Now, Soon and FYI groups appear with the top incident open in the reader. Take a screenshot at full width and one at 390px wide.
 - **Tier and undo.** Select an operator-approved incident, press `3`. It moves under FYI and the rule bar shows `Moved to FYI.`. Click `Just once`, then press `z`. It returns to its group.
 - **Keyboard.** Press `j` twice and `k` once. The selected row moves down, down, up, and the reader follows.
+- **Copy the incident number.** Note the `INC-N` on the selected row, click the matching button in the reader and paste into the filter box. The button reads `Copied`, the list narrows to that one case, and reloading the page shows the same number on the same case.
 - **Proof.** Save the screenshots with the feature ID in the file name, and save `{ grep -o '<title>[^<]*</title>' "$ARTIFACTS/home.html"; grep -o '<h1[^>]*>[^<]*</h1>' "$ARTIFACTS/home.html"; } > "$ARTIFACTS/proof-home.txt"`.
 
 ## Gotchas

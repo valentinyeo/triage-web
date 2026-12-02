@@ -96,6 +96,9 @@ const change = (
   rule,
 });
 
+const sortedEntries = (numbers: ReadonlyMap<string, number>) =>
+  [...numbers].toSorted(([left], [right]) => left.localeCompare(right));
+
 const wiseRule = {
   createdAt: "2026-12-01T09:00:00.000Z",
   id: "rule:sender:wise",
@@ -220,6 +223,45 @@ it.layer(NodeServices.layer)("inbox feedback store", (test) => {
         expect(saved.corrections).toHaveLength(1);
       })
     )
+  );
+
+  test.effect(
+    "gives each item one permanent number in order, with no gaps",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* incidentNumbers() {
+          const { port } = yield* localFeedback;
+          const createdAt = "2026-12-01T09:00:00.000Z";
+
+          const first = yield* port.ensureIncidentNumbers(
+            ["mail:older", "mail:newer", "mail:older", " "],
+            createdAt
+          );
+
+          const again = yield* port.ensureIncidentNumbers(
+            ["mail:newer", "mail:older"],
+            "2026-12-01T10:00:00.000Z"
+          );
+
+          const later = yield* port.ensureIncidentNumbers(
+            ["mail:older", "slack:fresh"],
+            "2026-12-01T11:00:00.000Z"
+          );
+
+          const none = yield* port.ensureIncidentNumbers([], createdAt);
+
+          expect(sortedEntries(first)).toEqual([
+            ["mail:newer", 2],
+            ["mail:older", 1],
+          ]);
+          expect(sortedEntries(again)).toEqual(sortedEntries(first));
+          expect(sortedEntries(later)).toEqual([
+            ["mail:older", 1],
+            ["slack:fresh", 3],
+          ]);
+          expect(none.size).toBe(0);
+        })
+      )
   );
 
   test.effect("archives a Slack incident locally and can undo it", () =>

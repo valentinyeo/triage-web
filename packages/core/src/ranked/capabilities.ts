@@ -4,7 +4,7 @@ import { DateTime, Effect, Random, Schema } from "effect";
 
 import { BriefPort } from "../brief/port.js";
 import { InboxStore } from "../inbox/store.js";
-import { mergeRankedInbox } from "./merge.js";
+import { incidentNumberCandidates, mergeRankedInbox } from "./merge.js";
 import {
   InboxRuleSchema,
   RankedInboxError,
@@ -52,12 +52,19 @@ export const getRankedInbox = implement(getRankedInboxContract, () =>
     );
 
     const feedback = yield* feedbackPort.getFeedback;
+    const now = yield* nowIso;
+    const feedSnapshot = { batch: snapshot.data, brief };
+
+    const incidentNumbers = yield* feedbackPort.ensureIncidentNumbers(
+      incidentNumberCandidates(feedSnapshot),
+      now
+    );
 
     return mergeRankedInbox({
-      batch: snapshot.data,
-      brief,
+      ...feedSnapshot,
       feedback,
-      nowIso: yield* nowIso,
+      incidentNumbers,
+      nowIso: now,
     });
   })
 );

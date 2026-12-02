@@ -9,13 +9,22 @@ import type {
 import type { InboxData } from "../src/inbox/contracts.js";
 import type { InboxItem, Topic, TopicMember } from "../src/inbox/model.js";
 import { setIncidentTier } from "../src/ranked/capabilities.js";
-import { mergeRankedInbox, predictTier } from "../src/ranked/merge.js";
+import {
+  incidentNumberCandidates,
+  mergeRankedInbox,
+  predictTier,
+} from "../src/ranked/merge.js";
 import type { MergeRankedInboxInput } from "../src/ranked/merge.js";
-import { compareIncidents, ruleMatchKey } from "../src/ranked/model.js";
+import {
+  compareIncidents,
+  formatIncidentNumber,
+  ruleMatchKey,
+} from "../src/ranked/model.js";
 import type {
   FeedbackSnapshot,
   Incident,
   InboxRule,
+  RankedInbox,
   SetIncidentTierInput,
   TierOverride,
 } from "../src/ranked/model.js";
@@ -479,6 +488,74 @@ describe("ranked inbox merge", () => {
   });
 });
 
+const briefWith = (items: readonly BriefItem[]): BriefSnapshot => ({
+  ...emptyBrief,
+  items: [...items],
+});
+
+const numberOf = (ranked: RankedInbox) =>
+  ranked.inbox.map((incident) => [incident.id, incident.incidentNumber]);
+
+describe("incident numbers", () => {
+  const older = briefItem({
+    id: "mail:older",
+    occurredAt: "2026-12-01T05:00:00.000Z",
+    position: 3,
+  });
+
+  const newer = briefItem({
+    id: "mail:newer",
+    occurredAt: "2026-12-01T07:00:00.000Z",
+    position: 0,
+  });
+
+  it("asks for numbers oldest first, once per item", () => {
+    expect(
+      incidentNumberCandidates({
+        batch: null,
+        brief: briefWith([newer, older, newer]),
+      })
+    ).toEqual(["mail:older", "mail:newer"]);
+  });
+
+  it("keeps each saved number when the rank changes", () => {
+    const incidentNumbers = new Map([
+      ["mail:older", 41],
+      ["mail:newer", 42],
+    ]);
+
+    const first = merge({ brief: briefWith([newer, older]), incidentNumbers });
+
+    const reranked = merge({
+      brief: briefWith([
+        { ...newer, position: 5 },
+        { ...older, position: 0 },
+      ]),
+      incidentNumbers,
+    });
+
+    expect(numberOf(first)).toEqual([
+      ["mail:newer", "INC-42"],
+      ["mail:older", "INC-41"],
+    ]);
+    expect(numberOf(reranked)).toEqual([
+      ["mail:older", "INC-41"],
+      ["mail:newer", "INC-42"],
+    ]);
+  });
+
+  it("numbers by age when no saved numbers are given", () => {
+    expect(numberOf(merge({ brief: briefWith([newer, older]) }))).toEqual([
+      ["mail:newer", "INC-2"],
+      ["mail:older", "INC-1"],
+    ]);
+  });
+
+  it("formats a saved number as INC-N", () => {
+    expect(formatIncidentNumber(7)).toBe("INC-7");
+  });
+});
+
 const memoryFeedback = Layer.effect(
   InboxFeedbackPort,
   Effect.gen(function* buildMemoryFeedback() {
@@ -493,6 +570,10 @@ const memoryFeedback = Layer.effect(
           ),
         })),
       deleteRule: () => Effect.succeed(false),
+      ensureIncidentNumbers: (itemIds) =>
+        Effect.succeed(
+          new Map(itemIds.map((itemId, index) => [itemId, index + 1]))
+        ),
       getFeedback: Ref.get(state),
       recordTier: (change) =>
         Ref.update(state, (current) => ({

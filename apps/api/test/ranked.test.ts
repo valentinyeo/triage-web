@@ -137,6 +137,7 @@ it.effect(
           first.inbox.map((incident) => [incident.id, incident.tier])
         ).toEqual([[slackItem.id, "now"]]);
         expect(first.inbox[0]?.sender).toBe("Acme");
+        expect(first.inbox[0]?.incidentNumber).toBe("INC-1");
         expect(first.clearedCount).toBe(3);
         expect(first.updatedAt).toBe(snapshot.run?.publishedAt);
 
@@ -163,6 +164,7 @@ it.effect(
         const muted = yield* feed();
 
         expect(muted.inbox).toEqual([]);
+        expect(muted.archived[0]?.incidentNumber).toBe("INC-1");
         expect(muted.archived.map((incident) => incident.id)).toEqual([
           slackItem.id,
         ]);

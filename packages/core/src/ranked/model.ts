@@ -107,6 +107,7 @@ export const IncidentSchema = Schema.Struct({
   deferUntil: Schema.NullOr(Schema.String),
   headline: Schema.String,
   id: Schema.String,
+  incidentNumber: Schema.String,
   messages: Schema.Array(ThreadMessageSchema),
   occurredAt: Schema.String,
   overridden: Schema.Boolean,
@@ -227,6 +228,14 @@ export const ruleLabelFor = (tier: Tier, name: string): string =>
   tier === "noise"
     ? `Always mute ${name.trim()}`
     : `Always ${tierLabels[tier]} for ${name.trim()}`;
+
+export const formatIncidentNumber = (value: number): string => `INC-${value}`;
+
+export const uniqueItemIds = (
+  itemIds: readonly string[]
+): readonly string[] => [
+  ...new Set(itemIds.filter((itemId) => itemId.trim() !== "")),
+];
 
 const mailPrefix = "mail:";
 

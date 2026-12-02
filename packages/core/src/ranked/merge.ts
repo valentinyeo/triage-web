@@ -18,7 +18,9 @@ import {
   TierSchema,
   canSyncMailboxArchive,
   compareIncidents,
+  formatIncidentNumber,
   ruleMatchKey,
+  uniqueItemIds,
 } from "./model.js";
 import type {
   AppliedRule,
@@ -76,8 +78,11 @@ export interface MergeRankedInboxInput {
   readonly batch: InboxData | null;
   readonly brief: BriefSnapshot;
   readonly feedback: FeedbackSnapshot;
+  readonly incidentNumbers?: ReadonlyMap<string, number>;
   readonly nowIso: string;
 }
+
+export type FeedSnapshot = Pick<MergeRankedInboxInput, "batch" | "brief">;
 
 const threadKey = (source: string, account: string, threadId: string) =>
   `${source}:${account}:${threadId}`;
@@ -281,6 +286,22 @@ export const feedFromBrief = (brief: BriefSnapshot): FeedBase => {
   };
 };
 
+const feedBaseOf = ({ batch, brief }: FeedSnapshot): FeedBase =>
+  batch === null ? feedFromBrief(brief) : feedFromBatch(batch);
+
+const byOldest = (left: Candidate, right: Candidate) =>
+  left.occurredAt.localeCompare(right.occurredAt) ||
+  left.id.localeCompare(right.id);
+
+const oldestFirst = (base: FeedBase): readonly string[] =>
+  uniqueItemIds(
+    base.candidates.toSorted(byOldest).map((candidate) => candidate.id)
+  );
+
+export const incidentNumberCandidates = (
+  snapshot: FeedSnapshot
+): readonly string[] => oldestFirst(feedBaseOf(snapshot));
+
 interface Resolved {
   readonly appliedRule: AppliedRule | null;
   readonly overridden: boolean;
@@ -376,7 +397,8 @@ const bucketOf = (
 const incidentOf = (
   candidate: Candidate,
   resolved: Resolved,
-  bucket: Bucket
+  bucket: Bucket,
+  incidentNumber: number | undefined
 ): Incident => ({
   account: candidate.account,
   appliedRule: resolved.appliedRule,
@@ -387,6 +409,8 @@ const incidentOf = (
   deferUntil: bucket.kind === "deferred" ? bucket.until : null,
   headline: candidate.headline,
   id: candidate.id,
+  incidentNumber:
+    incidentNumber === undefined ? "" : formatIncidentNumber(incidentNumber),
   messages: candidate.messages,
   occurredAt: candidate.occurredAt,
   overridden: resolved.overridden,
@@ -424,9 +448,13 @@ const failedArchivesOf = (
     )
     .toSorted((left, right) => left.itemId.localeCompare(right.itemId));
 
+const fallbackNumbers = (base: FeedBase): ReadonlyMap<string, number> =>
+  new Map(oldestFirst(base).map((itemId, index) => [itemId, index + 1]));
+
 export const mergeRankedInbox = (input: MergeRankedInboxInput): RankedInbox => {
   const { batch, brief, feedback, nowIso } = input;
-  const base = batch === null ? feedFromBrief(brief) : feedFromBatch(batch);
+  const base = feedBaseOf(input);
+  const numbers = input.incidentNumbers ?? fallbackNumbers(base);
   const marks = new Map(brief.marks.map((mark) => [mark.itemId, mark]));
 
   const overrides = new Map(
@@ -453,7 +481,12 @@ export const mergeRankedInbox = (input: MergeRankedInboxInput): RankedInbox => {
       nowIso
     );
 
-    const incident = incidentOf(candidate, resolved, bucket);
+    const incident = incidentOf(
+      candidate,
+      resolved,
+      bucket,
+      numbers.get(candidate.id)
+    );
 
     if (bucket.kind === "inbox") {
       inbox.push(incident);

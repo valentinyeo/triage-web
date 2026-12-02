@@ -25,6 +25,7 @@ export const subscriptions = Subscription.make<AppModel, AppMessage>()(() => ({
         binding("3", "fyi"),
         binding("4", "noise"),
         binding("e", "archive"),
+        binding("c", "copyId"),
         binding("h", "defer"),
         binding("o", "open"),
         binding("/", "filter"),

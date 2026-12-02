@@ -204,6 +204,50 @@ const threadView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html => {
       );
 };
 
+const copyIdView = (
+  model: AppModel,
+  incident: Incident,
+  h: HtmlBuilder<AppMessage>
+): Html => {
+  const number = incident.incidentNumber;
+
+  if (number === "") {
+    return h.empty;
+  }
+
+  const isCopied = Option.exists(
+    model.copiedId,
+    (itemId) => itemId === incident.id
+  );
+
+  return h.div(
+    [h.Class("detail-id")],
+    [
+      h.button(
+        [
+          h.Type("button"),
+          h.Class(isCopied ? "copy-id is-copied" : "copy-id"),
+          h.AriaLabel(`Copy incident number ${number}`),
+          h.AriaKeyshortcuts("c"),
+          h.Title(`Copy ${number} (c)`),
+          h.OnClick(Message.ClickedCopyId({ itemId: incident.id })),
+        ],
+        [
+          h.span([h.Class("copy-id-number")], [number]),
+          h.span(
+            [h.Class("copy-id-label"), h.AriaHidden(true)],
+            [isCopied ? "Copied" : "Copy"]
+          ),
+        ]
+      ),
+      h.span(
+        [h.Class("visually-hidden"), h.AriaLive("polite")],
+        [isCopied ? `Copied ${number}` : ""]
+      ),
+    ]
+  );
+};
+
 const detailView = (
   model: AppModel,
   incident: Incident,
@@ -215,6 +259,7 @@ const detailView = (
       h.header(
         [h.Class("detail-head")],
         [
+          copyIdView(model, incident, h),
           h.h2([h.Class("detail-title")], [incident.headline]),
           h.p(
             [h.Class("detail-meta")],

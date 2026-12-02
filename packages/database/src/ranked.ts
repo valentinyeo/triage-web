@@ -5,6 +5,7 @@ import {
   InboxRuleSchema,
   RankedInboxError,
   TierOverrideSchema,
+  uniqueItemIds,
 } from "@triage-web/core";
 import type { TierChange } from "@triage-web/core";
 import { Effect, Layer, Schema } from "effect";
@@ -47,6 +48,27 @@ const selectCorrections = statement(
   "SELECT id, item_id AS itemId, source, account, sender, headline, predicted_tier AS predictedTier, chosen_tier AS chosenTier, rule_id AS ruleId, created_at AS createdAt FROM inbox_corrections ORDER BY created_at DESC, id DESC LIMIT ?",
   [RECENT_CORRECTION_LIMIT]
 );
+
+const IncidentNumberRowSchema = Schema.Struct({
+  incidentNumber: Schema.Int,
+  itemId: Schema.String,
+});
+
+const decodeIncidentNumbers = Schema.decodeUnknownEffect(
+  Schema.Array(IncidentNumberRowSchema)
+);
+
+const insertIncidentNumbers = (ids: string, createdAt: string) =>
+  statement(
+    "INSERT OR IGNORE INTO inbox_incident_numbers (item_id, created_at) SELECT value, ? FROM json_each(?) WHERE value NOT IN (SELECT item_id FROM inbox_incident_numbers) ORDER BY key",
+    [createdAt, ids]
+  );
+
+const selectIncidentNumbers = (ids: string) =>
+  statement(
+    "SELECT item_id AS itemId, incident_number AS incidentNumber FROM inbox_incident_numbers WHERE item_id IN (SELECT value FROM json_each(?))",
+    [ids]
+  );
 
 const decodeOverrides = Schema.decodeUnknownEffect(
   Schema.Array(TierOverrideSchema)
@@ -125,6 +147,25 @@ export const inboxFeedbackLayer = (sql: FeedbackSql) =>
             ])
           )
           .pipe(Effect.map((rows) => rows.length > 0)),
+      ensureIncidentNumbers: (itemIds, createdAt) => {
+        const ordered = uniqueItemIds(itemIds);
+
+        if (ordered.length === 0) {
+          return Effect.succeed(new Map<string, number>());
+        }
+
+        const ids = JSON.stringify(ordered);
+
+        return sql.batch([insertIncidentNumbers(ids, createdAt)]).pipe(
+          Effect.andThen(sql.all(selectIncidentNumbers(ids))),
+          Effect.flatMap(decodeIncidentNumbers),
+          Effect.mapError(storageFailed),
+          Effect.map(
+            (rows) =>
+              new Map(rows.map((row) => [row.itemId, row.incidentNumber]))
+          )
+        );
+      },
       getFeedback: Effect.gen(function* readFeedback() {
         const overrides = yield* sql
           .all(selectOverrides)

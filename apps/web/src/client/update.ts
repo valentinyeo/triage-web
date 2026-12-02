@@ -16,6 +16,7 @@ import { modifyFields } from "foldkit/struct";
 
 import {
   BlurFilter,
+  CopyIncidentNumber,
   FetchFeed,
   FocusFilter,
   OpenIncident,
@@ -499,6 +500,7 @@ const refresh = (model: AppModel): AppUpdate => ({
 
 const select = (model: AppModel, itemId: string, readerOpen: boolean) =>
   modifyFields(model, {
+    copiedId: () => Option.none(),
     readerOpen: () => readerOpen,
     selectedId: () => Option.some(itemId),
   });
@@ -552,6 +554,19 @@ const openUrl = (model: AppModel, incident: Incident): AppUpdate =>
     ? unchanged(model)
     : { commands: [OpenIncident({ url: incident.url })], model };
 
+const copyId = (model: AppModel, incident: Incident): AppUpdate =>
+  incident.incidentNumber === ""
+    ? unchanged(model)
+    : {
+        commands: [
+          CopyIncidentNumber({
+            incidentNumber: incident.incidentNumber,
+            itemId: incident.id,
+          }),
+        ],
+        model: modifyFields(model, { copiedId: () => Option.none() }),
+      };
+
 const archiveOrRestore = (model: AppModel, placement: IncidentPlacement) =>
   placement.bucket === "inbox"
     ? markPlacement(model, placement, "archive")
@@ -574,6 +589,8 @@ const tierShortcut = (tier: Tier) => (model: AppModel) =>
 const shortcutHandlers = {
   archive: (model: AppModel) =>
     withSelected(model, (placement) => archiveOrRestore(model, placement)),
+  copyId: (model: AppModel) =>
+    withSelected(model, (placement) => copyId(model, placement.incident)),
   defer: (model: AppModel) =>
     withSelected(model, (placement) =>
       markPlacement(model, placement, "defer")
@@ -631,6 +648,10 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     ClickedBack: () => ({
       model: modifyFields(model, { readerOpen: () => false }),
     }),
+    ClickedCopyId: ({ itemId }) =>
+      withPlacement(model, itemId, (placement) =>
+        copyId(model, placement.incident)
+      ),
     ClickedDefer: ({ itemId }) =>
       withPlacement(model, itemId, (placement) =>
         markPlacement(model, placement, "defer")
@@ -653,6 +674,7 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     ClickedRetryArchives: () => retryArchives(model),
     ClickedTab: ({ tab }) => ({
       model: modifyFields(model, {
+        copiedId: () => Option.none(),
         readerOpen: () => false,
         selectedId: () => Option.none(),
         tab: () => tab,
@@ -670,6 +692,12 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     }),
     ClickedUndo: () => undo(model),
     CompletedDomTask: () => unchanged(model),
+    FailedCopyIncidentNumber: () => ({
+      model: modifyFields(model, {
+        copiedId: () => Option.none(),
+        notice: notice("copy_failed"),
+      }),
+    }),
     FailedDeleteRule: ({ rule }) => ({
       model: modifyFields(model, {
         notice: notice("rule_failed"),
@@ -700,6 +728,13 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     PressedEnter: ({ onControl }) =>
       onControl ? unchanged(model) : shortcutHandlers.open(model),
     PressedShortcut: ({ shortcut }) => shortcutHandlers[shortcut](model),
+    SucceededCopyIncidentNumber: ({ itemId }) => ({
+      model: modifyFields(model, {
+        copiedId: () => Option.some(itemId),
+        notice: (current) =>
+          current.pipe(Option.filter((value) => value !== "copy_failed")),
+      }),
+    }),
     SucceededDeleteRule: () => refresh(model),
     SucceededFetchFeed: ({ feed, nowMillis }) => ({
       model: fetched(

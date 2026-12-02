@@ -472,3 +472,17 @@ export const InboxCorrections = sqliteTable(
     ),
   ]
 );
+
+export const InboxIncidentNumbers = sqliteTable(
+  "inbox_incident_numbers",
+  {
+    createdAt: text("created_at").notNull(),
+    incidentNumber: integer("incident_number").primaryKey({
+      autoIncrement: true,
+    }),
+    itemId: text("item_id").notNull(),
+  },
+  (table) => [
+    uniqueIndex("inbox_incident_numbers_item_id_idx").on(table.itemId),
+  ]
+);

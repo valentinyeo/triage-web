@@ -167,6 +167,24 @@ export const RevealRow = Command.define("RevealRow", {
   messages: [Message.CompletedDomTask],
 });
 
+export const CopyIncidentNumber = Command.define("CopyIncidentNumber", {
+  args: { incidentNumber: Schema.String, itemId: Schema.String },
+  execute: ({ incidentNumber, itemId }) =>
+    Effect.tryPromise({
+      catch: () => new InboxRequestError({ code: "transport" }),
+      try: () => navigator.clipboard.writeText(incidentNumber),
+    }).pipe(
+      Effect.match({
+        onFailure: () => Message.FailedCopyIncidentNumber(),
+        onSuccess: () => Message.SucceededCopyIncidentNumber({ itemId }),
+      })
+    ),
+  messages: [
+    Message.SucceededCopyIncidentNumber,
+    Message.FailedCopyIncidentNumber,
+  ],
+});
+
 export const OpenIncident = Command.define("OpenIncident", {
   args: { url: Schema.String },
   execute: ({ url }) =>

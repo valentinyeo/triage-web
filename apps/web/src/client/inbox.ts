@@ -156,9 +156,13 @@ export const matchesFilter = (incident: Incident, filter: string) => {
 
   return (
     needle === "" ||
-    [incident.headline, incident.sender, incident.source, incident.why].some(
-      (field) => field.toLowerCase().includes(needle)
-    )
+    [
+      incident.incidentNumber,
+      incident.headline,
+      incident.sender,
+      incident.source,
+      incident.why,
+    ].some((field) => field.toLowerCase().includes(needle))
   );
 };
 

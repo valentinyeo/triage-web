@@ -1,4 +1,4 @@
-import { InboxFeedbackPort } from "@triage-web/core";
+import { InboxFeedbackPort, uniqueItemIds } from "@triage-web/core";
 import type { FeedbackSnapshot } from "@triage-web/core";
 import { Effect, Layer, Ref } from "effect";
 
@@ -12,6 +12,7 @@ export const memoryFeedbackLayer = Layer.effect(
   InboxFeedbackPort,
   Effect.gen(function* memoryFeedback() {
     const state = yield* Ref.make(emptyFeedback);
+    const numbers = yield* Ref.make<ReadonlyMap<string, number>>(new Map());
 
     return InboxFeedbackPort.of({
       clearTier: (itemId) =>
@@ -29,6 +30,22 @@ export const memoryFeedbackLayer = Layer.effect(
             rules: current.rules.filter((rule) => rule.id !== ruleId),
           },
         ]),
+      ensureIncidentNumbers: (itemIds) =>
+        Ref.modify(numbers, (current) => {
+          const wanted = new Set(uniqueItemIds(itemIds));
+          const next = new Map(current);
+
+          for (const itemId of wanted) {
+            if (!next.has(itemId)) {
+              next.set(itemId, next.size + 1);
+            }
+          }
+
+          return [
+            new Map([...next].filter(([itemId]) => wanted.has(itemId))),
+            next,
+          ];
+        }),
       getFeedback: Ref.get(state),
       recordTier: ({ correction, override, rule }) =>
         Ref.update(state, (current) => ({

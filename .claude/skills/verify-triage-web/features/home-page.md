@@ -1,6 +1,6 @@
 # Ranked inbox screen
 
-The home page is the ranked all-incidents inbox. It is a server-rendered document titled `Triage` that loads `GET /api/inbox/feed` from the same origin. On screens wider than 900px it is a split view: a ranked list on the left grouped into Now, Soon and FYI, and a reader on the right. At 900px and below the list fills the screen and opening an incident shows the reader with a `Back` button. The browser holds no token: the site's own Worker forwards the inbox and mark routes to the API Worker and adds the token on the server.
+The home page is the ranked all-incidents inbox. It is a server-rendered document titled `Triage` that loads `GET /api/inbox/feed` from the same origin. On screens wider than 900px, except portrait screens up to 1050px, it is a split view: a ranked list on the left grouped into Now, Soon and FYI, and a reader on the right. At 900px and below, and on portrait screens up to 1050px, it is a single-column phone layout: the page scrolls natively, the topbar stacks with the filter on its own row, each row shows `Archive` and `Defer` under its preview, the key bar and key hints are hidden, and opening an incident shows the reader with a `← Back` button (accessible name `Back`). Touch screens hide the key bar and key hints at every width. The browser holds no token: the site's own Worker forwards the inbox and mark routes to the API Worker and adds the token on the server.
 
 ## Sub-features
 

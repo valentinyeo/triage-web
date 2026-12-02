@@ -133,6 +133,30 @@ export const mattDm = incident({
   why: "person waiting · waiting on you",
 });
 
+export const croCase = incident({
+  headline: "CRO test results",
+  id: "case:work:cro",
+  incidentNumber: "INC-70",
+  messages: [
+    {
+      context: "#cro",
+      sender: "Anna",
+      sentAt: "2026-12-01T07:40:00.000Z",
+      text: "Variant B won the checkout test",
+    },
+    {
+      context: "#team-hearts",
+      sender: "Ben",
+      sentAt: "2026-12-01T07:45:00.000Z",
+      text: "Shipping B to everyone tomorrow",
+    },
+  ],
+  occurredAt: "2026-12-01T07:45:00.000Z",
+  score: 98,
+  sender: "Anna",
+  source: "case",
+});
+
 export const silent = incident({
   headline: "Calendar ping",
   id: "mail:work:silent",

@@ -7,13 +7,7 @@ import type {
   BriefSnapshot,
 } from "../brief/model.js";
 import type { InboxData } from "../inbox/contracts.js";
-import type {
-  Category,
-  InboxItem,
-  Message,
-  Source,
-  Topic,
-} from "../inbox/model.js";
+import type { Category, InboxItem, Source, Topic } from "../inbox/model.js";
 import {
   TierSchema,
   canSyncMailboxArchive,
@@ -34,6 +28,7 @@ import type {
   Tier,
   TierOverride,
 } from "./model.js";
+import { memberThread, messagesOf } from "./thread.js";
 
 export const NOW_SCORE = 70;
 
@@ -112,34 +107,11 @@ export const predictTier = (
 
 const isTier = Schema.is(TierSchema);
 
-interface MessageSource {
-  readonly from: string;
-  readonly full?: readonly Message[] | null | undefined;
-  readonly last_message_at: string;
-  readonly text?: string | null | undefined;
-}
-
 const bySentAt = (left: ThreadMessage, right: ThreadMessage) =>
   left.sentAt.localeCompare(right.sentAt);
 
 const nonEmpty = (value: string | null | undefined) =>
   value === null || value === undefined || value.trim() === "" ? null : value;
-
-const messagesOf = (source: MessageSource): readonly ThreadMessage[] => {
-  if (source.full !== null && source.full !== undefined) {
-    return source.full.map((message) => ({
-      sender: message.f,
-      sentAt: message.t,
-      text: message.x,
-    }));
-  }
-
-  const text = nonEmpty(source.text);
-
-  return text === null
-    ? []
-    : [{ sender: source.from, sentAt: source.last_message_at, text }];
-};
 
 const bodyOf = (
   text: string | null | undefined,
@@ -162,9 +134,8 @@ const topicCandidate = (
 ): Candidate => {
   const members = topic.members ?? [];
   const key = actionKey(topic.account, topic.thread_id);
-  const memberThread = members.flatMap(messagesOf).toSorted(bySentAt);
-
-  const messages = memberThread.length > 0 ? memberThread : itemMessages(item);
+  const thread = memberThread(members);
+  const messages = thread.length > 0 ? thread : itemMessages(item);
 
   return {
     account: topic.account,

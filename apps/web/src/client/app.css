@@ -731,6 +731,26 @@ kbd {
   font-weight: 600;
 }
 
+.message-from {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.message-meta .message-context {
+  background: var(--surface-active);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow: hidden;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .thread-empty {
   color: var(--text-muted);
   font-size: 12.5px;

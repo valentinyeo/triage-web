@@ -172,6 +172,15 @@ const whyView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html =>
     ]
   );
 
+const contextView = (
+  context: string | null | undefined,
+  h: HtmlBuilder<AppMessage>
+): readonly Html[] => {
+  const label = context?.trim() ?? "";
+
+  return label === "" ? [] : [h.span([h.Class("message-context")], [label])];
+};
+
 const threadView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html => {
   if (incident.messages.length > 0) {
     return h.ol(
@@ -183,7 +192,13 @@ const threadView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html => {
             h.div(
               [h.Class("message-meta")],
               [
-                h.span([], [message.sender]),
+                h.div(
+                  [h.Class("message-from")],
+                  [
+                    h.span([], [message.sender]),
+                    ...contextView(message.context, h),
+                  ]
+                ),
                 h.time(
                   [h.Datetime(message.sentAt)],
                   [formatTimestamp(message.sentAt)]

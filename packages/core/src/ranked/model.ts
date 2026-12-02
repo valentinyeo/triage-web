@@ -81,6 +81,7 @@ export const TierChangeSchema = Schema.Struct({
 export type TierChange = typeof TierChangeSchema.Type;
 
 export const ThreadMessageSchema = Schema.Struct({
+  context: Schema.optional(Schema.NullOr(Schema.String)),
   sender: Schema.String,
   sentAt: Schema.String,
   text: Schema.String,

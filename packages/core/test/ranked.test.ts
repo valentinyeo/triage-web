@@ -599,6 +599,162 @@ describe("incident message text", () => {
   );
 });
 
+const slackMember = (
+  subject: string,
+  thread: string,
+  messages: readonly { f: string; t: string; x: string }[]
+): TopicMember =>
+  member({
+    from: messages[0]?.f ?? "",
+    full: [...messages],
+    source: "slack",
+    subject,
+    thread_id: thread,
+    url: `https://slack.example.invalid/${thread}`,
+  });
+
+const threadOf = (topics: readonly Topic[]) =>
+  merge({ batch: batch({ topics: [...topics] }) }).inbox[0]?.messages ?? [];
+
+describe("case threads", () => {
+  it.effect(
+    "labels each message with its channel on a multi-channel case",
+    () =>
+      Effect.sync(() => {
+        const messages = threadOf([
+          topic({
+            members: [
+              slackMember("#cro", "cro-1", [
+                { f: "Anna", t: "2026-12-01T06:10:00.000Z", x: "B won" },
+              ]),
+              slackMember("#team-hearts", "hearts-1", [
+                { f: "Ben", t: "2026-12-01T06:20:00.000Z", x: "Ship B" },
+              ]),
+              member({
+                from: "Wise",
+                last_message_at: "2026-12-01T06:30:00.000Z",
+                subject:
+                  "Your VAT payment failed and needs a retry before the cut-off",
+                text: "Retry today",
+              }),
+            ],
+          }),
+        ]);
+
+        expect(messages).toEqual([
+          {
+            context: "#cro",
+            sender: "Anna",
+            sentAt: "2026-12-01T06:10:00.000Z",
+            text: "B won",
+          },
+          {
+            context: "#team-hearts",
+            sender: "Ben",
+            sentAt: "2026-12-01T06:20:00.000Z",
+            text: "Ship B",
+          },
+          {
+            context: "Mail · Your VAT payment failed and needs a…",
+            sender: "Wise",
+            sentAt: "2026-12-01T06:30:00.000Z",
+            text: "Retry today",
+          },
+        ]);
+      })
+  );
+
+  it.effect("leaves a single-channel thread unlabelled", () =>
+    Effect.sync(() => {
+      const messages = threadOf([
+        topic({
+          members: [
+            slackMember("#cro", "cro-1", [
+              { f: "Anna", t: "2026-12-01T06:10:00.000Z", x: "B won" },
+              { f: "Ben", t: "2026-12-01T06:20:00.000Z", x: "Ship B" },
+            ]),
+            slackMember("#cro", "cro-2", [
+              { f: "Cleo", t: "2026-12-01T06:30:00.000Z", x: "Agreed" },
+            ]),
+          ],
+        }),
+      ]);
+
+      expect(messages.map((message) => message.text)).toEqual([
+        "B won",
+        "Ship B",
+        "Agreed",
+      ]);
+
+      for (const message of messages) {
+        expect(message).not.toHaveProperty("context");
+      }
+    })
+  );
+
+  it.effect("drops a todo copy of a Slack message from the same second", () =>
+    Effect.sync(() => {
+      const messages = threadOf([
+        topic({
+          members: [
+            member({
+              from: "Valentin",
+              last_message_at: "2026-12-01T06:10:00.000Z",
+              source: "todo",
+              subject: "Follow up on CRO",
+              text: "follow up",
+              thread_id: "todo-1",
+            }),
+            slackMember("#cro", "cro-1", [
+              {
+                f: "Anna",
+                t: "2026-12-01T06:10:00.450Z",
+                x: "Can you follow up on the checkout test?",
+              },
+              { f: "Ben", t: "2026-12-01T06:20:00.000Z", x: "On it" },
+            ]),
+          ],
+        }),
+      ]);
+
+      expect(messages).toEqual([
+        {
+          sender: "Anna",
+          sentAt: "2026-12-01T06:10:00.450Z",
+          text: "Can you follow up on the checkout test?",
+        },
+        { sender: "Ben", sentAt: "2026-12-01T06:20:00.000Z", text: "On it" },
+      ]);
+      expect(messages[0]).not.toHaveProperty("context");
+    })
+  );
+
+  it.effect("keeps one copy of the same text sent in the same second", () =>
+    Effect.sync(() => {
+      const messages = threadOf([
+        topic({
+          members: [
+            slackMember("#cro", "cro-1", [
+              { f: "Anna", t: "2026-12-01T06:10:00.100Z", x: "B  won" },
+            ]),
+            slackMember("#team-hearts", "hearts-1", [
+              { f: "Anna", t: "2026-12-01T06:10:00.900Z", x: "b won " },
+              { f: "Ben", t: "2026-12-01T06:20:00.000Z", x: "Ship B" },
+            ]),
+          ],
+        }),
+      ]);
+
+      expect(
+        messages.map((message) => [message.context, message.text])
+      ).toEqual([
+        ["#cro", "B  won"],
+        ["#team-hearts", "Ship B"],
+      ]);
+    })
+  );
+});
+
 const briefWith = (items: readonly BriefItem[]): BriefSnapshot => ({
   ...emptyBrief,
   items: [...items],

@@ -32,6 +32,7 @@ import { Load, initialModel } from "../src/client/model.js";
 import { update } from "../src/client/update.js";
 import { view } from "../src/features/app.js";
 import {
+  croCase,
   csvQuestion,
   feed,
   freeAgent,
@@ -121,6 +122,19 @@ it("filters across headline, sender, source and why, and Escape clears it", () =
     Subscription.emit(Message.PressedShortcut({ shortcut: "escape" })),
     Command.resolve(BlurFilter(), Message.CompletedDomTask()),
     expectAll(all.selector(".row")).toHaveCount(4)
+  );
+});
+
+it("labels each message with its channel on a multi-channel case", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [croCase, mattDm, ...feed.inbox] })),
+    expectAll(all.selector(".thread .message-context")).toHaveCount(2),
+    expect(selector(".thread .message-context")).toHaveText("#cro"),
+    expect(selector(".thread")).toContainText("#team-hearts"),
+    click(selector(`#${domIdOf(mattDm.id)}`)),
+    expectAll(all.selector(".thread .message")).toHaveCount(2),
+    expect(selector(".message-context")).toBeAbsent()
   );
 });
 

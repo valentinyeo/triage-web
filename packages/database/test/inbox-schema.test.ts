@@ -24,6 +24,7 @@ const expectedTables = [
   "actions",
   "inbox_batches",
   "inbox_corrections",
+  "inbox_incident_numbers",
   "inbox_items",
   "inbox_rules",
   "inbox_tier_overrides",

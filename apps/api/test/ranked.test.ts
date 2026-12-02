@@ -72,8 +72,10 @@ const briefLayer = Layer.effect(
           marks: current.marks.filter((mark) => mark.itemId !== itemId),
         })).pipe(Effect.as(true)),
       getLatest: Ref.get(state),
+      listQueuedArchives: Effect.succeed([]),
       publishRun: (run, items) =>
         Effect.succeed({ itemCount: items.length, runId: run.id }),
+      recordArchiveSync: () => Effect.succeed(false),
       setMark: (mark) =>
         Ref.update(state, (current) => ({
           ...current,

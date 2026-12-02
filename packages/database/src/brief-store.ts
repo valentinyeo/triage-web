@@ -1,4 +1,16 @@
-import { and, desc, eq, isNull, ne, notLike, or } from "drizzle-orm";
+import type { BriefArchiveSync } from "@triage-web/core";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  like,
+  ne,
+  notLike,
+  or,
+} from "drizzle-orm";
 import type { SQLJsDatabase } from "drizzle-orm/sql-js";
 import { Context, Effect, Layer, Schema } from "effect";
 
@@ -29,10 +41,17 @@ import {
 export interface BriefStoreOperations {
   readonly clearMark: (itemId: string) => Effect.Effect<boolean, DatabaseError>;
   readonly getLatest: Effect.Effect<BriefSnapshot, DatabaseError>;
+  readonly listQueuedArchives: Effect.Effect<
+    readonly BriefMarkRow[],
+    DatabaseError
+  >;
   readonly publishRun: (
     run: BriefRunRow,
     items: readonly BriefItemRow[]
   ) => Effect.Effect<PublishedBrief, DatabaseError>;
+  readonly recordArchiveSync: (
+    sync: BriefArchiveSync
+  ) => Effect.Effect<boolean, DatabaseError>;
   readonly setMark: (mark: BriefMarkRow) => Effect.Effect<void, DatabaseError>;
   readonly upsertClients: (
     clients: readonly BriefClientRow[]
@@ -59,6 +78,32 @@ export const clearableMark = (itemId: string) =>
       eq(BriefMarks.account, "")
     )
   );
+
+export const queuedMailArchive = and(
+  eq(BriefMarks.kind, "archive"),
+  eq(BriefMarks.syncState, "queued"),
+  like(BriefMarks.itemId, "mail:%"),
+  isNotNull(BriefMarks.account),
+  ne(BriefMarks.account, "")
+);
+
+export const queuedArchiveOrder = [
+  asc(BriefMarks.updatedAt),
+  asc(BriefMarks.itemId),
+];
+
+export const syncableArchive = (itemId: string) =>
+  and(eq(BriefMarks.itemId, itemId), eq(BriefMarks.kind, "archive"));
+
+export const archiveSyncValues = (sync: BriefArchiveSync) => ({
+  syncError: sync.syncError,
+  syncState: sync.syncState,
+  updatedAt: sync.updatedAt,
+});
+
+export const decodeMarkRows = Schema.decodeUnknownEffect(
+  Schema.Array(BriefMarkRowSchema)
+);
 
 const write = <A>(operation: DatabaseOperation, run: () => A) =>
   Effect.try({ catch: briefFailure(operation), try: run });
@@ -132,6 +177,17 @@ export const makeDrizzleBriefStore = (
 
     return { clients, items, marks, run };
   }),
+  listQueuedArchives: write("listRecent", () =>
+    db
+      .select()
+      .from(BriefMarks)
+      .where(queuedMailArchive)
+      .orderBy(...queuedArchiveOrder)
+      .all()
+  ).pipe(
+    Effect.flatMap(decodeMarkRows),
+    Effect.mapError(briefFailure("listRecent"))
+  ),
   publishRun: (run, items) =>
     Effect.gen(function* publish() {
       const sourcesJson = yield* Schema.encodeEffect(StoredSourcesSchema)(
@@ -167,6 +223,17 @@ export const makeDrizzleBriefStore = (
         })
       );
     }),
+  recordArchiveSync: (sync) =>
+    write(
+      "record",
+      () =>
+        db
+          .update(BriefMarks)
+          .set(archiveSyncValues(sync))
+          .where(syncableArchive(sync.itemId))
+          .returning({ itemId: BriefMarks.itemId })
+          .all().length > 0
+    ),
   setMark: (mark) =>
     write("record", () => {
       db.insert(BriefMarks)

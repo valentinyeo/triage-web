@@ -16,7 +16,9 @@ const unusedBrief = Effect.fail(
 const briefLayer = Layer.succeed(BriefPort, {
   clearMark: () => unusedBrief,
   getLatest: unusedBrief,
+  listQueuedArchives: unusedBrief,
   publishRun: () => unusedBrief,
+  recordArchiveSync: () => unusedBrief,
   setMark: () => unusedBrief,
   upsertClients: () => unusedBrief,
 });

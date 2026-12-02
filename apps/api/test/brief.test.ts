@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
 import {
+  BriefMarkSchema,
   BriefPort,
   CurrentBriefViewSchema,
   InboxError,
@@ -69,6 +70,23 @@ const inboxLayer = Layer.succeed(InboxStore, {
   sync: () => unusedInbox,
 });
 
+const mailboxArchive = (mark: BriefMark) =>
+  mark.kind === "archive" &&
+  mark.itemId.startsWith("mail:") &&
+  (mark.account ?? "") !== "";
+
+const lockedArchive = (mark: BriefMark) =>
+  mailboxArchive(mark) && mark.syncState === "synced";
+
+const queuedArchive = (mark: BriefMark) =>
+  mailboxArchive(mark) && mark.syncState === "queued";
+
+const oldestFirst = (left: BriefMark, right: BriefMark) => {
+  const byTime = left.updatedAt.localeCompare(right.updatedAt);
+
+  return byTime === 0 ? left.itemId.localeCompare(right.itemId) : byTime;
+};
+
 const briefLayer = Layer.effect(
   BriefPort,
   Effect.gen(function* memoryBrief() {
@@ -81,17 +99,49 @@ const briefLayer = Layer.effect(
 
     return BriefPort.of({
       clearMark: (itemId) =>
-        Ref.update(state, (snapshot) => ({
-          ...snapshot,
-          marks: snapshot.marks.filter((mark) => mark.itemId !== itemId),
-        })).pipe(Effect.as(true)),
+        Ref.modify(state, (snapshot) =>
+          snapshot.marks.some(
+            (mark) => mark.itemId === itemId && lockedArchive(mark)
+          )
+            ? [false, snapshot]
+            : [
+                true,
+                {
+                  ...snapshot,
+                  marks: snapshot.marks.filter(
+                    (mark) => mark.itemId !== itemId
+                  ),
+                },
+              ]
+        ),
       getLatest: Ref.get(state),
+      listQueuedArchives: Ref.get(state).pipe(
+        Effect.map((snapshot) =>
+          snapshot.marks.filter(queuedArchive).toSorted(oldestFirst)
+        )
+      ),
       publishRun: (published, items) =>
         Ref.update(state, (snapshot) => ({
           ...snapshot,
           items,
           run: published,
         })).pipe(Effect.as({ itemCount: items.length, runId: published.id })),
+      recordArchiveSync: (sync) =>
+        Ref.modify(state, (snapshot) =>
+          snapshot.marks.some(
+            (mark) => mark.itemId === sync.itemId && mark.kind === "archive"
+          )
+            ? [
+                true,
+                {
+                  ...snapshot,
+                  marks: snapshot.marks.map((mark) =>
+                    mark.itemId === sync.itemId ? { ...mark, ...sync } : mark
+                  ),
+                },
+              ]
+            : [false, snapshot]
+        ),
       setMark: (mark) =>
         Ref.update(state, (snapshot) => ({
           ...snapshot,
@@ -156,6 +206,8 @@ it.effect(
           for (const input of [
             request("current", undefined, authorization),
             request("publish", "not json", authorization),
+            request("marks/queued", undefined, authorization),
+            request("marks/sync", "not json", authorization),
           ]) {
             const response = yield* Effect.promise(() => web.handler(input));
 
@@ -322,4 +374,153 @@ it.effect(
         expect((yield* current()).actNow).toEqual([item]);
       })
     )
+);
+
+const queuedItems: readonly BriefItem[] = [
+  { ...item, id: "mail:queued-a", position: 0 },
+  { ...item, id: "mail:queued-b", position: 1 },
+  { ...item, id: "slack:local", position: 2, source: "slack" },
+  { ...item, id: "mail:deferred", position: 3 },
+  { ...item, id: "mail:done", position: 4 },
+];
+
+const QueuedArchivesSchema = Schema.Struct({
+  marks: Schema.Array(BriefMarkSchema),
+});
+
+const openBrief = Effect.gen(function* openPublishedBrief() {
+  const web = yield* openHandler;
+
+  const send = (path: string, body?: string) =>
+    Effect.promise(() => web.handler(request(path, body)));
+
+  const invoke = (path: string, body?: string) =>
+    send(path, body).pipe(Effect.flatMap(readJson));
+
+  const current = () =>
+    invoke("current").pipe(
+      Effect.flatMap(Schema.decodeUnknownEffect(CurrentBriefViewSchema))
+    );
+
+  const queuedIds = () =>
+    invoke("marks/queued").pipe(
+      Effect.flatMap(Schema.decodeUnknownEffect(QueuedArchivesSchema)),
+      Effect.map((body) => body.marks.map((entry) => entry.itemId))
+    );
+
+  const mark = (body: Record<string, string>) =>
+    invoke("mark", JSON.stringify(body));
+
+  const sync = (body: Record<string, string>) =>
+    invoke("marks/sync", JSON.stringify(body));
+
+  yield* invoke("publish", JSON.stringify({ items: queuedItems, run }));
+
+  return { current, mark, queuedIds, send, sync };
+});
+
+it.effect(
+  "lists queued mailbox archives and records synced and failed results",
+  () =>
+    Effect.scoped(
+      Effect.gen(function* queuedArchives() {
+        const { current, mark, queuedIds, send, sync } = yield* openBrief;
+
+        yield* mark({
+          account: "work",
+          action: "archive",
+          itemId: "mail:queued-a",
+        });
+        yield* mark({
+          account: "yeo",
+          action: "archive",
+          itemId: "slack:local",
+        });
+        yield* mark({
+          action: "defer",
+          deferUntil: "9999-12-01T07:00:00.000Z",
+          itemId: "mail:deferred",
+        });
+        yield* mark({ action: "done", itemId: "mail:done" });
+        yield* mark({
+          account: "work",
+          action: "archive",
+          itemId: "mail:queued-b",
+        });
+
+        expect(yield* queuedIds()).toEqual(["mail:queued-a", "mail:queued-b"]);
+        expect(
+          yield* sync({ itemId: "mail:queued-a", syncState: "synced" })
+        ).toEqual({ itemId: "mail:queued-a", updated: true });
+        expect(yield* queuedIds()).toEqual(["mail:queued-b"]);
+
+        const lockedUndo = yield* send(
+          "mark",
+          JSON.stringify({ action: "undo", itemId: "mail:queued-a" })
+        );
+
+        expect(lockedUndo.status).toBe(422);
+        expect((yield* current()).activeMarks).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              itemId: "mail:queued-a",
+              kind: "archive",
+              syncError: null,
+              syncState: "synced",
+            }),
+          ])
+        );
+        expect(
+          yield* sync({
+            itemId: "mail:queued-b",
+            syncError: "  mailbox_timeout  ",
+            syncState: "failed",
+          })
+        ).toEqual({ itemId: "mail:queued-b", updated: true });
+        expect(yield* queuedIds()).toEqual([]);
+
+        const failed = yield* current();
+
+        expect(failed.failedArchives).toEqual([
+          expect.objectContaining({
+            itemId: "mail:queued-b",
+            kind: "archive",
+            syncError: "mailbox_timeout",
+            syncState: "failed",
+          }),
+        ]);
+        expect(failed.actNow.map((entry) => entry.id)).toEqual([
+          "mail:queued-b",
+        ]);
+      })
+    )
+);
+
+it.effect("does not recreate an archive that Undo cleared before sync", () =>
+  Effect.scoped(
+    Effect.gen(function* undoBeforeSync() {
+      const { current, mark, queuedIds, sync } = yield* openBrief;
+
+      yield* mark({
+        account: "work",
+        action: "archive",
+        itemId: "mail:queued-a",
+      });
+      expect(yield* mark({ action: "undo", itemId: "mail:queued-a" })).toEqual({
+        itemId: "mail:queued-a",
+        mark: null,
+      });
+      expect(
+        yield* sync({ itemId: "mail:queued-a", syncState: "synced" })
+      ).toEqual({ itemId: "mail:queued-a", updated: false });
+      expect(yield* queuedIds()).toEqual([]);
+
+      const afterRace = yield* current();
+
+      expect(afterRace.activeMarks).toEqual([]);
+      expect(afterRace.actNow.map((entry) => entry.id)).toContain(
+        "mail:queued-a"
+      );
+    })
+  )
 );

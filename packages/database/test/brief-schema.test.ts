@@ -204,6 +204,105 @@ it.layer(NodeServices.layer)("brief store", (test) => {
   );
 
   test.effect(
+    "lists queued mailbox archives oldest first and records their sync",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* queuedArchives() {
+          const { db, store } = yield* localStore;
+
+          const queued = (
+            itemId: string,
+            overrides: Partial<BriefMarkRow> = {}
+          ) =>
+            store.setMark(
+              briefMark({
+                account: "work",
+                itemId,
+                syncState: "queued",
+                ...overrides,
+              })
+            );
+
+          yield* queued("mail:b", { updatedAt: "2026-12-01T08:02:00.000Z" });
+          yield* queued("mail:a", { updatedAt: "2026-12-01T08:01:00.000Z" });
+          yield* queued("mail:empty-account", { account: "" });
+          yield* queued("mail:no-account", { account: null });
+          yield* queued("slack:local", { account: "yeo" });
+          yield* queued("mail:deferred", {
+            deferUntil: "9999-12-01T07:00:00.000Z",
+            kind: "defer",
+          });
+          yield* queued("mail:done", { kind: "done", syncState: "synced" });
+
+          const listed = yield* store.listQueuedArchives;
+
+          const syncedA = yield* store.recordArchiveSync({
+            itemId: "mail:a",
+            syncError: null,
+            syncState: "synced",
+            updatedAt: "2026-12-01T09:00:00.000Z",
+          });
+
+          const undoSynced = yield* store.clearMark("mail:a");
+
+          const failedB = yield* store.recordArchiveSync({
+            itemId: "mail:b",
+            syncError: "mailbox_timeout",
+            syncState: "failed",
+            updatedAt: "2026-12-01T09:01:00.000Z",
+          });
+
+          const afterSync = yield* store.listQueuedArchives;
+
+          const undoFailed = yield* store.clearMark("mail:b");
+
+          const lateSync = yield* store.recordArchiveSync({
+            itemId: "mail:b",
+            syncError: null,
+            syncState: "synced",
+            updatedAt: "2026-12-01T09:02:00.000Z",
+          });
+
+          const notArchive = yield* store.recordArchiveSync({
+            itemId: "mail:deferred",
+            syncError: null,
+            syncState: "synced",
+            updatedAt: "2026-12-01T09:03:00.000Z",
+          });
+
+          const rows = yield* Effect.tryPromise({
+            catch: storedRowError,
+            try: () => db.select().from(BriefMarks),
+          });
+
+          expect(listed.map((mark) => mark.itemId)).toEqual([
+            "mail:a",
+            "mail:b",
+          ]);
+          expect([syncedA, undoSynced, failedB, undoFailed]).toEqual([
+            true,
+            false,
+            true,
+            true,
+          ]);
+          expect(afterSync).toEqual([]);
+          expect([lateSync, notArchive]).toEqual([false, false]);
+          expect(rows.find((row) => row.itemId === "mail:a")).toEqual(
+            expect.objectContaining({
+              syncError: null,
+              syncState: "synced",
+              updatedAt: "2026-12-01T09:00:00.000Z",
+            })
+          );
+          expect(rows.some((row) => row.itemId === "mail:b")).toBe(false);
+          expect(rows.find((row) => row.itemId === "mail:deferred")).toEqual(
+            expect.objectContaining({ kind: "defer", syncState: "queued" })
+          );
+        })
+      )
+  );
+
+  test.effect(
     "undoes local marks but keeps mailbox archives already synced",
     () =>
       Effect.scoped(

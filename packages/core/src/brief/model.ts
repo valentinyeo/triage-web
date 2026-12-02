@@ -47,6 +47,13 @@ export const BriefSyncStateSchema = Schema.Literals([
 
 export type BriefSyncState = typeof BriefSyncStateSchema.Type;
 
+export const BriefArchiveSyncStateSchema = Schema.Literals([
+  "synced",
+  "failed",
+]);
+
+export type BriefArchiveSyncState = typeof BriefArchiveSyncStateSchema.Type;
+
 export const BriefSourceHealthSchema = Schema.Struct({
   account: Schema.String,
   count: Schema.NullOr(Schema.Int),
@@ -97,6 +104,15 @@ export const BriefMarkSchema = Schema.Struct({
 });
 
 export type BriefMark = typeof BriefMarkSchema.Type;
+
+export const BriefArchiveSyncSchema = Schema.Struct({
+  itemId: Schema.String,
+  syncError: Schema.NullOr(Schema.String),
+  syncState: BriefArchiveSyncStateSchema,
+  updatedAt: Schema.String,
+});
+
+export type BriefArchiveSync = typeof BriefArchiveSyncSchema.Type;
 
 export const BriefClientSchema = Schema.Struct({
   checkedSummary: Schema.String,

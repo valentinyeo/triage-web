@@ -12,7 +12,16 @@ import {
   BriefRunRowSchema,
   StoredSourcesSchema,
 } from "./brief-model.js";
-import { briefFailure, briefStoreLayer, clearableMark } from "./brief-store.js";
+import {
+  archiveSyncValues,
+  briefFailure,
+  briefStoreLayer,
+  clearableMark,
+  decodeMarkRows,
+  queuedArchiveOrder,
+  queuedMailArchive,
+  syncableArchive,
+} from "./brief-store.js";
 import type { DatabaseOperation } from "./model.js";
 import {
   BriefClients,
@@ -111,6 +120,16 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
 
           return { clients, items, marks, run };
         }),
+        listQueuedArchives: write("listRecent", (db) =>
+          db
+            .select()
+            .from(BriefMarks)
+            .where(queuedMailArchive)
+            .orderBy(...queuedArchiveOrder)
+        ).pipe(
+          Effect.flatMap(decodeMarkRows),
+          Effect.mapError(briefFailure("listRecent"))
+        ),
         publishRun: (run, items) =>
           Effect.gen(function* publish() {
             const sourcesJson = yield* Schema.encodeEffect(StoredSourcesSchema)(
@@ -143,6 +162,14 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
 
             return { itemCount: items.length, runId: run.id };
           }),
+        recordArchiveSync: (sync) =>
+          write("record", (db) =>
+            db
+              .update(BriefMarks)
+              .set(archiveSyncValues(sync))
+              .where(syncableArchive(sync.itemId))
+              .returning({ itemId: BriefMarks.itemId })
+          ).pipe(Effect.map((rows) => rows.length > 0)),
         setMark: (mark) =>
           write("record", (db) =>
             db

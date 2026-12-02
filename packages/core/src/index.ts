@@ -43,10 +43,14 @@ export {
   briefCapabilities,
   getCurrentBrief,
   getCurrentBriefContract,
+  listQueuedArchives,
+  listQueuedArchivesContract,
   markBriefItem,
   markBriefItemContract,
   publishBrief,
   publishBriefContract,
+  recordArchiveSync,
+  recordArchiveSyncContract,
   upsertBriefClients,
   upsertBriefClientsContract,
 } from "./brief/capabilities.js";
@@ -54,6 +58,8 @@ export {
 export { mergeBriefView, type MergeBriefViewInput } from "./brief/merge.js";
 
 export {
+  BriefArchiveSyncSchema,
+  BriefArchiveSyncStateSchema,
   BriefClientSchema,
   BriefError,
   BriefErrorCodeSchema,
@@ -70,6 +76,8 @@ export {
   BriefSyncStateSchema,
   ClientBriefSectionSchema,
   CurrentBriefViewSchema,
+  type BriefArchiveSync,
+  type BriefArchiveSyncState,
   type BriefClient,
   type BriefErrorCode,
   type BriefItem,

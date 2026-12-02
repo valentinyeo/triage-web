@@ -14,6 +14,9 @@ export const briefPortLayer = Layer.effect(
       clearMark: (itemId) =>
         store.clearMark(itemId).pipe(Effect.mapError(storageError)),
       getLatest: store.getLatest.pipe(Effect.mapError(storageError)),
+      listQueuedArchives: store.listQueuedArchives.pipe(
+        Effect.mapError(storageError)
+      ),
       publishRun: (run, items) =>
         store
           .publishRun(
@@ -21,6 +24,8 @@ export const briefPortLayer = Layer.effect(
             items.map((item) => ({ ...item, runId: run.id }))
           )
           .pipe(Effect.mapError(storageError)),
+      recordArchiveSync: (sync) =>
+        store.recordArchiveSync(sync).pipe(Effect.mapError(storageError)),
       setMark: (mark) =>
         store.setMark(mark).pipe(Effect.mapError(storageError)),
       upsertClients: (clients) =>

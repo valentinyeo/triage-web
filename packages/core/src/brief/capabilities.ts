@@ -4,10 +4,12 @@ import { DateTime, Effect, Schema } from "effect";
 
 import { mergeBriefView } from "./merge.js";
 import {
+  BriefArchiveSyncStateSchema,
   BriefClientSchema,
   BriefError,
   BriefItemSchema,
   BriefMarkKindSchema,
+  BriefMarkSchema,
   BriefRunSchema,
   CurrentBriefViewSchema,
 } from "./model.js";
@@ -184,6 +186,61 @@ export const markBriefItem = implement(
     })
 );
 
+export const listQueuedArchivesContract = defineContract("listQueuedArchives", {
+  annotations: { idempotent: true, readOnly: true },
+  description: "List mailbox archives still waiting to sync, oldest first",
+  failure: BriefError,
+  http: { method: "GET", path: "/brief/marks/queued" },
+  input: Schema.Struct({}),
+  output: Schema.Struct({ marks: Schema.Array(BriefMarkSchema) }),
+});
+
+export const listQueuedArchives = implement(listQueuedArchivesContract, () =>
+  BriefPort.use((port) => port.listQueuedArchives).pipe(
+    Effect.map((marks) => ({ marks }))
+  )
+);
+
+export const recordArchiveSyncContract = defineContract("recordArchiveSync", {
+  annotations: { idempotent: true, readOnly: false },
+  description: "Record whether a queued mailbox archive synced or failed",
+  failure: BriefError,
+  http: { method: "POST", path: "/brief/marks/sync" },
+  input: Schema.Struct({
+    itemId: Schema.String,
+    syncError: Schema.optional(Schema.NullOr(Schema.String)),
+    syncState: BriefArchiveSyncStateSchema,
+  }),
+  output: Schema.Struct({ itemId: Schema.String, updated: Schema.Boolean }),
+});
+
+const storedSyncError = (syncError: string | null | undefined) => {
+  const trimmed = syncError?.trim() ?? "";
+
+  return trimmed === "" ? null : trimmed;
+};
+
+export const recordArchiveSync = implement(
+  recordArchiveSyncContract,
+  ({ itemId, syncError, syncState }) =>
+    Effect.gen(function* recordSync() {
+      const port = yield* BriefPort;
+
+      const updatedAt = yield* DateTime.nowAsDate.pipe(
+        Effect.map((date) => date.toISOString())
+      );
+
+      const updated = yield* port.recordArchiveSync({
+        itemId,
+        syncError: syncState === "failed" ? storedSyncError(syncError) : null,
+        syncState,
+        updatedAt,
+      });
+
+      return { itemId, updated };
+    })
+);
+
 export const upsertBriefClientsContract = defineContract("upsertBriefClients", {
   annotations: { idempotent: true, readOnly: false },
   description: "Create or update the configured client list",
@@ -206,4 +263,13 @@ export const briefCapabilities: readonly [
   typeof getCurrentBrief,
   typeof markBriefItem,
   typeof upsertBriefClients,
-] = [publishBrief, getCurrentBrief, markBriefItem, upsertBriefClients];
+  typeof listQueuedArchives,
+  typeof recordArchiveSync,
+] = [
+  publishBrief,
+  getCurrentBrief,
+  markBriefItem,
+  upsertBriefClients,
+  listQueuedArchives,
+  recordArchiveSync,
+];

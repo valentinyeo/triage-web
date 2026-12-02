@@ -7,8 +7,10 @@ import { HttpApiTest } from "effect/http-api";
 import {
   briefCapabilities,
   getCurrentBrief,
+  listQueuedArchives,
   markBriefItem,
   publishBrief,
+  recordArchiveSync,
   upsertBriefClients,
 } from "../src/brief/capabilities.js";
 import { mergeBriefView } from "../src/brief/merge.js";
@@ -258,11 +260,36 @@ const memoryPortLayer = Layer.effect(
           },
         ]),
       getLatest: Ref.get(state),
+      listQueuedArchives: Ref.get(state).pipe(
+        Effect.map((current) =>
+          current.marks.filter(
+            (entry) => entry.kind === "archive" && entry.syncState === "queued"
+          )
+        )
+      ),
       publishRun: (nextRun, items) =>
         Ref.modify(state, (current) => [
           { itemCount: items.length, runId: nextRun.id },
           { ...current, items: [...items], run: nextRun },
         ]),
+      recordArchiveSync: (sync) =>
+        Ref.modify(state, (current) => {
+          const existing = current.marks.find(
+            (entry) => entry.itemId === sync.itemId && entry.kind === "archive"
+          );
+
+          return existing === undefined
+            ? [false, current]
+            : [
+                true,
+                {
+                  ...current,
+                  marks: current.marks.map((entry) =>
+                    entry === existing ? { ...entry, ...sync } : entry
+                  ),
+                },
+              ];
+        }),
       setMark: (nextMark) =>
         Ref.update(state, (current) => ({
           ...current,
@@ -406,6 +433,73 @@ describe("brief capabilities", () => {
     }).pipe(Effect.provide(memoryPortLayer))
   );
 
+  it.effect("records a mailbox archive sync with a trimmed error", () =>
+    Effect.gen(function* recordsSync() {
+      yield* publishBrief.handler({
+        items: [
+          item({ id: "mail:failed" }),
+          item({ id: "mail:synced", position: 1 }),
+        ],
+        run,
+      });
+
+      for (const itemId of ["mail:failed", "mail:synced"]) {
+        yield* markBriefItem.handler({
+          account: "work",
+          action: "archive",
+          itemId,
+        });
+      }
+
+      const queued = yield* listQueuedArchives.handler({});
+
+      const results = [
+        yield* recordArchiveSync.handler({
+          itemId: "mail:failed",
+          syncError: "  mailbox_timeout  ",
+          syncState: "failed",
+        }),
+        yield* recordArchiveSync.handler({
+          itemId: "mail:synced",
+          syncError: "ignored",
+          syncState: "synced",
+        }),
+        yield* recordArchiveSync.handler({
+          itemId: "mail:missing",
+          syncState: "synced",
+        }),
+      ];
+
+      const current = yield* getCurrentBrief.handler({});
+
+      expect(queued.marks.map((entry) => entry.itemId).toSorted()).toEqual([
+        "mail:failed",
+        "mail:synced",
+      ]);
+      expect(results).toEqual([
+        { itemId: "mail:failed", updated: true },
+        { itemId: "mail:synced", updated: true },
+        { itemId: "mail:missing", updated: false },
+      ]);
+      expect(yield* listQueuedArchives.handler({})).toEqual({ marks: [] });
+      expect(
+        current.activeMarks.map((entry) => [
+          entry.itemId,
+          entry.syncState,
+          entry.syncError,
+        ])
+      ).toEqual([["mail:synced", "synced", null]]);
+      expect(
+        current.failedArchives.map((entry) => [
+          entry.itemId,
+          entry.syncState,
+          entry.syncError,
+        ])
+      ).toEqual([["mail:failed", "failed", "mailbox_timeout"]]);
+      expect(current.actNow.map((entry) => entry.id)).toEqual(["mail:failed"]);
+    }).pipe(Effect.provide(memoryPortLayer))
+  );
+
   it.effect("refuses a defer without a date", () =>
     Effect.gen(function* refuses() {
       const failure = yield* errorOf(
@@ -446,6 +540,12 @@ describe("brief capabilities", () => {
         openWorld: false,
         readOnly: true,
       },
+      listQueuedArchives: {
+        destructive: false,
+        idempotent: true,
+        openWorld: false,
+        readOnly: true,
+      },
       markBriefItem: {
         destructive: false,
         idempotent: true,
@@ -453,6 +553,12 @@ describe("brief capabilities", () => {
         readOnly: false,
       },
       publishBrief: {
+        destructive: false,
+        idempotent: true,
+        openWorld: false,
+        readOnly: false,
+      },
+      recordArchiveSync: {
         destructive: false,
         idempotent: true,
         openWorld: false,
@@ -481,6 +587,8 @@ describe("brief capabilities", () => {
       "/brief/clients": ["post"],
       "/brief/current": ["get"],
       "/brief/mark": ["post"],
+      "/brief/marks/queued": ["get"],
+      "/brief/marks/sync": ["post"],
       "/brief/publish": ["post"],
     });
   });

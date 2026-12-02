@@ -294,7 +294,12 @@ export const readerPane = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
     [h.Class("reader-pane"), h.AriaLabel("Reader")],
     [
       h.button(
-        [h.Type("button"), h.Class("back"), h.OnClick(Message.ClickedBack())],
+        [
+          h.Type("button"),
+          h.Class("back"),
+          h.AriaLabel("Back"),
+          h.OnClick(Message.ClickedBack()),
+        ],
         [h.span([h.AriaHidden(true)], ["←"]), " Back"]
       ),
       Option.match(model.ruleBar, {

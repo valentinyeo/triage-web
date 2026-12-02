@@ -1,11 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, Layer, Ref } from "effect";
+import { Effect, Layer, Ref, Schema } from "effect";
 
 import type {
   BriefItem,
   BriefMark,
   BriefSnapshot,
 } from "../src/brief/model.js";
+import { InboxDataSchema } from "../src/inbox/contracts.js";
 import type { InboxData } from "../src/inbox/contracts.js";
 import type { InboxItem, Topic, TopicMember } from "../src/inbox/model.js";
 import { setIncidentTier } from "../src/ranked/capabilities.js";
@@ -486,6 +487,116 @@ describe("ranked inbox merge", () => {
       incidents.toSorted(compareIncidents).map((incident) => incident.id)
     ).toEqual(["a", "d", "b", "c"]);
   });
+});
+
+describe("incident message text", () => {
+  const mattDm = inboxItem({
+    from: "Matt",
+    full: [
+      {
+        f: "Matt",
+        t: "2026-12-02T02:04:00.000Z",
+        x: "Can you send the signed contract today?",
+      },
+      {
+        f: "Matt",
+        t: "2026-12-02T02:01:00.000Z",
+        x: "Hey, quick one",
+      },
+    ],
+    source: "whatsapp",
+    subject: "Matt",
+    text: null,
+    thread_id: "matt-dm",
+  });
+
+  it.effect("fills the thread and body from an item's own messages", () =>
+    Effect.sync(() => {
+      const ranked = merge({ batch: batch({ items: [mattDm] }) });
+      const [matt] = ranked.inbox;
+
+      expect(matt?.messages).toEqual([
+        {
+          sender: "Matt",
+          sentAt: "2026-12-02T02:01:00.000Z",
+          text: "Hey, quick one",
+        },
+        {
+          sender: "Matt",
+          sentAt: "2026-12-02T02:04:00.000Z",
+          text: "Can you send the signed contract today?",
+        },
+      ]);
+      expect(matt?.body).toBe("Can you send the signed contract today?");
+    })
+  );
+
+  it.effect("prefers the item's trimmed text for the body", () =>
+    Effect.sync(() => {
+      const ranked = merge({
+        batch: batch({
+          items: [
+            inboxItem({
+              text: "  Payout lands Friday.  ",
+              thread_id: "stripe-text",
+            }),
+          ],
+        }),
+      });
+
+      const [stripe] = ranked.inbox;
+
+      expect(stripe?.body).toBe("Payout lands Friday.");
+      expect(stripe?.messages.map((message) => message.text)).toEqual([
+        "  Payout lands Friday.  ",
+      ]);
+    })
+  );
+
+  it.effect("falls back to the matching item when a topic has no text", () =>
+    Effect.sync(() => {
+      const ranked = merge({
+        batch: batch({
+          items: [mattDm],
+          topics: [
+            topic({
+              from: "Matt",
+              source: "whatsapp",
+              subject: "Matt",
+              thread_id: "matt-dm",
+              why: "person waiting",
+            }),
+          ],
+        }),
+      });
+
+      expect(ranked.inbox.map((incident) => incident.id)).toEqual([
+        "whatsapp:work:matt-dm",
+      ]);
+      expect(ranked.inbox[0]?.body).toBe(
+        "Can you send the signed contract today?"
+      );
+      expect(ranked.inbox[0]?.messages).toHaveLength(2);
+    })
+  );
+
+  it.effect("still decodes and merges a stored batch without text", () =>
+    Effect.gen(function* decodesOldBatch() {
+      const decoded = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(InboxDataSchema)
+      )(JSON.stringify(batch({ items: [inboxItem()] })));
+
+      const ranked = merge({ batch: decoded });
+
+      expect(decoded.items[0]).not.toHaveProperty("text");
+      expect(decoded.items[0]).not.toHaveProperty("full");
+      expect(ranked.inbox[0]).toMatchObject({
+        body: "",
+        messages: [],
+        sender: "Stripe",
+      });
+    })
+  );
 });
 
 const briefWith = (items: readonly BriefItem[]): BriefSnapshot => ({

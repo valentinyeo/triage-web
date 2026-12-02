@@ -151,6 +151,22 @@ const tabOrder = {
   inbox: compareIncidents,
 } satisfies Record<InboxTab, (left: Incident, right: Incident) => number>;
 
+const sameName = (left: string, right: string) =>
+  left.trim().toLowerCase() === right.trim().toLowerCase();
+
+export const distinctSender = (incident: Incident): string | null =>
+  incident.sender.trim() === "" || sameName(incident.sender, incident.headline)
+    ? null
+    : incident.sender;
+
+export const latestText = (incident: Incident): string => {
+  const latest = incident.messages.findLast(
+    (message) => message.text.trim() !== ""
+  );
+
+  return (latest?.text ?? incident.body).replaceAll(/\s+/gu, " ").trim();
+};
+
 export const matchesFilter = (incident: Incident, filter: string) => {
   const needle = filter.trim().toLowerCase();
 
@@ -162,6 +178,8 @@ export const matchesFilter = (incident: Incident, filter: string) => {
       incident.sender,
       incident.source,
       incident.why,
+      incident.body,
+      ...incident.messages.map((message) => message.text),
     ].some((field) => field.toLowerCase().includes(needle))
   );
 };

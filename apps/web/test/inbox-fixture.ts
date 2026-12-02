@@ -108,6 +108,40 @@ export const newsletter = incident({
   tier: "noise",
 });
 
+export const mattDm = incident({
+  account: "personal",
+  canSyncMailboxArchive: false,
+  headline: "Matt",
+  id: "whatsapp:personal:matt",
+  incidentNumber: "INC-60",
+  messages: [
+    {
+      sender: "Matt",
+      sentAt: "2026-12-01T07:50:00.000Z",
+      text: "Hey, quick one",
+    },
+    {
+      sender: "Matt",
+      sentAt: "2026-12-01T07:55:00.000Z",
+      text: "Can you send the signed\ncontract today?",
+    },
+  ],
+  occurredAt: "2026-12-01T07:55:00.000Z",
+  score: 99,
+  sender: "Matt",
+  source: "whatsapp",
+  why: "person waiting · waiting on you",
+});
+
+export const silent = incident({
+  headline: "Calendar ping",
+  id: "mail:work:silent",
+  incidentNumber: "INC-61",
+  rank: 2,
+  score: 98,
+  sender: "Calendar",
+});
+
 export const feed: RankedInbox = {
   archived: [newsletter],
   clearedCount: 1,

@@ -4,6 +4,7 @@ import { Option } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import {
+  distinctSender,
   formatTimestamp,
   selectedIncident,
   sourceLabels,
@@ -196,8 +197,11 @@ const threadView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html => {
     );
   }
 
-  return incident.body === ""
-    ? h.empty
+  return incident.body.trim() === ""
+    ? h.p(
+        [h.Class("thread-empty")],
+        ["No message text captured for this item."]
+      )
     : h.div(
         [h.Class("message")],
         [h.p([h.Class("message-text")], [incident.body])]
@@ -252,8 +256,10 @@ const detailView = (
   model: AppModel,
   incident: Incident,
   h: HtmlBuilder<AppMessage>
-): Html =>
-  h.article(
+): Html => {
+  const sender = distinctSender(incident);
+
+  return h.article(
     [h.Class("detail")],
     [
       h.header(
@@ -265,7 +271,7 @@ const detailView = (
             [h.Class("detail-meta")],
             [
               `${sourceLabels[incident.source]} (${incident.account})`,
-              incident.sender === "" ? "" : ` · ${incident.sender}`,
+              sender === null ? "" : ` · ${sender}`,
               " · ",
               h.time(
                 [h.Datetime(incident.occurredAt)],
@@ -281,6 +287,7 @@ const detailView = (
       threadView(incident, h),
     ]
   );
+};
 
 export const readerPane = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
   h.section(

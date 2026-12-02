@@ -38,7 +38,9 @@ import {
   inInbox,
   inneSlack,
   loaded,
+  mattDm,
   newsletter,
+  silent,
   stripe,
   wise,
 } from "./inbox-fixture.js";
@@ -119,6 +121,66 @@ it("filters across headline, sender, source and why, and Escape clears it", () =
     Subscription.emit(Message.PressedShortcut({ shortcut: "escape" })),
     Command.resolve(BlurFilter(), Message.CompletedDomTask()),
     expectAll(all.selector(".row")).toHaveCount(4)
+  );
+});
+
+it("shows a WhatsApp DM once by name with Matt's latest message and thread", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [mattDm, ...feed.inbox] })),
+    expect(selector(".is-selected .row-headline")).toHaveText("Matt"),
+    expect(selector(".is-selected .row-sender")).toBeAbsent(),
+    expect(selector(".is-selected .row-preview")).toHaveText(
+      "Can you send the signed contract today?"
+    ),
+    expect(selector(".is-selected .row-why")).toHaveText(
+      "person waiting · waiting on you"
+    ),
+    expect(selector(".detail-meta")).not.toContainText("Matt"),
+    expect(selector(".detail-meta")).toContainText("WhatsApp (personal)"),
+    expectAll(all.selector(".thread .message")).toHaveCount(2),
+    expect(selector(".thread")).toContainText("Hey, quick one"),
+    expect(text("No message text captured for this item.")).toBeAbsent(),
+    click(selector(`#${domIdOf(wise.id)}`)),
+    expect(selector(".is-selected .row-sender")).toHaveText("Wise"),
+    expect(selector(".is-selected .row-preview")).toHaveText(
+      "Top up the EUR jar before 18:00."
+    ),
+    expect(selector(".detail-meta")).toContainText("Wise")
+  );
+});
+
+it("says plainly when an incident carries no message text", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [silent, ...feed.inbox] })),
+    expect(selector(".is-selected .row-preview")).toBeAbsent(),
+    expect(text("No message text captured for this item.")).toExist()
+  );
+});
+
+it("filters by what someone actually wrote", () => {
+  scene(
+    app,
+    given(
+      loaded({
+        ...feed,
+        inbox: [
+          mattDm,
+          { ...csvQuestion, body: "Customers want a monthly CSV export" },
+          ...feed.inbox.filter((incident) => incident.id !== csvQuestion.id),
+        ],
+      })
+    ),
+    type(role("searchbox", { name: "Filter incidents" }), "signed"),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(selector(".row-headline")).toHaveText("Matt"),
+    type(role("searchbox", { name: "Filter incidents" }), "monthly csv"),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(selector(".row-headline")).toHaveText(csvQuestion.headline),
+    type(role("searchbox", { name: "Filter incidents" }), "eur jar"),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(selector(".row-headline")).toHaveText(wise.headline)
   );
 });
 

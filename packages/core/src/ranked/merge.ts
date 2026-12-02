@@ -10,9 +10,9 @@ import type { InboxData } from "../inbox/contracts.js";
 import type {
   Category,
   InboxItem,
+  Message,
   Source,
   Topic,
-  TopicMember,
 } from "../inbox/model.js";
 import {
   TierSchema,
@@ -112,25 +112,12 @@ export const predictTier = (
 
 const isTier = Schema.is(TierSchema);
 
-const memberMessages = (member: TopicMember): readonly ThreadMessage[] => {
-  if (member.full !== null) {
-    return member.full.map((message) => ({
-      sender: message.f,
-      sentAt: message.t,
-      text: message.x,
-    }));
-  }
-
-  return member.text === null
-    ? []
-    : [
-        {
-          sender: member.from,
-          sentAt: member.last_message_at,
-          text: member.text,
-        },
-      ];
-};
+interface MessageSource {
+  readonly from: string;
+  readonly full?: readonly Message[] | null | undefined;
+  readonly last_message_at: string;
+  readonly text?: string | null | undefined;
+}
 
 const bySentAt = (left: ThreadMessage, right: ThreadMessage) =>
   left.sentAt.localeCompare(right.sentAt);
@@ -138,21 +125,54 @@ const bySentAt = (left: ThreadMessage, right: ThreadMessage) =>
 const nonEmpty = (value: string | null | undefined) =>
   value === null || value === undefined || value.trim() === "" ? null : value;
 
+const messagesOf = (source: MessageSource): readonly ThreadMessage[] => {
+  if (source.full !== null && source.full !== undefined) {
+    return source.full.map((message) => ({
+      sender: message.f,
+      sentAt: message.t,
+      text: message.x,
+    }));
+  }
+
+  const text = nonEmpty(source.text);
+
+  return text === null
+    ? []
+    : [{ sender: source.from, sentAt: source.last_message_at, text }];
+};
+
+const bodyOf = (
+  text: string | null | undefined,
+  messages: readonly ThreadMessage[]
+): string =>
+  nonEmpty(text)?.trim() ??
+  nonEmpty(
+    messages.findLast((message) => nonEmpty(message.text) !== null)?.text
+  )?.trim() ??
+  "";
+
+const itemMessages = (item: InboxItem | undefined): readonly ThreadMessage[] =>
+  item === undefined ? [] : messagesOf(item).toSorted(bySentAt);
+
 const topicCandidate = (
   topic: Topic,
   labels: ReadonlyMap<string, Tier>,
-  archived: ReadonlySet<string>
+  archived: ReadonlySet<string>,
+  item: InboxItem | undefined
 ): Candidate => {
   const members = topic.members ?? [];
   const key = actionKey(topic.account, topic.thread_id);
+  const memberThread = members.flatMap(messagesOf).toSorted(bySentAt);
+
+  const messages = memberThread.length > 0 ? memberThread : itemMessages(item);
 
   return {
     account: topic.account,
-    body: topic.summary?.what ?? "",
+    body: nonEmpty(topic.summary?.what) ?? bodyOf(item?.text, messages),
     channel: nonEmpty(topic.case),
     headline: topic.subject,
     id: threadKey(topic.source, topic.account, topic.thread_id),
-    messages: members.flatMap(memberMessages).toSorted(bySentAt),
+    messages,
     occurredAt: topic.last_message_at,
     predictedTier: predictTier(
       topic.score,
@@ -178,14 +198,15 @@ const itemCandidate = (
 ): Candidate => {
   const key = actionKey(item.account, item.thread_id);
   const label = labels.get(key) ?? null;
+  const messages = itemMessages(item);
 
   return {
     account: item.account,
-    body: "",
+    body: bodyOf(item.text, messages),
     channel: null,
     headline: item.subject,
     id: threadKey(item.source, item.account, item.thread_id),
-    messages: [],
+    messages,
     occurredAt: item.last_message_at,
     predictedTier:
       label === null && noiseCategories.has(item.judgement.category)
@@ -226,8 +247,20 @@ export const feedFromBatch = (data: InboxData): FeedBase => {
 
   const covered = topicThreads(data.topics);
 
+  const itemsByThread = new Map(
+    data.items.map((item) => [
+      threadKey(item.source, item.account, item.thread_id),
+      item,
+    ])
+  );
+
   const topics = data.topics.map((topic) =>
-    topicCandidate(topic, labels, archived)
+    topicCandidate(
+      topic,
+      labels,
+      archived,
+      itemsByThread.get(threadKey(topic.source, topic.account, topic.thread_id))
+    )
   );
 
   const items = data.items.flatMap((item) =>

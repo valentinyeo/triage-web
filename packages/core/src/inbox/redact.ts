@@ -148,18 +148,31 @@ const redactMessage = (redactor: Redactor, message: Message): Message => ({
   x: redactor.text("text", message.x),
 });
 
+const redactFull = (
+  redactor: Redactor,
+  full: readonly Message[] | null
+): readonly Message[] | null =>
+  full === null
+    ? null
+    : full.map((message) => redactMessage(redactor, message));
+
 const redactRow = (redactor: Redactor, row: RankedRow): RankedRow => ({
   account: redactor.account(row.account),
   band: row.band,
   category: row.category,
   confidence: row.confidence,
   from: redactor.person(row.from),
+  full: row.full === undefined ? undefined : redactFull(redactor, row.full),
   last_message_at: row.last_message_at,
   needs_reply: row.needs_reply,
   noise: row.noise,
   score: row.score,
   source: row.source,
   subject: redactor.text("subject", row.subject),
+  text:
+    row.text === undefined || row.text === null
+      ? row.text
+      : redactor.text("text", row.text),
   thread_id: redactor.thread(row.thread_id),
   unread: row.unread,
   url: redactor.url(row.url),
@@ -196,14 +209,6 @@ const redactSummary = (
   who_waits: redactor.person(summary.who_waits),
   why_now: redactor.text("why", summary.why_now),
 });
-
-const redactFull = (
-  redactor: Redactor,
-  full: readonly Message[] | null
-): readonly Message[] | null =>
-  full === null
-    ? null
-    : full.map((message) => redactMessage(redactor, message));
 
 const redactMember = (
   redactor: Redactor,
@@ -405,6 +410,11 @@ const collectRow = (values: string[], row: RankedRow): void => {
   pushWhen(values, row.subject);
   pushWhen(values, row.url);
   pushWhen(values, row.why);
+  pushWhen(values, row.text ?? "");
+
+  for (const message of row.full ?? []) {
+    collectMessage(values, message);
+  }
 };
 
 const collectTopic = (values: string[], topic: Topic): void => {

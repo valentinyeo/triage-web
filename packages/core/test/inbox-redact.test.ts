@@ -83,12 +83,20 @@ const saved: SavedRun = {
         category: "person_waiting",
         confidence: 0.8,
         from: "Fixture Person One",
+        full: [
+          {
+            f: "Fixture Person One",
+            t: "2026-11-13T09:30:00Z",
+            x: "Fixture ranked message. Call +1 555 010 4003.",
+          },
+        ],
         last_message_at: "2026-11-13T10:00:00Z",
         needs_reply: 0.9,
         noise: 0.1,
         score: 90,
         source: "mail",
         subject: "Fixture subject two",
+        text: "Fixture ranked text one",
         thread_id: "thread-fixture-5",
         unread: true,
         url: "https://fixture.example/item/2",
@@ -153,6 +161,14 @@ describe("redactSavedRun", () => {
     expect(redacted.run.sources.at(0)?.reason).not.toBe(
       "Fixture account error 1"
     );
+  });
+
+  it("swaps a ranked row's own message text", () => {
+    const item = redacted.ranked.items.at(0);
+
+    expect(item?.text).toMatch(/\(redacted\)$/u);
+    expect(item?.full?.at(0)?.x).toContain("(redacted)");
+    expect(item?.full?.at(0)?.f).toBe("Person 1");
   });
 
   it("keeps one alias per person across files", () => {

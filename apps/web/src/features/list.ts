@@ -4,7 +4,9 @@ import { Option } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import {
+  distinctSender,
   domIdOf,
+  latestText,
   plural,
   relativeAge,
   selectedIncident,
@@ -75,8 +77,11 @@ const rowView = (
   incident: Incident,
   isSelected: boolean,
   h: HtmlBuilder<AppMessage>
-): Html =>
-  h.keyed("li")(
+): Html => {
+  const sender = distinctSender(incident);
+  const preview = latestText(incident);
+
+  return h.keyed("li")(
     incident.id,
     [h.Class(isSelected ? "row is-selected" : "row")],
     [
@@ -103,9 +108,9 @@ const rowView = (
                     [h.Class("row-source")],
                     [sourceLabels[incident.source]]
                   ),
-                  incident.sender === ""
+                  sender === null
                     ? h.empty
-                    : h.span([h.Class("row-sender")], [incident.sender]),
+                    : h.span([h.Class("row-sender")], [sender]),
                   h.span(
                     [h.Class("row-age")],
                     [relativeAge(incident.occurredAt, model.nowMillis)]
@@ -113,6 +118,9 @@ const rowView = (
                 ]
               ),
               h.span([h.Class("row-headline")], [incident.headline]),
+              preview === ""
+                ? h.empty
+                : h.span([h.Class("row-preview")], [preview]),
               incident.why === ""
                 ? h.empty
                 : h.span([h.Class("row-why")], [incident.why]),
@@ -123,6 +131,7 @@ const rowView = (
       rowActions(model, incident, h),
     ]
   );
+};
 
 const rowList = (
   model: AppModel,

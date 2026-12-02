@@ -129,6 +129,10 @@ it("labels each message with its channel on a multi-channel case", () => {
   scene(
     app,
     given(loaded({ ...feed, inbox: [croCase, mattDm, ...feed.inbox] })),
+    click(selector(`#${domIdOf(croCase.id)}`)),
+    expect(selector(".is-selected .row-headline")).toHaveText(
+      "CRO test results"
+    ),
     expectAll(all.selector(".thread .message-context")).toHaveCount(2),
     expect(selector(".thread .message-context")).toHaveText("#cro"),
     expect(selector(".thread")).toContainText("#team-hearts"),

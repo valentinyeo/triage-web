@@ -15,6 +15,13 @@ const isControl = (target: EventTarget | null) =>
     null;
 
 export const subscriptions = Subscription.make<AppModel, AppMessage>()(() => ({
+  history: Subscription.persistentEntry(
+    Dom.streamFromEvent({
+      mapEvent: () => Message.PoppedHistory(),
+      target: () => globalThis.window,
+      type: "popstate",
+    })
+  ),
   shortcuts: Subscription.persistentEntry(
     Dom.streamFromKeyBindings<AppMessage>({
       bindings: [

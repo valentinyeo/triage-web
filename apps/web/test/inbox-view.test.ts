@@ -21,9 +21,11 @@ import {
   CopyIncidentNumber,
   FetchFeed,
   OpenIncident,
+  PopReaderHistory,
   PostDeleteRule,
   PostMark,
   PostTier,
+  PushReaderHistory,
   RevealRow,
 } from "../src/client/command.js";
 import { domIdOf, tomorrowMorningIso } from "../src/client/inbox.js";
@@ -50,6 +52,16 @@ import {
 const app = { update, view };
 
 const reveal = (itemId: string) => RevealRow({ domId: domIdOf(itemId) });
+
+const pushedHistory = Command.resolve(
+  PushReaderHistory,
+  Message.CompletedDomTask()
+);
+
+const poppedHistory = Command.resolve(
+  PopReaderHistory,
+  Message.CompletedDomTask()
+);
 
 const archiveWise = PostMark({
   account: wise.account,
@@ -132,6 +144,7 @@ it("labels each message with its channel on a multi-channel case", () => {
     app,
     given(loaded({ ...feed, inbox: [croCase, mattDm, ...feed.inbox] })),
     click(selector(`#${domIdOf(croCase.id)}`)),
+    pushedHistory,
     expect(selector(".is-selected .row-headline")).toHaveText(
       "CRO test results"
     ),
@@ -139,6 +152,7 @@ it("labels each message with its channel on a multi-channel case", () => {
     expect(selector(".thread .message-context")).toHaveText("#cro"),
     expect(selector(".thread")).toContainText("#team-hearts"),
     click(selector(`#${domIdOf(mattDm.id)}`)),
+    pushedHistory,
     expectAll(all.selector(".thread .message")).toHaveCount(2),
     expect(selector(".message-context")).toBeAbsent()
   );
@@ -162,6 +176,7 @@ it("shows a WhatsApp DM once by name with Matt's latest message and thread", () 
     expect(selector(".thread")).toContainText("Hey, quick one"),
     expect(text("No message text captured for this item.")).toBeAbsent(),
     click(selector(`#${domIdOf(wise.id)}`)),
+    pushedHistory,
     expect(selector(".is-selected .row-sender")).toHaveText("Wise"),
     expect(selector(".is-selected .row-preview")).toHaveText(
       "Top up the EUR jar before 18:00."
@@ -257,6 +272,7 @@ it("moves an incident to Now with 1 and saves Always Now for the sender", () => 
     given(loaded(feed)),
     click(role("button", { name: "Rules" })),
     click(selector(`#${domIdOf(stripe.id)}`)),
+    pushedHistory,
     Subscription.emit(Message.PressedShortcut({ shortcut: "now" })),
     expect(role("heading", { level: 2, name: "Now 3" })).toExist(),
     expect(role("heading", { level: 2, name: /^FYI/u })).toBeAbsent(),
@@ -416,8 +432,22 @@ it("opens the reader on mobile and goes back to the list", () => {
     app,
     given(loaded(feed)),
     click(selector(`#${domIdOf(csvQuestion.id)}`)),
+    pushedHistory,
     expect(selector(".app")).toHaveClass("is-reading"),
     click(role("button", { name: "Back" })),
+    poppedHistory,
+    expect(selector(".app")).not.toHaveClass("is-reading")
+  );
+});
+
+it("returns to the inbox when Android back pops the reader history", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    click(selector(`#${domIdOf(csvQuestion.id)}`)),
+    pushedHistory,
+    expect(selector(".app")).toHaveClass("is-reading"),
+    Subscription.emit(Message.PoppedHistory()),
     expect(selector(".app")).not.toHaveClass("is-reading")
   );
 });
@@ -443,6 +473,7 @@ it("hands a Slack thread to the Slack app from a real link on Android", () => {
     ),
     Subscription.emit(Message.DetectedPlatform({ platform: "android" })),
     click(selector(`#${domIdOf(slackThread.id)}`)),
+    pushedHistory,
     expect(role("link", { name: /Open/u })).toHaveAttr("href", androidHref),
     expect(role("link", { name: /Open/u })).not.toHaveAttr("target"),
     Subscription.emit(Message.PressedShortcut({ shortcut: "open" })),
@@ -469,6 +500,7 @@ it("opens a Slack thread in a new tab from a real link on desktop", () => {
       })
     ),
     click(selector(`#${domIdOf(slackThread.id)}`)),
+    pushedHistory,
     expect(role("link", { name: /Open/u })).toHaveAttr("href", threadHref),
     expect(role("link", { name: /Open/u })).toHaveAttr("target", "_blank"),
     expect(role("link", { name: /Open/u })).toHaveAttr(

@@ -20,9 +20,11 @@ import {
   FetchFeed,
   FocusFilter,
   OpenIncident,
+  PopReaderHistory,
   PostDeleteRule,
   PostMark,
   PostTier,
+  PushReaderHistory,
   RevealRow,
 } from "./command.js";
 import {
@@ -505,6 +507,26 @@ const select = (model: AppModel, itemId: string, readerOpen: boolean) =>
     selectedId: () => Option.some(itemId),
   });
 
+const openReader = (model: AppModel, itemId: string): AppUpdate =>
+  model.readerOpen
+    ? { model: select(model, itemId, true) }
+    : {
+        commands: [PushReaderHistory({ itemId })],
+        model: modifyFields(select(model, itemId, true), {
+          readerHistoryPushed: () => true,
+        }),
+      };
+
+const closeReader = (
+  model: AppModel
+): Readonly<{ commands: Update.Commands<AppMessage>; model: AppModel }> => ({
+  commands: model.readerHistoryPushed ? [PopReaderHistory()] : [],
+  model: modifyFields(model, {
+    readerHistoryPushed: () => false,
+    readerOpen: () => false,
+  }),
+});
+
 const moveSelection = (model: AppModel, step: 1 | -1): AppUpdate => {
   const visible = visibleIncidents(model);
 
@@ -650,9 +672,7 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
       withPlacement(model, itemId, (placement) =>
         markPlacement(model, placement, "archive")
       ),
-    ClickedBack: () => ({
-      model: modifyFields(model, { readerOpen: () => false }),
-    }),
+    ClickedBack: () => closeReader(model),
     ClickedCopyId: ({ itemId }) =>
       withPlacement(model, itemId, (placement) =>
         copyId(model, placement.incident)
@@ -667,20 +687,24 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     ClickedDismissRuleBar: () => ({
       model: modifyFields(model, { ruleBar: () => Option.none() }),
     }),
-    ClickedIncident: ({ itemId }) => ({ model: select(model, itemId, true) }),
+    ClickedIncident: ({ itemId }) => openReader(model, itemId),
     ClickedRefresh: () => refresh(model),
     ClickedRemoveRule: ({ ruleId }) => removeRule(model, ruleId),
     ClickedRestore: ({ itemId }) =>
       withPlacement(model, itemId, (placement) => restore(model, placement)),
     ClickedRetryArchives: () => retryArchives(model),
-    ClickedTab: ({ tab }) => ({
-      model: modifyFields(model, {
-        copiedId: () => Option.none(),
-        readerOpen: () => false,
-        selectedId: () => Option.none(),
-        tab: () => tab,
-      }),
-    }),
+    ClickedTab: ({ tab }) => {
+      const closed = closeReader(model);
+
+      return {
+        commands: closed.commands,
+        model: modifyFields(closed.model, {
+          copiedId: () => Option.none(),
+          selectedId: () => Option.none(),
+          tab: () => tab,
+        }),
+      };
+    },
     ClickedTier: ({ itemId, tier }) =>
       withPlacement(model, itemId, (placement) =>
         setTier(model, placement, tier)
@@ -729,6 +753,12 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
 
       return failed(model, before, isUndo ? "undo_failed" : "save_failed");
     },
+    PoppedHistory: () => ({
+      model: modifyFields(model, {
+        readerHistoryPushed: () => false,
+        readerOpen: () => false,
+      }),
+    }),
     PressedEnter: ({ onControl }) =>
       onControl ? unchanged(model) : shortcutHandlers.open(model),
     PressedShortcut: ({ shortcut }) => shortcutHandlers[shortcut](model),

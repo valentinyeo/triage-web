@@ -214,3 +214,44 @@ export const OpenIncident = Command.define("OpenIncident", {
     }),
   messages: [Message.CompletedDomTask],
 });
+
+const ReaderHistoryEntry = Schema.Struct({
+  state: Schema.Struct({ triageView: Schema.Literal("reader") }),
+});
+
+const decodeReaderHistoryEntry = Schema.decodeUnknownOption(ReaderHistoryEntry);
+
+const isReaderHistoryEntry = (history: History) =>
+  Option.isSome(decodeReaderHistoryEntry(history));
+
+export const PushReaderHistory = Command.define("PushReaderHistory", {
+  args: { itemId: Schema.String },
+  execute: ({ itemId }) =>
+    Effect.sync(() =>
+      Option.match(Option.fromNullishOr(globalThis.history), {
+        onNone: () => Message.CompletedDomTask(),
+        onSome: (history) => {
+          history.pushState({ itemId, triageView: "reader" }, "");
+
+          return Message.CompletedDomTask();
+        },
+      })
+    ),
+  messages: [Message.CompletedDomTask],
+});
+
+export const PopReaderHistory = Command.define("PopReaderHistory", {
+  execute: Effect.sync(() =>
+    Option.match(Option.fromNullishOr(globalThis.history), {
+      onNone: () => Message.CompletedDomTask(),
+      onSome: (history) => {
+        if (isReaderHistoryEntry(history)) {
+          history.back();
+        }
+
+        return Message.CompletedDomTask();
+      },
+    })
+  ),
+  messages: [Message.CompletedDomTask],
+});

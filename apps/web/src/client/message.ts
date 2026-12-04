@@ -62,6 +62,7 @@ export const Message = defineMessageUnion({
     isRule: Schema.Boolean,
     isUndo: Schema.Boolean,
   },
+  PoppedHistory: {},
   PressedEnter: { onControl: Schema.Boolean },
   PressedShortcut: { shortcut: Shortcut },
   SucceededCopyIncidentNumber: { itemId: Schema.String },

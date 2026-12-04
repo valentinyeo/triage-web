@@ -552,7 +552,12 @@ const withPlacement = (
 const openUrl = (model: AppModel, incident: Incident): AppUpdate =>
   incident.url === null
     ? unchanged(model)
-    : { commands: [OpenIncident({ url: incident.url })], model };
+    : {
+        commands: [
+          OpenIncident({ platform: model.openPlatform, url: incident.url }),
+        ],
+        model,
+      };
 
 const copyId = (model: AppModel, incident: Incident): AppUpdate =>
   incident.incidentNumber === ""
@@ -663,10 +668,6 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
       model: modifyFields(model, { ruleBar: () => Option.none() }),
     }),
     ClickedIncident: ({ itemId }) => ({ model: select(model, itemId, true) }),
-    ClickedOpen: ({ itemId }) =>
-      withPlacement(model, itemId, (placement) =>
-        openUrl(model, placement.incident)
-      ),
     ClickedRefresh: () => refresh(model),
     ClickedRemoveRule: ({ ruleId }) => removeRule(model, ruleId),
     ClickedRestore: ({ itemId }) =>
@@ -692,6 +693,9 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     }),
     ClickedUndo: () => undo(model),
     CompletedDomTask: () => unchanged(model),
+    DetectedPlatform: ({ platform }) => ({
+      model: modifyFields(model, { openPlatform: () => platform }),
+    }),
     FailedCopyIncidentNumber: () => ({
       model: modifyFields(model, {
         copiedId: () => Option.none(),

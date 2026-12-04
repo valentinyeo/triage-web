@@ -8,6 +8,8 @@ import {
 import { Option, Schema } from "effect";
 import { defineTaggedUnion } from "foldkit/schema";
 
+import { OpenPlatformSchema } from "./external-link.js";
+
 export const Load = defineTaggedUnion({
   Failed: {},
   Loading: {},
@@ -80,6 +82,7 @@ export const Model = Schema.Struct({
   load: Load,
   notice: Schema.Option(Notice),
   nowMillis: Schema.Number,
+  openPlatform: OpenPlatformSchema,
   overlays: Schema.Array(Overlay),
   readerOpen: Schema.Boolean,
   removedRuleIds: Schema.Array(Schema.String),
@@ -101,6 +104,7 @@ export const initialModel: AppModel = {
   load: Load.Loading(),
   notice: Option.none(),
   nowMillis: 0,
+  openPlatform: "other",
   overlays: [],
   readerOpen: false,
   removedRuleIds: [],

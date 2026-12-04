@@ -724,6 +724,11 @@ kbd {
   font-weight: 600;
 }
 
+a.btn {
+  color: inherit;
+  text-decoration: none;
+}
+
 .btn.is-primary kbd {
   background: transparent;
   border-color: currentcolor;

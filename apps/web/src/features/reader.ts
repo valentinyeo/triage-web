@@ -3,6 +3,7 @@ import type { Incident, Tier } from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
+import { isAndroidIntentUrl, resolveOpenUrl } from "../client/external-link.js";
 import {
   distinctSender,
   formatTimestamp,
@@ -98,6 +99,26 @@ const actionButton = (
     [label, " ", keyHint(h, key)]
   );
 
+const openAction = (
+  model: AppModel,
+  url: string,
+  h: HtmlBuilder<AppMessage>
+): Html => {
+  const href = resolveOpenUrl(url, model.openPlatform);
+
+  return h.a(
+    [
+      h.Class("btn"),
+      h.Href(href),
+      h.AriaKeyshortcuts("o"),
+      ...(isAndroidIntentUrl(href)
+        ? []
+        : [h.Target("_blank"), h.Rel("noopener noreferrer")]),
+    ],
+    ["Open", " ", keyHint(h, "O")]
+  );
+};
+
 const actionsView = (
   model: AppModel,
   incident: Incident,
@@ -130,15 +151,7 @@ const actionsView = (
             false
           )
         : h.empty,
-      incident.url === null
-        ? h.empty
-        : actionButton(
-            h,
-            "Open",
-            "O",
-            Message.ClickedOpen({ itemId: incident.id }),
-            false
-          ),
+      incident.url === null ? h.empty : openAction(model, incident.url, h),
     ]
   );
 

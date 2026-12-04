@@ -6,6 +6,7 @@ import {
 import { Schema } from "effect";
 import { defineMessageUnion } from "foldkit/message";
 
+import { OpenPlatformSchema } from "./external-link.js";
 import { Placement, Tab } from "./model.js";
 
 export const MarkAction = Schema.Literals(["archive", "defer", "undo"]);
@@ -41,7 +42,6 @@ export const Message = defineMessageUnion({
   ClickedDismissNotice: {},
   ClickedDismissRuleBar: {},
   ClickedIncident: { itemId: Schema.String },
-  ClickedOpen: { itemId: Schema.String },
   ClickedRefresh: {},
   ClickedRemoveRule: { ruleId: Schema.String },
   ClickedRestore: { itemId: Schema.String },
@@ -52,6 +52,7 @@ export const Message = defineMessageUnion({
   ClickedToggleSources: {},
   ClickedUndo: {},
   CompletedDomTask: {},
+  DetectedPlatform: { platform: OpenPlatformSchema },
   FailedCopyIncidentNumber: {},
   FailedDeleteRule: { rule: InboxRuleSchema },
   FailedFetchFeed: {},

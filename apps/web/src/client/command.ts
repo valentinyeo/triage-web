@@ -7,6 +7,12 @@ import { Clock, Effect, Option, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { Command, Dom } from "foldkit";
 
+import {
+  OpenPlatformSchema,
+  detectOpenPlatform,
+  isAndroidIntentUrl,
+  resolveOpenUrl,
+} from "./external-link.js";
 import { tomorrowMorningIso } from "./inbox.js";
 import { MarkAction, Message } from "./message.js";
 import { Placement } from "./model.js";
@@ -185,11 +191,24 @@ export const CopyIncidentNumber = Command.define("CopyIncidentNumber", {
   ],
 });
 
+export const DetectPlatform = Command.define("DetectPlatform", {
+  execute: Effect.sync(() =>
+    Message.DetectedPlatform({ platform: detectOpenPlatform() })
+  ),
+  messages: [Message.DetectedPlatform],
+});
+
 export const OpenIncident = Command.define("OpenIncident", {
-  args: { url: Schema.String },
-  execute: ({ url }) =>
+  args: { platform: OpenPlatformSchema, url: Schema.String },
+  execute: ({ platform, url }) =>
     Effect.sync(() => {
-      window.open(url, "_blank", "noopener,noreferrer");
+      const resolved = resolveOpenUrl(url, platform);
+
+      if (isAndroidIntentUrl(resolved)) {
+        globalThis.location.assign(resolved);
+      } else {
+        window.open(resolved, "_blank", "noopener,noreferrer");
+      }
 
       return Message.CompletedDomTask();
     }),

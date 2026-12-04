@@ -1,5 +1,5 @@
 import { expect as assert, it } from "@effect/vitest";
-import type { InboxRule } from "@triage-web/core/ranked/model";
+import type { InboxRule, Incident } from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import {
   Command,
@@ -20,6 +20,7 @@ import {
   BlurFilter,
   CopyIncidentNumber,
   FetchFeed,
+  OpenIncident,
   PostDeleteRule,
   PostMark,
   PostTier,
@@ -63,6 +64,7 @@ it("init starts loading the ranked feed", () => {
   assert(Load.guards.Loading(started.model.load)).toBe(true);
   assert(started.commands?.map((command) => command.name)).toEqual([
     "FetchFeed",
+    "DetectPlatform",
   ]);
 });
 
@@ -417,6 +419,65 @@ it("opens the reader on mobile and goes back to the list", () => {
     expect(selector(".app")).toHaveClass("is-reading"),
     click(role("button", { name: "Back" })),
     expect(selector(".app")).not.toHaveClass("is-reading")
+  );
+});
+
+it("hands a Slack thread to the Slack app from a real link on Android", () => {
+  const threadHref =
+    "https://innebyferal.slack.com/archives/C044Q5Z9F/p1700000000123456?thread_ts=1699999999.654321";
+
+  const slackThread: Incident = { ...inneSlack, url: threadHref };
+
+  const androidHref = `intent://channel?team=T41T937Q9&id=C044Q5Z9F&message=1700000000.123456&thread_ts=1699999999.654321#Intent;scheme=slack;package=com.Slack;S.browser_fallback_url=${encodeURIComponent(threadHref)};end`;
+
+  scene(
+    app,
+    given(
+      loaded({
+        ...feed,
+        inbox: [
+          slackThread,
+          ...feed.inbox.filter((item) => item.id !== slackThread.id),
+        ],
+      })
+    ),
+    Subscription.emit(Message.DetectedPlatform({ platform: "android" })),
+    click(selector(`#${domIdOf(slackThread.id)}`)),
+    expect(role("link", { name: /Open/u })).toHaveAttr("href", androidHref),
+    expect(role("link", { name: /Open/u })).not.toHaveAttr("target"),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "open" })),
+    Command.expectExact(OpenIncident({ platform: "android", url: threadHref })),
+    Command.resolve(OpenIncident, Message.CompletedDomTask())
+  );
+});
+
+it("opens a Slack thread in a new tab from a real link on desktop", () => {
+  const threadHref =
+    "https://innebyferal.slack.com/archives/C044Q5Z9F/p1700000000123456?thread_ts=1699999999.654321";
+
+  const slackThread: Incident = { ...inneSlack, url: threadHref };
+
+  scene(
+    app,
+    given(
+      loaded({
+        ...feed,
+        inbox: [
+          slackThread,
+          ...feed.inbox.filter((item) => item.id !== slackThread.id),
+        ],
+      })
+    ),
+    click(selector(`#${domIdOf(slackThread.id)}`)),
+    expect(role("link", { name: /Open/u })).toHaveAttr("href", threadHref),
+    expect(role("link", { name: /Open/u })).toHaveAttr("target", "_blank"),
+    expect(role("link", { name: /Open/u })).toHaveAttr(
+      "rel",
+      "noopener noreferrer"
+    ),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "open" })),
+    Command.expectExact(OpenIncident({ platform: "other", url: threadHref })),
+    Command.resolve(OpenIncident, Message.CompletedDomTask())
   );
 });
 

@@ -4,15 +4,16 @@ export const OpenPlatformSchema = Schema.Literals(["android", "other"]);
 
 export type OpenPlatform = typeof OpenPlatformSchema.Type;
 
-type SlackLink = {
+interface SlackLink {
   readonly channel: string;
   readonly host: string;
   readonly messageTs: string;
   readonly pathAndSearch: string;
   readonly threadTs: string | null;
-};
+}
 
-const archivePath = /^\/archives\/([A-Z0-9]+)\/p(\d{10})(\d{6})$/u;
+const archivePath =
+  /^\/archives\/(?<channel>[A-Z0-9]+)\/p(?<sec>\d{10})(?<frac>\d{6})$/u;
 
 const teamPattern = /^T[A-Z0-9]+$/u;
 
@@ -76,15 +77,15 @@ const knownTeam = (host: string): string | null => {
 
 const slackLink = (parsed: URL): SlackLink | null => {
   const match = archivePath.exec(parsed.pathname);
-  const channel = match?.[1];
-  const tenDigits = match?.[2];
-  const sixDigits = match?.[3];
+  const channel = match?.groups?.channel;
+  const sec = match?.groups?.sec;
+  const frac = match?.groups?.frac;
 
   if (
     !parsed.host.endsWith(".slack.com") ||
     channel === undefined ||
-    tenDigits === undefined ||
-    sixDigits === undefined
+    sec === undefined ||
+    frac === undefined
   ) {
     return null;
   }
@@ -92,7 +93,7 @@ const slackLink = (parsed: URL): SlackLink | null => {
   return {
     channel,
     host: parsed.host,
-    messageTs: `${tenDigits}.${sixDigits}`,
+    messageTs: `${sec}.${frac}`,
     pathAndSearch: `${parsed.pathname}${parsed.search}`,
     threadTs: parsed.searchParams.get("thread_ts"),
   };

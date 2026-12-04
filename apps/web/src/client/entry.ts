@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { Runtime } from "foldkit";
 
 import { configuration } from "./configuration.js";
@@ -14,3 +15,14 @@ const application = Runtime.makeApplication({
 });
 
 Runtime.hydrate(application);
+
+const registerServiceWorker = () => {
+  Effect.tryPromise(() => navigator.serviceWorker.register("/sw.js")).pipe(
+    Effect.ignore,
+    Effect.runFork
+  );
+};
+
+if ("serviceWorker" in navigator && !import.meta.env.DEV) {
+  globalThis.addEventListener("load", registerServiceWorker, { once: true });
+}

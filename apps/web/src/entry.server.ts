@@ -8,7 +8,7 @@ import {
 import { configuration } from "./client/configuration.js";
 import { forwardBriefRequest, isApiRequest } from "./server/brief-proxy.js";
 
-export { renderDocument } from "foldkit/experimental/server";
+export { renderDocument } from "./server/document.js";
 
 export const prerenderPaths = ["/"];
 

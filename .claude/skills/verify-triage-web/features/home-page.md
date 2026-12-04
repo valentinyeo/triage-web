@@ -15,6 +15,7 @@ The home page is the ranked all-incidents inbox. It is a server-rendered documen
 - `inbox-copy-id` gives every case one permanent number, `INC-1`, `INC-2` and so on, saved in D1 the first time the feed sees the case. The number never changes when new cases arrive or ranks move. Clicking the reader's number button or pressing `c` copies `INC-N` to the clipboard and the button reads `Copied` until another incident is selected. A failed copy shows the red alert `Couldn't copy incident number.`.
 - `inbox-undo` shows a toast after archive, defer or tier change with `Undo`, enabled once the save lands. A failed save puts the incident back with a red alert.
 - `inbox-sources` collapses healthy sources into `N sources ok`. A failed source turns it red and opens a red bar naming every failing source and its reason.
+- `inbox-install` makes the site an installable app. Every page links `/manifest.webmanifest` with `crossorigin="use-credentials"`, sets one viewport tag with `viewport-fit=cover`, light (`#ffffff`) and dark (`#09090b`) `theme-color` tags, the Apple web app tags titled `Triage`, `/apple-touch-icon.png` and `/icon.svg`. The manifest names the app `Triage`, opens `/` in `standalone` mode and lists `/icon-192.png`, `/icon-512.png` and the maskable `/icon-maskable-512.png`. `/sw.js` registers after load in production builds and passes same-origin `GET` requests outside `/api/` straight to the network without caching anything. Android Chrome offers `Install app` and iOS Safari offers `Add to Home Screen` with the Triage icon; the installed app opens without browser chrome and keeps content clear of the notch and home indicator.
 - `inbox-proxy` answers `GET /api/inbox/feed`, `POST /api/inbox/tier`, `POST /api/inbox/rule/delete`, `GET /api/brief/current` and `POST /api/brief/mark` on the site origin and refuses every other `/api/` path with `404`.
 
 ## How to get to it (user POV)
@@ -39,6 +40,8 @@ Preconditions:
 - **Tier and undo.** Select an operator-approved incident, press `3`. It moves under FYI and the rule bar shows `Moved to FYI.`. Click `Just once`, then press `z`. It returns to its group.
 - **Keyboard.** Press `j` twice and `k` once. The selected row moves down, down, up, and the reader follows.
 - **Copy the incident number.** Note the `INC-N` on the selected row, click the matching button in the reader and paste into the filter box. The button reads `Copied`, the list narrows to that one case, and reloading the page shows the same number on the same case.
+- **Check the install tags.** Run `grep -c 'name="viewport"' "$ARTIFACTS/home.html"` and `grep -o '<link rel="manifest"[^>]*>' "$ARTIFACTS/home.html"`. The first prints `1`; the second prints the manifest link with `crossorigin="use-credentials"`.
+- **Install the app.** On an Android phone in Chrome, sign in at https://triage-web.yeoux.net/, open the menu and choose `Install app`. The home screen shows the dark Triage tile with the red dot, and opening it shows the inbox without the address bar. Take a screenshot of the home screen icon and of the open app.
 - **Proof.** Save the screenshots with the feature ID in the file name, and save `{ grep -o '<title>[^<]*</title>' "$ARTIFACTS/home.html"; grep -o '<h1[^>]*>[^<]*</h1>' "$ARTIFACTS/home.html"; } > "$ARTIFACTS/proof-home.txt"`.
 
 ## Gotchas
@@ -49,4 +52,6 @@ Preconditions:
 - The server render always shows the loading line. The feed arrives from the browser's first request, so curl never sees incident text.
 - The feed reads the latest `inbox_batches` run first and falls back to the latest brief run only when no batch exists.
 - Tier, rule and archive journeys write live data. Undo every change and remove every rule you make.
+- The site sits behind Cloudflare Access, so the manifest link must carry `crossorigin="use-credentials"`. Without it Chrome fetches the manifest without the Access cookie, gets the login redirect and never offers `Install app`.
+- Files in `apps/web/public/` are served by Cloudflare static assets before the Worker runs, so `/manifest.webmanifest`, `/sw.js` and the icons never reach the server render or the `/api/` proxy. The local launch serves them from the same folder.
 - Follow the shared conventions in `features/README.md` rather than inventing a local one.

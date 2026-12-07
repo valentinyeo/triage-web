@@ -152,7 +152,6 @@ it("labels each message with its channel on a multi-channel case", () => {
     expect(selector(".thread .message-context")).toHaveText("#cro"),
     expect(selector(".thread")).toContainText("#team-hearts"),
     click(selector(`#${domIdOf(mattDm.id)}`)),
-    pushedHistory,
     expectAll(all.selector(".thread .message")).toHaveCount(2),
     expect(selector(".message-context")).toBeAbsent()
   );

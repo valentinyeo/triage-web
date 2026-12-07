@@ -517,9 +517,7 @@ const openReader = (model: AppModel, itemId: string): AppUpdate =>
         }),
       };
 
-const closeReader = (
-  model: AppModel
-): Readonly<{ commands: Update.Commands<AppMessage>; model: AppModel }> => ({
+const closeReader = (model: AppModel) => ({
   commands: model.readerHistoryPushed ? [PopReaderHistory()] : [],
   model: modifyFields(model, {
     readerHistoryPushed: () => false,

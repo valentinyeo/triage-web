@@ -3,6 +3,7 @@ import { toHttpApi } from "@triage-web/capability";
 import { Effect, FileSystem, Layer, Path, Ref, Schema } from "effect";
 import { Etag, HttpPlatform } from "effect/http";
 import { HttpApiTest } from "effect/http-api";
+import { TestClock } from "effect/testing";
 
 import {
   briefCapabilities,
@@ -27,6 +28,8 @@ import { BriefPort } from "../src/brief/port.js";
 import type { BriefPortService } from "../src/brief/port.js";
 
 const nowIso = "2026-12-01T08:00:00.000Z";
+
+const nowMillis = Date.parse(nowIso);
 
 const TestServices = Layer.mergeAll(
   Path.layer,
@@ -463,6 +466,7 @@ describe("brief capabilities", () => {
 
   it.effect("marks items done, deferred, and archived, then undoes", () =>
     Effect.gen(function* marks() {
+      yield* TestClock.setTime(nowMillis);
       yield* publishBrief.handler({ items: [item({ id: "mail:kept" })], run });
 
       const done = yield* markBriefItem.handler({
@@ -502,6 +506,7 @@ describe("brief capabilities", () => {
 
   it.effect("archives every source and queues only mailbox archives", () =>
     Effect.gen(function* archivesEverySource() {
+      yield* TestClock.setTime(nowMillis);
       yield* publishBrief.handler({
         items: [
           item({ id: "mail:queued" }),
@@ -548,6 +553,7 @@ describe("brief capabilities", () => {
 
   it.effect("records a mailbox archive sync with a trimmed error", () =>
     Effect.gen(function* recordsSync() {
+      yield* TestClock.setTime(nowMillis);
       yield* publishBrief.handler({
         items: [
           item({ id: "mail:failed" }),

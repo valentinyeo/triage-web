@@ -48,6 +48,7 @@ export const Message = defineMessageUnion({
   ClickedRetryArchives: {},
   ClickedTab: { tab: Tab },
   ClickedTier: { itemId: Schema.String, tier: TierSchema },
+  ClickedToggleFyi: {},
   ClickedToggleRules: {},
   ClickedToggleSources: {},
   ClickedUndo: {},

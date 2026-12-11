@@ -6,12 +6,13 @@ import type { Html, HtmlBuilder } from "foldkit/html";
 import {
   distinctSender,
   domIdOf,
+  filteredIncidents,
+  fyiExpanded,
   latestText,
   plural,
   relativeAge,
   selectedIncident,
   sourceLabels,
-  visibleIncidents,
 } from "../client/inbox.js";
 import { Message } from "../client/message.js";
 import type { AppMessage } from "../client/message.js";
@@ -146,34 +147,80 @@ const rowList = (
     )
   );
 
+const fyiHeader = (
+  count: number,
+  expanded: boolean,
+  h: HtmlBuilder<AppMessage>
+): Html =>
+  h.h2(
+    [h.Class("tier-header is-toggle")],
+    [
+      h.button(
+        [
+          h.Type("button"),
+          h.Class("group-toggle"),
+          h.AriaExpanded(expanded),
+          h.OnClick(Message.ClickedToggleFyi()),
+        ],
+        [
+          h.span(
+            [h.Class("group-toggle-title")],
+            [
+              h.span([h.Class("group-chevron"), h.AriaHidden(true)]),
+              h.span([], [tierLabels.fyi]),
+            ]
+          ),
+          " ",
+          h.span([h.Class("tier-count")], [String(count)]),
+        ]
+      ),
+    ]
+  );
+
 const tierGroups = (
   model: AppModel,
   incidents: readonly Incident[],
   selectedId: string | null,
+  showFyi: boolean,
   h: HtmlBuilder<AppMessage>
 ): readonly Html[] =>
   activeTiers.flatMap((tier) => {
     const grouped = incidents.filter((incident) => incident.tier === tier);
 
-    return grouped.length === 0
-      ? []
-      : [
-          h.keyed("section")(
-            tier,
-            [h.Class("tier-group"), h.AriaLabel(tierLabels[tier])],
+    if (grouped.length === 0) {
+      return [];
+    }
+
+    if (tier === "fyi") {
+      return [
+        h.keyed("section")(
+          tier,
+          [h.Class("tier-group"), h.AriaLabel(tierLabels[tier])],
+          [
+            fyiHeader(grouped.length, showFyi, h),
+            showFyi ? rowList(model, grouped, selectedId, h) : h.empty,
+          ]
+        ),
+      ];
+    }
+
+    return [
+      h.keyed("section")(
+        tier,
+        [h.Class("tier-group"), h.AriaLabel(tierLabels[tier])],
+        [
+          h.h2(
+            [h.Class("tier-header")],
             [
-              h.h2(
-                [h.Class("tier-header")],
-                [
-                  h.span([], [tierLabels[tier]]),
-                  " ",
-                  h.span([h.Class("tier-count")], [String(grouped.length)]),
-                ]
-              ),
-              rowList(model, grouped, selectedId, h),
+              h.span([], [tierLabels[tier]]),
+              " ",
+              h.span([h.Class("tier-count")], [String(grouped.length)]),
             ]
           ),
-        ];
+          rowList(model, grouped, selectedId, h),
+        ]
+      ),
+    ];
   });
 
 const clearedFooter = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
@@ -192,7 +239,8 @@ const clearedFooter = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
   });
 
 export const listPane = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
-  const incidents = visibleIncidents(model);
+  const incidents = filteredIncidents(model);
+  const showFyi = fyiExpanded(model);
 
   const selectedId = Option.getOrNull(
     selectedIncident(model).pipe(Option.map((incident) => incident.id))
@@ -229,7 +277,7 @@ export const listPane = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
     }
 
     return model.tab === "inbox"
-      ? tierGroups(model, incidents, selectedId, h)
+      ? tierGroups(model, incidents, selectedId, showFyi, h)
       : [rowList(model, incidents, selectedId, h)];
   };
 

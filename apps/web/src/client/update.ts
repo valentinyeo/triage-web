@@ -707,6 +707,9 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
       withPlacement(model, itemId, (placement) =>
         setTier(model, placement, tier)
       ),
+    ClickedToggleFyi: () => ({
+      model: modifyFields(model, { fyiOpen: (isOpen) => !isOpen }),
+    }),
     ClickedToggleRules: () => ({
       model: modifyFields(model, { rulesOpen: (isOpen) => !isOpen }),
     }),

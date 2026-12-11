@@ -1,5 +1,9 @@
 import { expect as assert, it } from "@effect/vitest";
-import type { InboxRule, Incident } from "@triage-web/core/ranked/model";
+import type {
+  InboxCorrection,
+  InboxRule,
+  Incident,
+} from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import {
   Command,
@@ -94,6 +98,12 @@ it("groups the inbox into Now, Soon and FYI and reads the top incident", () => {
     expect(role("heading", { level: 2, name: "Now 2" })).toExist(),
     expect(role("heading", { level: 2, name: "Soon 1" })).toExist(),
     expect(role("heading", { level: 2, name: "FYI 1" })).toExist(),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "false"
+    ),
+    expect(text(stripe.headline)).toBeAbsent(),
+    expect(role("button", { name: "Rules" })).toBeAbsent(),
     expect(selector(".is-selected")).toContainText(wise.headline),
     expect(role("heading", { level: 2, name: wise.headline })).toExist(),
     expect(role("heading", { name: "Why ranked #1" })).toExist(),
@@ -135,7 +145,7 @@ it("filters across headline, sender, source and why, and Escape clears it", () =
     expectAll(all.selector(".row")).toHaveCount(1),
     Subscription.emit(Message.PressedShortcut({ shortcut: "escape" })),
     Command.resolve(BlurFilter(), Message.CompletedDomTask()),
-    expectAll(all.selector(".row")).toHaveCount(4)
+    expectAll(all.selector(".row")).toHaveCount(3)
   );
 });
 
@@ -266,10 +276,19 @@ it("moves the selection with j and k and updates the reader", () => {
 });
 
 it("moves an incident to Now with 1 and saves Always Now for the sender", () => {
+  const stripeRule: InboxRule = {
+    createdAt: "2026-12-01T07:05:00.000Z",
+    id: "rule:sender:stripe",
+    label: "Always Now for Stripe",
+    matchKey: "sender:stripe",
+    scope: "sender",
+    tier: "now",
+  };
+
   scene(
     app,
     given(loaded(feed)),
-    click(role("button", { name: "Rules" })),
+    click(role("button", { name: "FYI 1" })),
     click(selector(`#${domIdOf(stripe.id)}`)),
     pushedHistory,
     Subscription.emit(Message.PressedShortcut({ shortcut: "now" })),
@@ -282,16 +301,21 @@ it("moves an incident to Now with 1 and saves Always Now for the sender", () => 
     ),
     click(role("button", { name: "Always Now for Stripe" })),
     expect(text("Moved to Now.")).toBeAbsent(),
-    expect(role("dialog", { name: "Rules" })).toContainText(
-      "Always Now for Stripe"
-    ),
+    expect(role("button", { name: "Rules" })).toExist(),
     Command.resolve(
       PostTier,
       Message.SucceededPostTier({ isRule: true, itemId: stripe.id })
     ),
     Command.resolve(
       FetchFeed,
-      Message.SucceededFetchFeed({ feed, nowMillis: 0 })
+      Message.SucceededFetchFeed({
+        feed: { ...feed, rules: [stripeRule] },
+        nowMillis: 0,
+      })
+    ),
+    click(role("button", { name: "Rules" })),
+    expect(role("dialog", { name: "Rules" })).toContainText(
+      "Always Now for Stripe"
     )
   );
 });
@@ -527,5 +551,121 @@ it("defers to 08:00 Berlin on the next calendar day", () => {
   );
   assert(tomorrowMorningIso(Date.parse("2026-12-01T23:30:00.000Z"))).toEqual(
     Option.some("2026-12-03T07:00:00.000Z")
+  );
+});
+
+it("collapses FYI by default and keeps j/k on visible rows", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "false"
+    ),
+    expectAll(all.selector(".row")).toHaveCount(3),
+    expect(text(stripe.headline)).toBeAbsent(),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(inneSlack.id), Message.CompletedDomTask()),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(csvQuestion.id), Message.CompletedDomTask()),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(csvQuestion.id), Message.CompletedDomTask()),
+    expect(selector(".is-selected")).toContainText(csvQuestion.headline),
+    click(role("button", { name: "FYI 1" })),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "true"
+    ),
+    expectAll(all.selector(".row")).toHaveCount(4),
+    expect(text(stripe.headline)).toExist(),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "next" })),
+    Command.resolve(reveal(stripe.id), Message.CompletedDomTask()),
+    expect(selector(".is-selected")).toContainText(stripe.headline),
+    click(role("button", { name: "FYI 1" })),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "false"
+    ),
+    expectAll(all.selector(".row")).toHaveCount(3),
+    expect(text(stripe.headline)).toBeAbsent(),
+    expect(selector(".is-selected")).toContainText(wise.headline)
+  );
+});
+
+it("auto-expands FYI matches while filtering", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    expect(text(stripe.headline)).toBeAbsent(),
+    type(role("searchbox", { name: "Filter incidents" }), "payout"),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "true"
+    ),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(text(stripe.headline)).toExist(),
+    Subscription.emit(Message.PressedShortcut({ shortcut: "escape" })),
+    Command.resolve(BlurFilter(), Message.CompletedDomTask()),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "false"
+    ),
+    expectAll(all.selector(".row")).toHaveCount(3),
+    expect(text(stripe.headline)).toBeAbsent()
+  );
+});
+
+it("shows FYI expanded when Now and Soon are empty", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [stripe] })),
+    expect(role("button", { name: "FYI 1" })).toHaveAttr(
+      "aria-expanded",
+      "true"
+    ),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(selector(".is-selected")).toContainText(stripe.headline)
+  );
+});
+
+it("hides Rules when empty and shows it for rules or corrections", () => {
+  const rule: InboxRule = {
+    createdAt: "2026-12-01T07:00:00.000Z",
+    id: "rule:sender:stripe",
+    label: "Always Now for Stripe",
+    matchKey: "sender:stripe",
+    scope: "sender",
+    tier: "now",
+  };
+
+  const correction: InboxCorrection = {
+    account: "work",
+    chosenTier: "now",
+    createdAt: "2026-12-01T07:05:00.000Z",
+    headline: stripe.headline,
+    id: "corr:1",
+    itemId: stripe.id,
+    predictedTier: "fyi",
+    ruleId: null,
+    sender: stripe.sender,
+    source: stripe.source,
+  };
+
+  scene(
+    app,
+    given(loaded(feed)),
+    expect(role("button", { name: "Rules" })).toBeAbsent()
+  );
+
+  scene(
+    app,
+    given(loaded({ ...feed, rules: [rule] })),
+    expect(role("button", { name: "Rules" })).toExist()
+  );
+
+  scene(
+    app,
+    given(loaded({ ...feed, recentCorrections: [correction] })),
+    expect(role("button", { name: "Rules" })).toExist()
   );
 });

@@ -192,10 +192,28 @@ export const rankedIn = (model: AppModel, tab: InboxTab): readonly Incident[] =>
     .toSorted(tabOrder[tab])
     .map((incident, index) => ({ ...incident, rank: index + 1 }));
 
-export const visibleIncidents = (model: AppModel): readonly Incident[] =>
+const hasActionableInbox = (model: AppModel): boolean =>
+  currentPlacements(model).some(
+    (placement) =>
+      placement.bucket === "inbox" &&
+      (placement.incident.tier === "now" || placement.incident.tier === "soon")
+  );
+
+export const fyiExpanded = (model: AppModel): boolean =>
+  model.fyiOpen || model.filter.trim() !== "" || !hasActionableInbox(model);
+
+export const filteredIncidents = (model: AppModel): readonly Incident[] =>
   rankedIn(model, model.tab).filter((incident) =>
     matchesFilter(incident, model.filter)
   );
+
+export const visibleIncidents = (model: AppModel): readonly Incident[] => {
+  const filtered = filteredIncidents(model);
+
+  return model.tab === "inbox" && !fyiExpanded(model)
+    ? filtered.filter((incident) => incident.tier !== "fyi")
+    : filtered;
+};
 
 export const tabCount = (model: AppModel, tab: InboxTab) =>
   currentPlacements(model).filter((placement) => placement.bucket === tab)

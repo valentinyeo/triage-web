@@ -127,6 +127,11 @@ const healthView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
     },
   });
 
+const hasRulesOrCorrections = (model: AppModel): boolean =>
+  model.rulesOpen ||
+  rulesOf(model).length > 0 ||
+  Option.exists(model.feed, (feed) => feed.recentCorrections.length > 0);
+
 const topBar = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
   const isLoading = Load.guards.Loading(model.load);
 
@@ -157,16 +162,18 @@ const topBar = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
             ]
           ),
           healthView(model, h),
-          h.button(
-            [
-              h.Type("button"),
-              h.Class("quiet"),
-              h.AriaExpanded(model.rulesOpen),
-              h.AriaControls(rulesId),
-              h.OnClick(Message.ClickedToggleRules()),
-            ],
-            ["Rules"]
-          ),
+          hasRulesOrCorrections(model)
+            ? h.button(
+                [
+                  h.Type("button"),
+                  h.Class("quiet"),
+                  h.AriaExpanded(model.rulesOpen),
+                  h.AriaControls(rulesId),
+                  h.OnClick(Message.ClickedToggleRules()),
+                ],
+                ["Rules"]
+              )
+            : h.empty,
           h.button(
             [
               h.Type("button"),

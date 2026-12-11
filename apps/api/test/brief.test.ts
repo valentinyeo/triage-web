@@ -570,7 +570,7 @@ it.effect("records a sync only for the archive attempt it names", () =>
         itemId: "mail:queued-b",
       });
 
-      const token = onlyValue(
+      const firstAttempt = onlyValue(
         (yield* queuedMarks()).flatMap((entry) =>
           entry.itemId === "mail:queued-a" ? [entry.updatedAt] : []
         )
@@ -585,7 +585,7 @@ it.effect("records a sync only for the archive attempt it names", () =>
       const afterStale = yield* queuedMarks();
 
       const matching = yield* sync({
-        expectedUpdatedAt: token,
+        expectedUpdatedAt: firstAttempt,
         itemId: "mail:queued-a",
         syncState: "synced",
       });
@@ -600,7 +600,7 @@ it.effect("records a sync only for the archive attempt it names", () =>
         expect.objectContaining({
           itemId: "mail:queued-a",
           syncState: "queued",
-          updatedAt: token,
+          updatedAt: firstAttempt,
         }),
         expect.objectContaining({ itemId: "mail:queued-b" }),
       ]);

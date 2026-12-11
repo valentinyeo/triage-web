@@ -26,13 +26,31 @@ const byClientPosition = (left: BriefClient, right: BriefClient) =>
 const byItemId = (left: BriefMark, right: BriefMark) =>
   left.itemId.localeCompare(right.itemId);
 
-const hidesItem = (mark: BriefMark, nowIso: string) => {
+export const hasNewerActivity = (occurredAt: string, markedAt: string) => {
+  const occurredMs = Date.parse(occurredAt);
+  const markedMs = Date.parse(markedAt);
+
+  return (
+    Number.isFinite(occurredMs) &&
+    Number.isFinite(markedMs) &&
+    occurredMs > markedMs
+  );
+};
+
+export const hidesItem = (
+  mark: BriefMark,
+  occurredAt: string,
+  nowIso: string
+) => {
   if (mark.kind === "done") {
-    return true;
+    return !hasNewerActivity(occurredAt, mark.updatedAt);
   }
 
   if (mark.kind === "archive") {
-    return mark.syncState !== "failed";
+    return (
+      mark.syncState !== "failed" &&
+      !hasNewerActivity(occurredAt, mark.updatedAt)
+    );
   }
 
   return mark.deferUntil !== null && mark.deferUntil > nowIso;
@@ -54,7 +72,7 @@ const visibleItems = (
 
     if (
       item.section === section &&
-      (mark === undefined || !hidesItem(mark, nowIso))
+      (mark === undefined || !hidesItem(mark, item.occurredAt, nowIso))
     ) {
       visible.push(item);
     }
@@ -85,10 +103,21 @@ const activeMarks = (
   marks: readonly BriefMark[],
   items: readonly BriefItem[],
   nowIso: string
-) =>
-  marksOfPresentItems(marks, items)
-    .filter((mark) => hidesItem(mark, nowIso))
-    .toSorted(byItemId);
+) => {
+  const occurredAtById = new Map(
+    items.map((item) => [item.id, item.occurredAt])
+  );
+
+  const active = marks.flatMap((mark) => {
+    const occurredAt = occurredAtById.get(mark.itemId);
+
+    return occurredAt !== undefined && hidesItem(mark, occurredAt, nowIso)
+      ? [mark]
+      : [];
+  });
+
+  return active.toSorted(byItemId);
+};
 
 const failedArchives = (
   marks: readonly BriefMark[],

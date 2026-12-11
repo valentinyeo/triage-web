@@ -13,7 +13,7 @@ import {
   recordArchiveSync,
   upsertBriefClients,
 } from "../src/brief/capabilities.js";
-import { mergeBriefView } from "../src/brief/merge.js";
+import { hasNewerActivity, mergeBriefView } from "../src/brief/merge.js";
 import type { MergeBriefViewInput } from "../src/brief/merge.js";
 import { BriefError, BriefSnapshotSchema } from "../src/brief/model.js";
 import type {
@@ -242,6 +242,119 @@ describe("mergeBriefView", () => {
   it("reports no failed source when every source answered", () => {
     expect(view().hasFailedSource).toBe(false);
     expect(view({ run: null }).hasFailedSource).toBe(false);
+  });
+
+  it("resurfaces an archived item once a newer message arrives", () => {
+    const merged = view({
+      items: [
+        item({
+          id: "mail:reshown",
+          occurredAt: "2026-12-01T09:00:00.000Z",
+          position: 0,
+        }),
+        item({
+          id: "mail:still-archived",
+          occurredAt: "2026-12-01T07:00:00.000Z",
+          position: 1,
+        }),
+      ],
+      marks: [
+        mark({ itemId: "mail:reshown", kind: "archive", syncState: "synced" }),
+        mark({
+          itemId: "mail:still-archived",
+          kind: "archive",
+          syncState: "synced",
+        }),
+      ],
+    });
+
+    expect(merged.actNow.map((entry) => entry.id)).toEqual(["mail:reshown"]);
+    expect(merged.activeMarks.map((entry) => entry.itemId)).toEqual([
+      "mail:still-archived",
+    ]);
+  });
+
+  it("resurfaces a done item once a newer message arrives", () => {
+    const merged = view({
+      items: [
+        item({ id: "mail:done-newer", occurredAt: "2026-12-01T09:30:00Z" }),
+      ],
+      marks: [mark({ itemId: "mail:done-newer", kind: "done" })],
+    });
+
+    expect(merged.actNow.map((entry) => entry.id)).toEqual(["mail:done-newer"]);
+    expect(merged.activeMarks).toEqual([]);
+  });
+
+  it("keeps hiding an archive saved after the newest message", () => {
+    const merged = view({
+      items: [
+        item({ id: "mail:rearchived", occurredAt: "2026-12-01T09:30:00Z" }),
+      ],
+      marks: [
+        mark({
+          itemId: "mail:rearchived",
+          kind: "archive",
+          syncState: "synced",
+          updatedAt: "2026-12-01T10:00:00.000Z",
+        }),
+      ],
+    });
+
+    expect(merged.actNow).toEqual([]);
+    expect(merged.activeMarks.map((entry) => entry.itemId)).toEqual([
+      "mail:rearchived",
+    ]);
+  });
+
+  it("keeps an archive hidden without a usable item timestamp", () => {
+    const merged = view({
+      items: [
+        item({ id: "mail:empty", occurredAt: "" }),
+        item({ id: "mail:garbage", occurredAt: "not-a-date", position: 1 }),
+      ],
+      marks: [
+        mark({ itemId: "mail:empty", kind: "archive", syncState: "synced" }),
+        mark({ itemId: "mail:garbage", kind: "archive", syncState: "synced" }),
+      ],
+    });
+
+    expect(merged.actNow).toEqual([]);
+  });
+
+  it("keeps a future defer hidden while a newer message arrives", () => {
+    const merged = view({
+      items: [
+        item({ id: "mail:deferred", occurredAt: "2026-12-01T09:30:00.000Z" }),
+      ],
+      marks: [
+        mark({
+          deferUntil: "2026-12-02T08:00:00.000Z",
+          itemId: "mail:deferred",
+          kind: "defer",
+          syncState: "queued",
+        }),
+      ],
+    });
+
+    expect(merged.actNow).toEqual([]);
+    expect(merged.activeMarks.map((entry) => entry.itemId)).toEqual([
+      "mail:deferred",
+    ]);
+  });
+});
+
+describe("hasNewerActivity", () => {
+  it("compares instants across ISO formats and rejects bad stamps", () => {
+    const markedAt = "2026-12-01T08:00:00.000Z";
+
+    expect(hasNewerActivity("2026-12-01T09:00:00Z", markedAt)).toBe(true);
+    expect(hasNewerActivity("2026-12-01T08:00:00.001Z", markedAt)).toBe(true);
+    expect(hasNewerActivity("2026-12-01T03:00:00-05:00", markedAt)).toBe(false);
+    expect(hasNewerActivity(markedAt, markedAt)).toBe(false);
+    expect(hasNewerActivity("", markedAt)).toBe(false);
+    expect(hasNewerActivity(markedAt, "")).toBe(false);
+    expect(hasNewerActivity("not-a-date", "also-not-a-date")).toBe(false);
   });
 });
 

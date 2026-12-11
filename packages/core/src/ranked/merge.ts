@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+import { hasNewerActivity } from "../brief/merge.js";
 import type {
   BriefItem,
   BriefMark,
@@ -368,11 +369,18 @@ const bucketOf = (
   mark: BriefMark | undefined,
   nowIso: string
 ): Bucket => {
-  if (mark?.kind === "done") {
+  if (
+    mark?.kind === "done" &&
+    !hasNewerActivity(candidate.occurredAt, mark.updatedAt)
+  ) {
     return { kind: "archived", reason: "done" };
   }
 
-  if (mark?.kind === "archive" && mark.syncState !== "failed") {
+  if (
+    mark?.kind === "archive" &&
+    mark.syncState !== "failed" &&
+    !hasNewerActivity(candidate.occurredAt, mark.updatedAt)
+  ) {
     return { kind: "archived", reason: "archived" };
   }
 

@@ -452,6 +452,210 @@ describe("ranked inbox merge", () => {
     ]);
   });
 
+  it("resurfaces an archived incident when a newer message arrives", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({
+            last_message_at: "2026-12-01T09:00:00.000Z",
+            thread_id: "fresh",
+          }),
+          inboxItem({
+            last_message_at: "2026-12-01T08:00:00.000Z",
+            thread_id: "quiet",
+          }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({ itemId: "mail:work:fresh" }),
+          mark({ itemId: "mail:work:quiet" }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox.map((incident) => incident.id)).toEqual([
+      "mail:work:fresh",
+    ]);
+    expect(
+      ranked.archived.map((incident) => [incident.id, incident.archiveReason])
+    ).toEqual([["mail:work:quiet", "archived"]]);
+  });
+
+  it("compares the message and mark instants across ISO formats", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({
+            last_message_at: "2026-12-01T03:00:00-05:00",
+            thread_id: "same-instant",
+          }),
+          inboxItem({
+            last_message_at: "2026-12-01T08:00:00.001Z",
+            thread_id: "one-ms-later",
+          }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({ itemId: "mail:work:same-instant" }),
+          mark({ itemId: "mail:work:one-ms-later" }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox.map((incident) => incident.id)).toEqual([
+      "mail:work:one-ms-later",
+    ]);
+    expect(ranked.archived.map((incident) => incident.id)).toEqual([
+      "mail:work:same-instant",
+    ]);
+  });
+
+  it("resurfaces a done incident once a newer message arrives", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({
+            last_message_at: "2026-12-01T09:00:00.000Z",
+            thread_id: "done-fresh",
+          }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [mark({ itemId: "mail:work:done-fresh", kind: "done" })],
+      },
+    });
+
+    expect(ranked.inbox.map((incident) => incident.id)).toEqual([
+      "mail:work:done-fresh",
+    ]);
+    expect(ranked.archived).toEqual([]);
+  });
+
+  it("hides the incident again when a later archive is saved", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({
+            last_message_at: "2026-12-01T09:00:00.000Z",
+            thread_id: "rearchived",
+          }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({
+            itemId: "mail:work:rearchived",
+            updatedAt: "2026-12-01T09:30:00.000Z",
+          }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox).toEqual([]);
+    expect(
+      ranked.archived.map((incident) => [incident.id, incident.archiveReason])
+    ).toEqual([["mail:work:rearchived", "archived"]]);
+  });
+
+  it("keeps noise and muted senders archived on newer messages", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({
+            last_message_at: "2026-12-01T09:00:00.000Z",
+            thread_id: "muted",
+          }),
+          inboxItem({
+            from: "Newsletter",
+            judgement: { ...inboxItem().judgement, noise: 0.9 },
+            last_message_at: "2026-12-01T09:00:00.000Z",
+            thread_id: "noisy",
+          }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({ itemId: "mail:work:muted" }),
+          mark({ itemId: "mail:work:noisy" }),
+        ],
+      },
+      feedback: {
+        ...emptyFeedback,
+        rules: [
+          rule({
+            id: "rule:sender:stripe-mute",
+            label: "Always mute Stripe",
+            tier: "noise",
+          }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox).toEqual([]);
+    expect(
+      ranked.archived.map((incident) => [incident.id, incident.archiveReason])
+    ).toEqual([
+      ["mail:work:muted", "rule"],
+      ["mail:work:noisy", "noise"],
+    ]);
+  });
+
+  it("keeps an archive hidden without a usable incident timestamp", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({ last_message_at: "", thread_id: "empty" }),
+          inboxItem({ last_message_at: "not-a-date", thread_id: "garbage" }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({ itemId: "mail:work:empty" }),
+          mark({ itemId: "mail:work:garbage" }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox).toEqual([]);
+    expect(ranked.archived).toHaveLength(2);
+  });
+
+  it("keeps a deferred incident deferred on newer messages", () => {
+    const ranked = merge({
+      batch: batch({
+        items: [
+          inboxItem({
+            last_message_at: "2026-12-01T09:00:00.000Z",
+            thread_id: "later",
+          }),
+        ],
+      }),
+      brief: {
+        ...emptyBrief,
+        marks: [
+          mark({
+            deferUntil: "2026-12-02T07:00:00.000Z",
+            itemId: "mail:work:later",
+            kind: "defer",
+          }),
+        ],
+      },
+    });
+
+    expect(ranked.inbox).toEqual([]);
+    expect(
+      ranked.deferred.map((incident) => [incident.id, incident.deferUntil])
+    ).toEqual([["mail:work:later", "2026-12-02T07:00:00.000Z"]]);
+  });
+
   it("sorts by tier, then score, then the newest incident", () => {
     const incidents: readonly Pick<
       Incident,

@@ -9,7 +9,9 @@ A test covers the orders someone thought to write. This model covers every order
 
 ## Covered code and the commit that matches
 
-Confirmed against commit `bd17b5f27085f7a8e676cd5491c2dd4674af41c1` of `origin/main`.
+Confirmed against commit `61cbbba` of `origin/main`, and rerun there: 688 distinct states, depth 8, `No error has been found.`
+
+The archive mark, Undo, sync and ingest actions still match the code at that commit. The recency rule added to `hidesItem` and `bucketOf` is a pure timestamp comparison outside the model, and the three rules below pass unchanged after it. The same run still fails `NoResurrectedArchiveAfterUndo` after the first mutation listed under Prove the check can still fail.
 
 | Model piece | Real code |
 | --- | --- |
@@ -21,6 +23,12 @@ Confirmed against commit `bd17b5f27085f7a8e676cd5491c2dd4674af41c1` of `origin/m
 | Which marks hide an inbox item | `hidesItem` and `failedArchives` in `packages/core/src/brief/merge.ts` |
 
 If a change touches one of those functions or the two HTTP paths, rerun the check. There is no brief-merge.ts under `packages/database/src`; the merge file is `packages/core/src/brief/merge.ts`.
+
+## When a mark stops hiding an item
+
+`hidesItem` in `packages/core/src/brief/merge.ts` no longer hides a `done` or `archive` mark forever. It calls `hasNewerActivity`, which compares `Date.parse(item.occurredAt)` with `Date.parse(mark.updatedAt)`, and returns false once the message is later than the mark, so the item comes back to the inbox. `bucketOf` in `packages/core/src/ranked/merge.ts` imports the same helper, so the brief view and the ranked view agree. An unparseable or empty timestamp never unarchives an item. A `noise` tier, a muted-sender rule, `upstreamArchived` and a failed mailbox archive still hide the item on newer activity, and a `defer` mark is unchanged.
+
+This rule lives outside the model, which carries no timestamps and therefore says nothing about recency.
 
 ## The three rules, in plain words
 
@@ -65,7 +73,7 @@ Three items: two mailbox items and one web item, so two attempts can be in fligh
 
 ## Left out
 
-Done and defer marks, deferral windows, mark ordering by `updatedAt`, the `updated: false` return value, auth on the handler, the ranked view, and everything in `apps/api/src/handler.ts` beyond how it exposes the two paths. The model also does not cover a stale reply that lands on a mark the user created again after Undo; see the next section.
+Done and defer marks, deferral windows, mark ordering by `updatedAt`, the recency rule in `hidesItem` and `bucketOf`, the `updated: false` return value, auth on the handler, the ranked view, and everything in `apps/api/src/handler.ts` beyond how it exposes the two paths. The model also does not cover a stale reply that lands on a mark the user created again after Undo; see the next section.
 
 ## Known gap in the code
 

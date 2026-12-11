@@ -106,6 +106,7 @@ export const BriefMarkSchema = Schema.Struct({
 export type BriefMark = typeof BriefMarkSchema.Type;
 
 export const BriefArchiveSyncSchema = Schema.Struct({
+  expectedUpdatedAt: Schema.optional(Schema.String),
   itemId: Schema.String,
   syncError: Schema.NullOr(Schema.String),
   syncState: BriefArchiveSyncStateSchema,

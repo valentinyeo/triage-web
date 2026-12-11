@@ -31,6 +31,10 @@ const nowIso = "2026-12-01T08:00:00.000Z";
 
 const nowMillis = Date.parse(nowIso);
 
+const laterIso = "2026-12-01T08:01:00.000Z";
+
+const laterMillis = Date.parse(laterIso);
+
 const TestServices = Layer.mergeAll(
   Path.layer,
   Etag.layerWeak,
@@ -391,7 +395,12 @@ const memoryPortLayer = Layer.effect(
       recordArchiveSync: (sync) =>
         Ref.modify(state, (current) => {
           const existing = current.marks.find(
-            (entry) => entry.itemId === sync.itemId && entry.kind === "archive"
+            (entry) =>
+              entry.itemId === sync.itemId &&
+              entry.kind === "archive" &&
+              entry.syncState === "queued" &&
+              (sync.expectedUpdatedAt === undefined ||
+                entry.updatedAt === sync.expectedUpdatedAt)
           );
 
           return existing === undefined
@@ -401,7 +410,14 @@ const memoryPortLayer = Layer.effect(
                 {
                   ...current,
                   marks: current.marks.map((entry) =>
-                    entry === existing ? { ...entry, ...sync } : entry
+                    entry === existing
+                      ? {
+                          ...entry,
+                          syncError: sync.syncError,
+                          syncState: sync.syncState,
+                          updatedAt: sync.updatedAt,
+                        }
+                      : entry
                   ),
                 },
               ];
@@ -616,6 +632,82 @@ describe("brief capabilities", () => {
         ])
       ).toEqual([["mail:failed", "failed", "mailbox_timeout"]]);
       expect(current.actNow.map((entry) => entry.id)).toEqual(["mail:failed"]);
+    }).pipe(Effect.provide(memoryPortLayer))
+  );
+
+  it.effect("records a sync only for the archive attempt it names", () =>
+    Effect.gen(function* attemptToken() {
+      yield* TestClock.setTime(nowMillis);
+      yield* publishBrief.handler({ items: [item({ id: "mail:race" })], run });
+      yield* markBriefItem.handler({
+        account: "work",
+        action: "archive",
+        itemId: "mail:race",
+      });
+
+      expect(yield* listQueuedArchives.handler({})).toEqual({
+        marks: [
+          expect.objectContaining({ itemId: "mail:race", updatedAt: nowIso }),
+        ],
+      });
+
+      yield* TestClock.setTime(laterMillis);
+      yield* markBriefItem.handler({ action: "undo", itemId: "mail:race" });
+      yield* markBriefItem.handler({
+        account: "work",
+        action: "archive",
+        itemId: "mail:race",
+      });
+
+      const stale = yield* recordArchiveSync.handler({
+        expectedUpdatedAt: nowIso,
+        itemId: "mail:race",
+        syncState: "synced",
+      });
+
+      const queuedAfterStale = yield* listQueuedArchives.handler({});
+
+      const current = yield* recordArchiveSync.handler({
+        expectedUpdatedAt: laterIso,
+        itemId: "mail:race",
+        syncState: "synced",
+      });
+
+      expect(stale).toEqual({ itemId: "mail:race", updated: false });
+      expect(queuedAfterStale).toEqual({
+        marks: [
+          expect.objectContaining({
+            itemId: "mail:race",
+            syncState: "queued",
+            updatedAt: laterIso,
+          }),
+        ],
+      });
+      expect(current).toEqual({ itemId: "mail:race", updated: true });
+      expect(yield* listQueuedArchives.handler({})).toEqual({ marks: [] });
+    }).pipe(Effect.provide(memoryPortLayer))
+  );
+
+  it.effect("records a sync for a queued archive without a token", () =>
+    Effect.gen(function* untokened() {
+      yield* TestClock.setTime(nowMillis);
+      yield* publishBrief.handler({
+        items: [item({ id: "mail:legacy" })],
+        run,
+      });
+      yield* markBriefItem.handler({
+        account: "work",
+        action: "archive",
+        itemId: "mail:legacy",
+      });
+
+      const synced = yield* recordArchiveSync.handler({
+        itemId: "mail:legacy",
+        syncState: "synced",
+      });
+
+      expect(synced).toEqual({ itemId: "mail:legacy", updated: true });
+      expect(yield* listQueuedArchives.handler({})).toEqual({ marks: [] });
     }).pipe(Effect.provide(memoryPortLayer))
   );
 

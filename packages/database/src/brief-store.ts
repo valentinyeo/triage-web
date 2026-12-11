@@ -92,8 +92,15 @@ export const queuedArchiveOrder = [
   asc(BriefMarks.itemId),
 ];
 
-export const syncableArchive = (itemId: string) =>
-  and(eq(BriefMarks.itemId, itemId), eq(BriefMarks.kind, "archive"));
+export const syncableArchive = (sync: BriefArchiveSync) =>
+  and(
+    eq(BriefMarks.itemId, sync.itemId),
+    eq(BriefMarks.kind, "archive"),
+    eq(BriefMarks.syncState, "queued"),
+    sync.expectedUpdatedAt === undefined
+      ? undefined
+      : eq(BriefMarks.updatedAt, sync.expectedUpdatedAt)
+  );
 
 export const archiveSyncValues = (sync: BriefArchiveSync) => ({
   syncError: sync.syncError,
@@ -230,7 +237,7 @@ export const makeDrizzleBriefStore = (
         db
           .update(BriefMarks)
           .set(archiveSyncValues(sync))
-          .where(syncableArchive(sync.itemId))
+          .where(syncableArchive(sync))
           .returning({ itemId: BriefMarks.itemId })
           .all().length > 0
     ),

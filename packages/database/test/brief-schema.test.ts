@@ -303,6 +303,125 @@ it.layer(NodeServices.layer)("brief store", (test) => {
   );
 
   test.effect(
+    "records a sync only for the queued archive attempt it names",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* attemptToken() {
+          const { db, store } = yield* localStore;
+
+          const queued = (itemId: string, updatedAt: string) =>
+            store.setMark(
+              briefMark({
+                account: "work",
+                itemId,
+                syncState: "queued",
+                updatedAt,
+              })
+            );
+
+          const syncAttempt = (
+            itemId: string,
+            expectedUpdatedAt: string,
+            updatedAt: string
+          ) =>
+            store.recordArchiveSync({
+              expectedUpdatedAt,
+              itemId,
+              syncError: null,
+              syncState: "synced",
+              updatedAt,
+            });
+
+          const syncUntokened = (itemId: string, updatedAt: string) =>
+            store.recordArchiveSync({
+              itemId,
+              syncError: null,
+              syncState: "synced",
+              updatedAt,
+            });
+
+          const rows = Effect.tryPromise({
+            catch: storedRowError,
+            try: () => db.select().from(BriefMarks),
+          });
+
+          yield* queued("mail:race", "2026-12-01T08:00:00.000Z");
+
+          const wrongAttempt = yield* syncAttempt(
+            "mail:race",
+            "2026-12-01T07:00:00.000Z",
+            "2026-12-01T08:01:00.000Z"
+          );
+
+          const afterWrongAttempt = yield* rows;
+
+          yield* queued("mail:race", "2026-12-01T08:02:00.000Z");
+
+          const staleAttempt = yield* syncAttempt(
+            "mail:race",
+            "2026-12-01T08:00:00.000Z",
+            "2026-12-01T08:03:00.000Z"
+          );
+
+          const afterStaleAttempt = yield* rows;
+
+          const matchingAttempt = yield* syncAttempt(
+            "mail:race",
+            "2026-12-01T08:02:00.000Z",
+            "2026-12-01T08:04:00.000Z"
+          );
+
+          const afterMatchingAttempt = yield* rows;
+
+          yield* queued("mail:legacy", "2026-12-01T08:05:00.000Z");
+
+          const untokened = yield* syncUntokened(
+            "mail:legacy",
+            "2026-12-01T08:06:00.000Z"
+          );
+
+          const afterUntokened = yield* rows;
+
+          expect([wrongAttempt, staleAttempt, matchingAttempt]).toEqual([
+            false,
+            false,
+            true,
+          ]);
+          expect(afterWrongAttempt).toEqual([
+            expect.objectContaining({
+              itemId: "mail:race",
+              syncState: "queued",
+              updatedAt: "2026-12-01T08:00:00.000Z",
+            }),
+          ]);
+          expect(afterStaleAttempt).toEqual([
+            expect.objectContaining({
+              itemId: "mail:race",
+              syncState: "queued",
+              updatedAt: "2026-12-01T08:02:00.000Z",
+            }),
+          ]);
+          expect(afterMatchingAttempt).toEqual([
+            expect.objectContaining({
+              itemId: "mail:race",
+              syncState: "synced",
+              updatedAt: "2026-12-01T08:04:00.000Z",
+            }),
+          ]);
+          expect(untokened).toBe(true);
+          expect(afterUntokened).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({
+                itemId: "mail:legacy",
+                syncState: "synced",
+              }),
+            ])
+          );
+        })
+      )
+  );
+
+  test.effect(
     "undoes local marks but keeps mailbox archives already synced",
     () =>
       Effect.scoped(

@@ -167,7 +167,7 @@ export const BriefStoreLayer = (vendor: DatabaseVendorResource) =>
             db
               .update(BriefMarks)
               .set(archiveSyncValues(sync))
-              .where(syncableArchive(sync.itemId))
+              .where(syncableArchive(sync))
               .returning({ itemId: BriefMarks.itemId })
           ).pipe(Effect.map((rows) => rows.length > 0)),
         setMark: (mark) =>

@@ -127,21 +127,35 @@ const briefLayer = Layer.effect(
           run: published,
         })).pipe(Effect.as({ itemCount: items.length, runId: published.id })),
       recordArchiveSync: (sync) =>
-        Ref.modify(state, (snapshot) =>
-          snapshot.marks.some(
-            (mark) => mark.itemId === sync.itemId && mark.kind === "archive"
-          )
-            ? [
+        Ref.modify(state, (snapshot) => {
+          const existing = snapshot.marks.find(
+            (mark) =>
+              mark.itemId === sync.itemId &&
+              mark.kind === "archive" &&
+              mark.syncState === "queued" &&
+              (sync.expectedUpdatedAt === undefined ||
+                mark.updatedAt === sync.expectedUpdatedAt)
+          );
+
+          return existing === undefined
+            ? [false, snapshot]
+            : [
                 true,
                 {
                   ...snapshot,
                   marks: snapshot.marks.map((mark) =>
-                    mark.itemId === sync.itemId ? { ...mark, ...sync } : mark
+                    mark === existing
+                      ? {
+                          ...mark,
+                          syncError: sync.syncError,
+                          syncState: sync.syncState,
+                          updatedAt: sync.updatedAt,
+                        }
+                      : mark
                   ),
                 },
-              ]
-            : [false, snapshot]
-        ),
+              ];
+        }),
       setMark: (mark) =>
         Ref.update(state, (snapshot) => ({
           ...snapshot,
@@ -193,6 +207,16 @@ const readJson = (response: Response) => {
   expect(response.headers.get("cache-control")).toBe("no-store");
 
   return Effect.promise(() => response.json());
+};
+
+const onlyValue = <A>(values: readonly A[]): A => {
+  const [value, ...rest] = values;
+
+  if (value === undefined || rest.length > 0) {
+    throw new Error("expected exactly one value");
+  }
+
+  return value;
 };
 
 it.effect(
@@ -402,10 +426,15 @@ const openBrief = Effect.gen(function* openPublishedBrief() {
       Effect.flatMap(Schema.decodeUnknownEffect(CurrentBriefViewSchema))
     );
 
-  const queuedIds = () =>
+  const queuedMarks = () =>
     invoke("marks/queued").pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(QueuedArchivesSchema)),
-      Effect.map((body) => body.marks.map((entry) => entry.itemId))
+      Effect.map((body) => body.marks)
+    );
+
+  const queuedIds = () =>
+    queuedMarks().pipe(
+      Effect.map((marks) => marks.map((entry) => entry.itemId))
     );
 
   const mark = (body: Record<string, string>) =>
@@ -416,7 +445,7 @@ const openBrief = Effect.gen(function* openPublishedBrief() {
 
   yield* invoke("publish", JSON.stringify({ items: queuedItems, run }));
 
-  return { current, mark, queuedIds, send, sync };
+  return { current, mark, queuedIds, queuedMarks, send, sync };
 });
 
 it.effect(
@@ -521,6 +550,63 @@ it.effect("does not recreate an archive that Undo cleared before sync", () =>
       expect(afterRace.actNow.map((entry) => entry.id)).toContain(
         "mail:queued-a"
       );
+    })
+  )
+);
+
+it.effect("records a sync only for the archive attempt it names", () =>
+  Effect.scoped(
+    Effect.gen(function* attemptToken() {
+      const { mark, queuedMarks, sync } = yield* openBrief;
+
+      yield* mark({
+        account: "work",
+        action: "archive",
+        itemId: "mail:queued-a",
+      });
+      yield* mark({
+        account: "work",
+        action: "archive",
+        itemId: "mail:queued-b",
+      });
+
+      const token = onlyValue(
+        (yield* queuedMarks()).flatMap((entry) =>
+          entry.itemId === "mail:queued-a" ? [entry.updatedAt] : []
+        )
+      );
+
+      const stale = yield* sync({
+        expectedUpdatedAt: "1999-01-01T00:00:00.000Z",
+        itemId: "mail:queued-a",
+        syncState: "synced",
+      });
+
+      const afterStale = yield* queuedMarks();
+
+      const matching = yield* sync({
+        expectedUpdatedAt: token,
+        itemId: "mail:queued-a",
+        syncState: "synced",
+      });
+
+      const untokened = yield* sync({
+        itemId: "mail:queued-b",
+        syncState: "synced",
+      });
+
+      expect(stale).toEqual({ itemId: "mail:queued-a", updated: false });
+      expect(afterStale).toEqual([
+        expect.objectContaining({
+          itemId: "mail:queued-a",
+          syncState: "queued",
+          updatedAt: token,
+        }),
+        expect.objectContaining({ itemId: "mail:queued-b" }),
+      ]);
+      expect(matching).toEqual({ itemId: "mail:queued-a", updated: true });
+      expect(untokened).toEqual({ itemId: "mail:queued-b", updated: true });
+      expect(yield* queuedMarks()).toEqual([]);
     })
   )
 );

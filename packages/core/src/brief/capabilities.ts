@@ -207,6 +207,7 @@ export const recordArchiveSyncContract = defineContract("recordArchiveSync", {
   failure: BriefError,
   http: { method: "POST", path: "/brief/marks/sync" },
   input: Schema.Struct({
+    expectedUpdatedAt: Schema.optional(Schema.String),
     itemId: Schema.String,
     syncError: Schema.optional(Schema.NullOr(Schema.String)),
     syncState: BriefArchiveSyncStateSchema,
@@ -222,7 +223,7 @@ const storedSyncError = (syncError: string | null | undefined) => {
 
 export const recordArchiveSync = implement(
   recordArchiveSyncContract,
-  ({ itemId, syncError, syncState }) =>
+  ({ expectedUpdatedAt, itemId, syncError, syncState }) =>
     Effect.gen(function* recordSync() {
       const port = yield* BriefPort;
 
@@ -230,12 +231,25 @@ export const recordArchiveSync = implement(
         Effect.map((date) => date.toISOString())
       );
 
-      const updated = yield* port.recordArchiveSync({
-        itemId,
-        syncError: syncState === "failed" ? storedSyncError(syncError) : null,
-        syncState,
-        updatedAt,
-      });
+      const sync =
+        expectedUpdatedAt === undefined
+          ? {
+              itemId,
+              syncError:
+                syncState === "failed" ? storedSyncError(syncError) : null,
+              syncState,
+              updatedAt,
+            }
+          : {
+              expectedUpdatedAt,
+              itemId,
+              syncError:
+                syncState === "failed" ? storedSyncError(syncError) : null,
+              syncState,
+              updatedAt,
+            };
+
+      const updated = yield* port.recordArchiveSync(sync);
 
       return { itemId, updated };
     })

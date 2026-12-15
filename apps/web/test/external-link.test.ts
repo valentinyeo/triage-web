@@ -98,6 +98,7 @@ it("strips the team fragment on desktop and keeps the permalink", () => {
 it("sends Android Superhuman mail threads to the Superhuman app", () => {
   const url =
     "https://mail.superhuman.com/valentin%40example.com/thread/19b0c0ffee";
+
   const fallback =
     "https://mail.google.com/mail/?authuser=valentin%40example.com#all/19b0c0ffee";
 

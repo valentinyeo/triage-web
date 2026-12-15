@@ -95,9 +95,47 @@ it("strips the team fragment on desktop and keeps the permalink", () => {
   expect(resolveOpenUrl(slackThread, "other")).toBe(slackThread);
 });
 
+it("sends Android Superhuman mail threads to the Superhuman app", () => {
+  const url =
+    "https://mail.superhuman.com/valentin%40example.com/thread/19b0c0ffee";
+  const fallback =
+    "https://mail.google.com/mail/?authuser=valentin%40example.com#all/19b0c0ffee";
+
+  expect(resolveOpenUrl(url, "android")).toBe(
+    `intent://mail.superhuman.com/valentin%40example.com/thread/19b0c0ffee#Intent;scheme=https;package=com.superhuman.mail;S.browser_fallback_url=${fallbackOf(fallback)};end`
+  );
+});
+
+it("falls back to plain Gmail for a generic Superhuman thread", () => {
+  const url = "https://mail.superhuman.com/inbox/thread/1";
+  const fallback = "https://mail.google.com/mail/#all/1";
+
+  expect(resolveOpenUrl(url, "android")).toBe(
+    `intent://mail.superhuman.com/inbox/thread/1#Intent;scheme=https;package=com.superhuman.mail;S.browser_fallback_url=${fallbackOf(fallback)};end`
+  );
+});
+
+it("keeps Superhuman mail threads as plain links on desktop", () => {
+  const url =
+    "https://mail.superhuman.com/valentin%40example.com/thread/19b0c0ffee";
+
+  expect(resolveOpenUrl(url, "other")).toBe(url);
+});
+
+it("leaves non-thread Superhuman links alone on every platform", () => {
+  const urls = [
+    "https://mail.superhuman.com/",
+    "https://mail.superhuman.com/settings",
+  ];
+
+  for (const url of urls) {
+    expect(resolveOpenUrl(url, "android")).toBe(url);
+    expect(resolveOpenUrl(url, "other")).toBe(url);
+  }
+});
+
 it("leaves non-Slack links alone on every platform", () => {
   const urls = [
-    "https://mail.superhuman.com/inbox/thread/1",
     "https://wa.me/447700900123",
     "https://hypertask.ai/tickets/SOFT-3217",
   ];

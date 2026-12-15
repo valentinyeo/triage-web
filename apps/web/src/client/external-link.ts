@@ -12,8 +12,17 @@ interface SlackLink {
   readonly threadTs: string | null;
 }
 
+interface SuperhumanThread {
+  readonly account: string;
+  readonly pathAndSearch: string;
+  readonly threadId: string;
+}
+
 const archivePath =
   /^\/archives\/(?<channel>[A-Z0-9]+)\/p(?<sec>\d{10})(?<frac>\d{6})$/u;
+
+const superhumanThreadPath =
+  /^\/(?<account>[^/]+)\/thread\/(?<threadId>[^/]+)$/u;
 
 const teamPattern = /^T[A-Z0-9]+$/u;
 
@@ -112,6 +121,53 @@ const channelIntent = (
 const httpsIntent = (link: SlackLink, fallback: string): string =>
   `intent://${link.host}${link.pathAndSearch}#Intent;scheme=https;package=com.Slack;S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
 
+const superhumanThread = (parsed: URL): SuperhumanThread | null => {
+  if (parsed.host !== "mail.superhuman.com") {
+    return null;
+  }
+
+  const match = superhumanThreadPath.exec(parsed.pathname);
+  const account = match?.groups?.account;
+  const threadId = match?.groups?.threadId;
+
+  if (
+    account === undefined ||
+    threadId === undefined ||
+    account.length === 0 ||
+    threadId.length === 0
+  ) {
+    return null;
+  }
+
+  return {
+    account,
+    pathAndSearch: `${parsed.pathname}${parsed.search}`,
+    threadId,
+  };
+};
+
+const decodeAccount = (account: string): string => {
+  try {
+    return decodeURIComponent(account);
+  } catch {
+    return account;
+  }
+};
+
+const gmailFallback = (link: SuperhumanThread): string => {
+  const account = decodeAccount(link.account);
+  const thread = `#all/${encodeURIComponent(link.threadId)}`;
+
+  if (account.includes("@")) {
+    return `https://mail.google.com/mail/?authuser=${encodeURIComponent(account)}${thread}`;
+  }
+
+  return `https://mail.google.com/mail/${thread}`;
+};
+
+const superhumanIntent = (parsed: URL, link: SuperhumanThread): string =>
+  `intent://${parsed.host}${link.pathAndSearch}#Intent;scheme=https;package=com.superhuman.mail;S.browser_fallback_url=${encodeURIComponent(gmailFallback(link))};end`;
+
 export const detectOpenPlatform = (): OpenPlatform =>
   /android/iu.test(globalThis.navigator?.userAgent ?? "") ? "android" : "other";
 
@@ -120,9 +176,20 @@ export const isAndroidIntentUrl = (url: string): boolean =>
 
 export const resolveOpenUrl = (url: string, platform: OpenPlatform): string => {
   const parsed = parseUrl(url);
-  const link = parsed === null ? null : slackLink(parsed);
 
-  if (parsed === null || link === null) {
+  if (parsed === null) {
+    return url;
+  }
+
+  const mail = superhumanThread(parsed);
+
+  if (mail !== null) {
+    return platform === "other" ? url : superhumanIntent(parsed, mail);
+  }
+
+  const link = slackLink(parsed);
+
+  if (link === null) {
     return url;
   }
 

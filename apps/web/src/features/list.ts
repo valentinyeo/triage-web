@@ -21,6 +21,7 @@ import { Message } from "../client/message.js";
 import type { AppMessage } from "../client/message.js";
 import { Load } from "../client/model.js";
 import type { AppModel, InboxTab } from "../client/model.js";
+import { projectBadge } from "./project-badge.js";
 
 const emptyCopy = {
   archived: "Nothing archived yet.",
@@ -126,6 +127,7 @@ const rowView = (
               h.span(
                 [h.Class("row-meta")],
                 [
+                  projectBadge(incident.project, h),
                   incident.incidentNumber === ""
                     ? h.empty
                     : h.span([h.Class("row-id")], [incident.incidentNumber]),

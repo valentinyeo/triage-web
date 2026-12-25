@@ -490,6 +490,74 @@ kbd {
   line-height: 18px;
 }
 
+.project-badge {
+  align-items: center;
+  color: var(--text);
+  display: inline-flex;
+  font-size: 12px;
+  gap: 5px;
+  max-width: 160px;
+  min-width: 0;
+}
+
+.project-icon,
+.project-monogram {
+  border-radius: 4px;
+  flex-shrink: 0;
+  height: 16px;
+  width: 16px;
+}
+
+.project-icon {
+  object-fit: cover;
+}
+
+.project-monogram {
+  align-items: center;
+  display: inline-flex;
+  font-size: 10px;
+  font-weight: 700;
+  justify-content: center;
+  line-height: 1;
+}
+
+.project-monogram.is-tone-0 {
+  background: light-dark(#dbeafe, #1e3a5f);
+  color: light-dark(#1e40af, #bfdbfe);
+}
+
+.project-monogram.is-tone-1 {
+  background: light-dark(#dcfce7, #14432a);
+  color: light-dark(#166534, #bbf7d0);
+}
+
+.project-monogram.is-tone-2 {
+  background: light-dark(#fef3c7, #4a3410);
+  color: light-dark(#92400e, #fde68a);
+}
+
+.project-monogram.is-tone-3 {
+  background: light-dark(#fce7f3, #4f1d38);
+  color: light-dark(#9d174d, #fbcfe8);
+}
+
+.project-monogram.is-tone-4 {
+  background: light-dark(#ede9fe, #3b2a63);
+  color: light-dark(#5b21b6, #ddd6fe);
+}
+
+.project-monogram.is-tone-5 {
+  background: light-dark(#e4e4e7, #3f3f46);
+  color: light-dark(#3f3f46, #e4e4e7);
+}
+
+.project-label {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .row-source {
   color: var(--text-muted);
 }
@@ -671,7 +739,11 @@ kbd {
   padding-bottom: 14px;
 }
 
-.detail-id {
+.detail-top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0 0 8px;
 }
 

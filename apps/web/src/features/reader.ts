@@ -21,6 +21,7 @@ import {
 import { Message } from "../client/message.js";
 import type { AppMessage } from "../client/message.js";
 import type { AppModel, InboxRuleBar } from "../client/model.js";
+import { projectBadge } from "./project-badge.js";
 
 const tierKeys = [
   ["now", "1"],
@@ -338,6 +339,18 @@ const copyIdView = (
   );
 };
 
+const detailTop = (
+  model: AppModel,
+  incident: Incident,
+  h: HtmlBuilder<AppMessage>
+): Html =>
+  incident.project === null && incident.incidentNumber === ""
+    ? h.empty
+    : h.div(
+        [h.Class("detail-top")],
+        [projectBadge(incident.project, h), copyIdView(model, incident, h)]
+      );
+
 const pendingBadge = (
   model: AppModel,
   incident: Incident,
@@ -365,7 +378,7 @@ const detailView = (
       h.header(
         [h.Class("detail-head")],
         [
-          copyIdView(model, incident, h),
+          detailTop(model, incident, h),
           h.h2([h.Class("detail-title")], [incident.headline]),
           h.p(
             [h.Class("detail-meta")],

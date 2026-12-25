@@ -6,6 +6,7 @@ import {
   InboxItemSchema,
   RunSchema,
   SourceHealthSchema,
+  TagBadgeSchema,
   TodoSchema,
   TopicSchema,
 } from "./model.js";
@@ -28,10 +29,12 @@ export const SequenceSchema = Schema.Int.check(
 );
 
 export const InboxDataSchema = Schema.Struct({
+  account_tags: Schema.optional(Schema.Record(Schema.String, Schema.String)),
   actions: Schema.Array(ActionSchema),
   items: Schema.Array(InboxItemSchema),
   run: RunSchema,
   sources: Schema.Array(SourceHealthSchema),
+  tag_badges: Schema.optional(Schema.Record(Schema.String, TagBadgeSchema)),
   todos: Schema.Array(TodoSchema),
   topics: Schema.Array(TopicSchema),
 });

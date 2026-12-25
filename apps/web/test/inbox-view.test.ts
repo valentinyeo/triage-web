@@ -44,6 +44,8 @@ import { Load, initialModel } from "../src/client/model.js";
 import { update } from "../src/client/update.js";
 import { view } from "../src/features/app.js";
 import {
+  acmeCase,
+  betaCase,
   croCase,
   csvQuestion,
   feed,
@@ -283,6 +285,40 @@ it("names a promoted direct message once and finds it by channel", () => {
     type(role("searchbox", { name: "Filter incidents" }), "#team-hearts"),
     expectAll(all.selector(".row")).toHaveCount(1),
     expect(selector(".row-headline")).toHaveText(standup.headline)
+  );
+});
+
+it("shows the project logo or monogram on the row and in the reader", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [acmeCase, betaCase, wise] })),
+    expectAll(all.selector(".row .project-badge")).toHaveCount(2),
+    expect(selector(".is-selected .project-label")).toHaveText("Acme"),
+    expect(selector(".is-selected .project-icon")).toHaveAttr(
+      "src",
+      "data:image/png;base64,AAAA"
+    ),
+    expect(selector(".is-selected .project-monogram")).toBeAbsent(),
+    expect(selector(".detail-top .project-icon")).toExist(),
+    expect(selector(".detail-top .project-label")).toHaveText("Acme"),
+    click(selector(`#${domIdOf(betaCase.id)}`)),
+    pushedHistory,
+    expect(selector(".is-selected .project-monogram")).toHaveText("B"),
+    expect(selector(".is-selected .project-icon")).toBeAbsent(),
+    expect(selector(".detail-top .project-label")).toHaveText("Beta"),
+    click(selector(`#${domIdOf(wise.id)}`)),
+    expect(selector(".is-selected .project-badge")).toBeAbsent(),
+    expect(selector(".detail-top .project-badge")).toBeAbsent()
+  );
+});
+
+it("filters by project name", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [acmeCase, betaCase, wise] })),
+    type(role("searchbox", { name: "Filter incidents" }), "beta"),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(selector(".row-headline")).toHaveText(betaCase.headline)
   );
 });
 

@@ -25,11 +25,14 @@ import type {
   Incident,
   IncidentSummary,
   InboxRule,
+  ProjectBadge,
   RankedInbox,
   ThreadMessage,
   Tier,
   TierOverride,
 } from "./model.js";
+import { projectResolver } from "./project.js";
+import type { ProjectResolver } from "./project.js";
 import { memberThread, messagesOf } from "./thread.js";
 
 export const NOW_SCORE = 70;
@@ -56,6 +59,7 @@ export interface Candidate {
   readonly messages: readonly ThreadMessage[];
   readonly occurredAt: string;
   readonly predictedTier: Tier;
+  readonly project: ProjectBadge | null;
   readonly score: number;
   readonly sender: string;
   readonly source: Source;
@@ -178,6 +182,7 @@ const topicCandidate = (
   topic: Topic,
   labels: ReadonlyMap<string, Tier>,
   archived: ReadonlySet<string>,
+  projectFor: ProjectResolver,
   item: InboxItem | undefined
 ): Candidate => {
   const members = topic.members ?? [];
@@ -199,6 +204,7 @@ const topicCandidate = (
       topic.noise,
       labels.get(key) ?? null
     ),
+    project: projectFor(topic.account, topic.tag),
     score: topic.score,
     sender:
       nonEmpty(topic.from) ??
@@ -215,7 +221,8 @@ const topicCandidate = (
 const itemCandidate = (
   item: InboxItem,
   labels: ReadonlyMap<string, Tier>,
-  archived: ReadonlySet<string>
+  archived: ReadonlySet<string>,
+  projectFor: ProjectResolver
 ): Candidate => {
   const key = actionKey(item.account, item.thread_id);
   const label = labels.get(key) ?? null;
@@ -233,6 +240,7 @@ const itemCandidate = (
       label === null && noiseCategories.has(item.judgement.category)
         ? "noise"
         : predictTier(item.judgement.score, item.judgement.noise, label),
+    project: projectFor(item.account),
     score: item.judgement.score,
     sender: item.from,
     source: item.source,
@@ -267,6 +275,7 @@ export const feedFromBatch = (data: InboxData): FeedBase => {
     }
   }
 
+  const projectFor = projectResolver(data);
   const covered = topicThreads(data.topics);
 
   const itemsByThread = new Map(
@@ -281,6 +290,7 @@ export const feedFromBatch = (data: InboxData): FeedBase => {
       topic,
       labels,
       archived,
+      projectFor,
       itemsByThread.get(threadKey(topic.source, topic.account, topic.thread_id))
     )
   );
@@ -288,7 +298,7 @@ export const feedFromBatch = (data: InboxData): FeedBase => {
   const items = data.items.flatMap((item) =>
     covered.has(threadKey(item.source, item.account, item.thread_id))
       ? []
-      : [itemCandidate(item, labels, archived)]
+      : [itemCandidate(item, labels, archived, projectFor)]
   );
 
   return {
@@ -316,6 +326,7 @@ const briefCandidate =
     messages: [],
     occurredAt: item.occurredAt,
     predictedTier: briefTiers[item.section],
+    project: null,
     score: Math.max(0, 100 - item.position),
     sender:
       item.clientSlug === null ? "" : (clientNames.get(item.clientSlug) ?? ""),
@@ -478,6 +489,7 @@ const incidentOf = (
   occurredAt: candidate.occurredAt,
   overridden: resolved.overridden,
   predictedTier: candidate.predictedTier,
+  project: candidate.project,
   rank: 0,
   score: candidate.score,
   sender: candidate.sender,

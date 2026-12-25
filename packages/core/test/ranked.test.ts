@@ -897,13 +897,11 @@ describe("topic summaries and titles", () => {
   });
 });
 
+const projectsOf = (overrides: Partial<InboxData>) =>
+  merge({ batch: batch(overrides) }).inbox.map((incident) => incident.project);
+
 describe("project badges", () => {
   const icon = "data:image/svg+xml;base64,PHN2Zy8+";
-
-  const projectsOf = (overrides: Partial<InboxData>) =>
-    merge({ batch: batch(overrides) }).inbox.map(
-      (incident) => incident.project
-    );
 
   it("reads the project from the topic tag before the account", () => {
     expect(

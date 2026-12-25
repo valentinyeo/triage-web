@@ -32,7 +32,12 @@ import {
   PushReaderHistory,
   RevealRow,
 } from "../src/client/command.js";
-import { domIdOf, tomorrowMorningIso } from "../src/client/inbox.js";
+import {
+  domIdOf,
+  pendingAgeLabel,
+  pendingSeverity,
+  tomorrowMorningIso,
+} from "../src/client/inbox.js";
 import { init } from "../src/client/init.js";
 import { Message } from "../src/client/message.js";
 import { Load, initialModel } from "../src/client/model.js";
@@ -48,7 +53,9 @@ import {
   loaded,
   mattDm,
   newsletter,
+  nowMillis,
   silent,
+  standup,
   stripe,
   wise,
 } from "./inbox-fixture.js";
@@ -191,6 +198,91 @@ it("shows a WhatsApp DM once by name with Matt's latest message and thread", () 
       "Top up the EUR jar before 18:00."
     ),
     expect(selector(".detail-meta")).toContainText("Wise")
+  );
+});
+
+it("labels how long an incident has been pending and how late that is", () => {
+  const cases = [
+    ["2026-12-01T07:59:40.000Z", "Pending <1m", "fresh"],
+    ["2026-12-01T05:00:00.000Z", "Pending 3h", "fresh"],
+    ["2026-11-30T08:00:00.000Z", "Pending 24h", "warn"],
+    ["2026-11-29T08:00:00.000Z", "Pending 2d", "warn"],
+    ["2026-11-28T08:00:00.000Z", "Pending 3d", "overdue"],
+  ] as const;
+
+  for (const [occurredAt, label, severity] of cases) {
+    assert(pendingAgeLabel(occurredAt, nowMillis)).toBe(label);
+    assert(pendingSeverity(occurredAt, nowMillis)).toBe(severity);
+  }
+
+  assert(pendingAgeLabel("2026-11-28T08:00:00.000Z", 0)).toBe("");
+  assert(pendingAgeLabel("not a date", nowMillis)).toBe("");
+});
+
+it("shows the title, channel, pending badge and current situation", () => {
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [standup, ...feed.inbox] })),
+    expect(selector(".is-selected .row-headline")).toHaveText(
+      "Meta & Google Stand-up"
+    ),
+    expect(selector(".is-selected .row-channel")).toHaveText("#team-hearts"),
+    expect(selector(".is-selected .row-age")).toHaveText("Pending 3d"),
+    expect(selector(".is-selected .row-age")).toHaveClass("is-pending-overdue"),
+    expect(selector(".is-selected .row-preview")).toHaveText(
+      "Eirini cannot raise spend until you approve"
+    ),
+    expect(selector(".detail-meta")).toContainText(
+      "Slack (inne) · #team-hearts · Eirini"
+    ),
+    expect(selector(".pending-badge")).toHaveText("Pending 3d"),
+    expect(selector(".pending-badge")).toHaveClass("is-pending-overdue"),
+    expect(role("heading", { name: "Current situation" })).toExist(),
+    expect(selector(".summary-rank")).toHaveText("#1"),
+    expect(selector(".summary-bluf")).toHaveText(
+      "Eirini cannot raise spend until you approve"
+    ),
+    expectAll(all.selector(".summary-bullets li")).toHaveCount(2),
+    expect(selector(".summary-foot")).toHaveText(
+      "Waiting: Eirini · Due 2026-12-02 · Client waiting on your reply"
+    ),
+    expect(selector(".why-card")).toBeAbsent(),
+    click(selector(`#${domIdOf(wise.id)}`)),
+    pushedHistory,
+    expect(selector(".is-selected .row-channel")).toBeAbsent(),
+    expect(selector(".pending-badge")).toHaveClass("is-pending-fresh"),
+    expect(selector(".summary-card")).toBeAbsent(),
+    expect(role("heading", { name: "Why ranked #2" })).toExist()
+  );
+});
+
+it("keeps the plain age outside the inbox", () => {
+  scene(
+    app,
+    given(loaded(feed)),
+    click(role("button", { name: "Deferred 1" })),
+    expect(selector(".row-age")).toHaveText("1h"),
+    expect(selector(".pending-badge")).toBeAbsent()
+  );
+});
+
+it("names a promoted direct message once and finds it by channel", () => {
+  const contract: Incident = {
+    ...mattDm,
+    channel: "Matt",
+    headline: "Signed contract",
+  };
+
+  scene(
+    app,
+    given(loaded({ ...feed, inbox: [contract, standup, ...feed.inbox] })),
+    click(selector(`#${domIdOf(contract.id)}`)),
+    pushedHistory,
+    expect(selector(".is-selected .row-channel")).toHaveText("Matt"),
+    expect(selector(".is-selected .row-sender")).toBeAbsent(),
+    type(role("searchbox", { name: "Filter incidents" }), "#team-hearts"),
+    expectAll(all.selector(".row")).toHaveCount(1),
+    expect(selector(".row-headline")).toHaveText(standup.headline)
   );
 });
 

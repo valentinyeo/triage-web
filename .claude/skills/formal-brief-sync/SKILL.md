@@ -9,9 +9,9 @@ A test covers the orders someone thought to write. This model covers every order
 
 ## Covered code and the commit that matches
 
-Confirmed against commit `ab74b2d` of `origin/main`, and rerun there: 4,648 distinct states, depth 13, `No error has been found.`
+Confirmed against commit `321b4f8`, and rerun there: 4,648 distinct states, depth 13, `No error has been found.`
 
-The archive mark, Undo, sync and ingest actions still match the code at that commit. The recency rule added to `hidesItem` and `bucketOf` is a pure timestamp comparison outside the model, and the four rules below pass unchanged after it.
+The archive mark, Undo, sync and ingest actions still match the code at that commit. The recency rule added to `hidesItem` and `bucketOf` is a pure timestamp comparison outside the model, and the four rules below pass unchanged after it. The summary and title mapping added to `packages/core/src/ranked/merge.ts` in `321b4f8` only builds display fields and leaves `bucketOf` alone.
 
 | Model piece | Real code |
 | --- | --- |

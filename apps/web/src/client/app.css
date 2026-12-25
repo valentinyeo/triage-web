@@ -500,9 +500,51 @@ kbd {
   white-space: nowrap;
 }
 
+.row-channel {
+  color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .row-age {
   color: var(--text-muted);
+  flex-shrink: 0;
   margin-left: auto;
+  white-space: nowrap;
+}
+
+.row-age.is-pending,
+.pending-badge {
+  background: var(--surface-active);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 0 7px;
+}
+
+.pending-badge {
+  display: inline-block;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.row-age.is-pending-warn,
+.pending-badge.is-pending-warn {
+  border-color: var(--soon);
+  color: var(--text);
+}
+
+.row-age.is-pending-overdue,
+.pending-badge.is-pending-overdue {
+  background: var(--alert-tint);
+  border-color: var(--alert-border);
+  color: var(--alert);
 }
 
 .row-headline {
@@ -798,6 +840,7 @@ a.btn {
 }
 
 .why-card,
+.summary-card,
 .message {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -823,6 +866,42 @@ a.btn {
   color: var(--text-secondary);
   font-size: 12.5px;
   margin-top: 6px;
+}
+
+.summary-head {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.summary-rank {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-bluf {
+  font-size: 14.5px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-bullets,
+.message-list {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  padding-left: 18px;
+}
+
+.summary-foot {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
 }
 
 .thread {
@@ -879,6 +958,38 @@ a.btn {
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.message-paragraph {
+  margin: 0;
+}
+
+.message-paragraph + .message-paragraph,
+.message-list + .message-paragraph {
+  margin-top: 4px;
+}
+
+.message-list:first-child {
+  margin-top: 0;
+}
+
+.message-text code {
+  background: var(--surface-active);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  padding: 1px 4px;
+}
+
+.message-text a {
+  color: var(--ring);
+}
+
+.msg-mention {
+  background: var(--surface-active);
+  border-radius: 4px;
+  font-weight: 600;
+  padding: 0 4px;
 }
 
 .keybar {
@@ -1326,11 +1437,17 @@ a.btn {
   }
 
   .why-text,
+  .summary-bullets,
   .message-text {
     font-size: 15px;
   }
 
+  .summary-bluf {
+    font-size: 16px;
+  }
+
   .why-rule,
+  .summary-foot,
   .thread-empty {
     font-size: 13.5px;
   }

@@ -15,6 +15,14 @@ const morningHour = 8;
 
 const minuteMillis = 60_000;
 
+const hourMillis = 60 * minuteMillis;
+
+const warnHours = 24;
+
+const overdueHours = 72;
+
+type PendingSeverity = "fresh" | "overdue" | "warn";
+
 const timestampFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   hour: "2-digit",
@@ -92,6 +100,37 @@ export const relativeAge = (iso: string, nowMillis: number) => {
   );
 };
 
+export const pendingAgeLabel = (
+  occurredAt: string,
+  nowMillis: number
+): string => {
+  const age = relativeAge(occurredAt, nowMillis);
+
+  if (age === "") {
+    return "";
+  }
+
+  return `Pending ${age === "now" ? "<1m" : age}`;
+};
+
+export const pendingSeverity = (
+  occurredAt: string,
+  nowMillis: number
+): PendingSeverity => {
+  const hours = DateTime.make(occurredAt).pipe(
+    Option.map(
+      (value) => (nowMillis - DateTime.toEpochMillis(value)) / hourMillis
+    ),
+    Option.getOrElse(() => 0)
+  );
+
+  if (hours >= overdueHours) {
+    return "overdue";
+  }
+
+  return hours >= warnHours ? "warn" : "fresh";
+};
+
 const encodeCharacter = (character: string) =>
   `_${character.codePointAt(0)?.toString(16) ?? "0"}_`;
 
@@ -154,8 +193,17 @@ const tabOrder = {
 const sameName = (left: string, right: string) =>
   left.trim().toLowerCase() === right.trim().toLowerCase();
 
+export const distinctChannel = (incident: Incident): string | null =>
+  incident.channel === null ||
+  incident.channel.trim() === "" ||
+  sameName(incident.channel, incident.headline)
+    ? null
+    : incident.channel;
+
 export const distinctSender = (incident: Incident): string | null =>
-  incident.sender.trim() === "" || sameName(incident.sender, incident.headline)
+  incident.sender.trim() === "" ||
+  sameName(incident.sender, incident.headline) ||
+  sameName(incident.sender, incident.channel ?? "")
     ? null
     : incident.sender;
 
@@ -167,6 +215,12 @@ export const latestText = (incident: Incident): string => {
   return (latest?.text ?? incident.body).replaceAll(/\s+/gu, " ").trim();
 };
 
+export const previewText = (incident: Incident): string => {
+  const headline = incident.summary?.headline.trim() ?? "";
+
+  return headline === "" ? latestText(incident) : headline;
+};
+
 export const matchesFilter = (incident: Incident, filter: string) => {
   const needle = filter.trim().toLowerCase();
 
@@ -175,10 +229,13 @@ export const matchesFilter = (incident: Incident, filter: string) => {
     [
       incident.incidentNumber,
       incident.headline,
+      incident.channel ?? "",
       incident.sender,
       incident.source,
       incident.why,
       incident.body,
+      incident.summary?.headline ?? "",
+      ...(incident.summary?.bullets ?? []),
       ...incident.messages.map((message) => message.text),
     ].some((field) => field.toLowerCase().includes(needle))
   );

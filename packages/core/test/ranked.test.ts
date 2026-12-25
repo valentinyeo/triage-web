@@ -803,6 +803,100 @@ describe("incident message text", () => {
   );
 });
 
+const firstOf = (overrides: Partial<Topic>) =>
+  merge({ batch: batch({ topics: [topic(overrides)] }) }).inbox[0];
+
+describe("topic summaries and titles", () => {
+  const summary = {
+    due: "2026-12-02",
+    new: "Ben shared the numbers",
+    next_action: "Approve the budget",
+    people: [],
+    sources: [],
+    what: "Budget sign-off is open",
+    who_waits: "Eirini",
+    why_now: "Eirini is blocked until you approve",
+  };
+
+  it("maps the topic summary to a headline and bullets", () => {
+    expect(firstOf({ summary })?.summary).toEqual({
+      bullets: [
+        "Budget sign-off is open",
+        "Ben shared the numbers",
+        "Approve the budget",
+      ],
+      due: "2026-12-02",
+      headline: "Eirini is blocked until you approve",
+      whoWaits: "Eirini",
+    });
+  });
+
+  it("drops empty and repeated summary lines", () => {
+    expect(
+      firstOf({
+        summary: {
+          ...summary,
+          due: "",
+          new: "Approve the budget",
+          who_waits: " ",
+          why_now: "",
+        },
+      })?.summary
+    ).toEqual({
+      bullets: ["Approve the budget"],
+      due: null,
+      headline: "Budget sign-off is open",
+      whoWaits: null,
+    });
+  });
+
+  it("has no summary when the topic carries none or an empty one", () => {
+    expect(firstOf({})?.summary).toBeNull();
+    expect(
+      firstOf({
+        summary: {
+          ...summary,
+          new: "",
+          next_action: "",
+          what: "",
+          why_now: "",
+        },
+      })?.summary
+    ).toBeNull();
+  });
+
+  it("promotes the case title over a Slack or WhatsApp conversation name", () => {
+    expect(
+      firstOf({
+        case: "Meta & Google Stand-up",
+        source: "slack",
+        subject: "#team-hearts",
+      })
+    ).toMatchObject({
+      channel: "#team-hearts",
+      headline: "Meta & Google Stand-up",
+    });
+    expect(
+      firstOf({
+        case: "Signed contract",
+        source: "whatsapp",
+        subject: "Matt",
+      })
+    ).toMatchObject({ channel: "Matt", headline: "Signed contract" });
+  });
+
+  it("keeps the subject as headline for mail and untitled conversations", () => {
+    expect(firstOf({ case: "VAT" })).toMatchObject({
+      channel: "VAT",
+      headline: "VAT payment failed",
+    });
+    expect(firstOf({ source: "slack", subject: "#ops" })).toMatchObject({
+      channel: null,
+      headline: "#ops",
+    });
+  });
+});
+
 const slackMember = (
   subject: string,
   thread: string,

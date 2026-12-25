@@ -4,12 +4,15 @@ import { Option } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import {
+  distinctChannel,
   distinctSender,
   domIdOf,
   filteredIncidents,
   fyiExpanded,
-  latestText,
+  pendingAgeLabel,
+  pendingSeverity,
   plural,
+  previewText,
   relativeAge,
   selectedIncident,
   sourceLabels,
@@ -73,14 +76,35 @@ const rowActions = (
         ]
   );
 
+const ageView = (
+  model: AppModel,
+  incident: Incident,
+  h: HtmlBuilder<AppMessage>
+): Html => {
+  if (model.tab !== "inbox") {
+    return h.span(
+      [h.Class("row-age")],
+      [relativeAge(incident.occurredAt, model.nowMillis)]
+    );
+  }
+
+  const label = pendingAgeLabel(incident.occurredAt, model.nowMillis);
+  const severity = pendingSeverity(incident.occurredAt, model.nowMillis);
+
+  return label === ""
+    ? h.empty
+    : h.span([h.Class(`row-age is-pending is-pending-${severity}`)], [label]);
+};
+
 const rowView = (
   model: AppModel,
   incident: Incident,
   isSelected: boolean,
   h: HtmlBuilder<AppMessage>
 ): Html => {
+  const channel = distinctChannel(incident);
   const sender = distinctSender(incident);
-  const preview = latestText(incident);
+  const preview = previewText(incident);
 
   return h.keyed("li")(
     incident.id,
@@ -109,13 +133,13 @@ const rowView = (
                     [h.Class("row-source")],
                     [sourceLabels[incident.source]]
                   ),
+                  channel === null
+                    ? h.empty
+                    : h.span([h.Class("row-channel")], [channel]),
                   sender === null
                     ? h.empty
                     : h.span([h.Class("row-sender")], [sender]),
-                  h.span(
-                    [h.Class("row-age")],
-                    [relativeAge(incident.occurredAt, model.nowMillis)]
-                  ),
+                  ageView(model, incident, h),
                 ]
               ),
               h.span([h.Class("row-headline")], [incident.headline]),

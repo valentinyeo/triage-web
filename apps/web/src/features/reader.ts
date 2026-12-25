@@ -1,12 +1,20 @@
 import { ruleLabelFor, tierLabels } from "@triage-web/core/ranked/model";
-import type { Incident, Tier } from "@triage-web/core/ranked/model";
+import type {
+  Incident,
+  IncidentSummary,
+  Tier,
+} from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { isAndroidIntentUrl, resolveOpenUrl } from "../client/external-link.js";
+import { formatMessageBody } from "../client/format-message.js";
 import {
+  distinctChannel,
   distinctSender,
   formatTimestamp,
+  pendingAgeLabel,
+  pendingSeverity,
   selectedIncident,
   sourceLabels,
 } from "../client/inbox.js";
@@ -155,6 +163,27 @@ const actionsView = (
     ]
   );
 
+const rankNotes = (
+  incident: Incident,
+  h: HtmlBuilder<AppMessage>
+): readonly Html[] => [
+  incident.appliedRule === null
+    ? h.empty
+    : h.p([h.Class("why-rule")], [`Your rule: ${incident.appliedRule.label}`]),
+  incident.deferUntil === null
+    ? h.empty
+    : h.p(
+        [h.Class("why-rule")],
+        [
+          "Back in the inbox ",
+          h.time(
+            [h.Datetime(incident.deferUntil)],
+            [formatTimestamp(incident.deferUntil)]
+          ),
+        ]
+      ),
+];
+
 const whyView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html =>
   h.div(
     [h.Class("why-card")],
@@ -164,26 +193,52 @@ const whyView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html =>
         [h.Class("why-text")],
         [incident.why === "" ? "No reason given." : incident.why]
       ),
-      incident.appliedRule === null
-        ? h.empty
-        : h.p(
-            [h.Class("why-rule")],
-            [`Your rule: ${incident.appliedRule.label}`]
-          ),
-      incident.deferUntil === null
-        ? h.empty
-        : h.p(
-            [h.Class("why-rule")],
-            [
-              "Back in the inbox ",
-              h.time(
-                [h.Datetime(incident.deferUntil)],
-                [formatTimestamp(incident.deferUntil)]
-              ),
-            ]
-          ),
+      ...rankNotes(incident, h),
     ]
   );
+
+const summaryView = (
+  incident: Incident,
+  summary: IncidentSummary,
+  h: HtmlBuilder<AppMessage>
+): Html => {
+  const notes = [
+    summary.whoWaits === null ? "" : `Waiting: ${summary.whoWaits}`,
+    summary.due === null ? "" : `Due ${summary.due}`,
+    incident.why === summary.headline ? "" : incident.why,
+  ].filter((note) => note !== "");
+
+  return h.div(
+    [h.Class("summary-card")],
+    [
+      h.div(
+        [h.Class("summary-head")],
+        [
+          h.h3([h.Class("card-label")], ["Current situation"]),
+          h.span([h.Class("summary-rank")], [`#${incident.rank}`]),
+        ]
+      ),
+      summary.headline === ""
+        ? h.empty
+        : h.p([h.Class("summary-bluf")], [summary.headline]),
+      summary.bullets.length === 0
+        ? h.empty
+        : h.ul(
+            [h.Class("summary-bullets")],
+            summary.bullets.map((bullet) => h.li([], [bullet]))
+          ),
+      notes.length === 0
+        ? h.empty
+        : h.p([h.Class("summary-foot")], [notes.join(" · ")]),
+      ...rankNotes(incident, h),
+    ]
+  );
+};
+
+const situationView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html =>
+  incident.summary === null || incident.summary === undefined
+    ? whyView(incident, h)
+    : summaryView(incident, incident.summary, h);
 
 const contextView = (
   context: string | null | undefined,
@@ -218,7 +273,10 @@ const threadView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html => {
                 ),
               ]
             ),
-            h.p([h.Class("message-text")], [message.text]),
+            h.div(
+              [h.Class("message-text")],
+              formatMessageBody(message.text, h)
+            ),
           ]
         )
       )
@@ -232,7 +290,7 @@ const threadView = (incident: Incident, h: HtmlBuilder<AppMessage>): Html => {
       )
     : h.div(
         [h.Class("message")],
-        [h.p([h.Class("message-text")], [incident.body])]
+        [h.div([h.Class("message-text")], formatMessageBody(incident.body, h))]
       );
 };
 
@@ -280,11 +338,25 @@ const copyIdView = (
   );
 };
 
+const pendingBadge = (
+  model: AppModel,
+  incident: Incident,
+  h: HtmlBuilder<AppMessage>
+): Html => {
+  const label = pendingAgeLabel(incident.occurredAt, model.nowMillis);
+  const severity = pendingSeverity(incident.occurredAt, model.nowMillis);
+
+  return model.tab !== "inbox" || label === ""
+    ? h.empty
+    : h.span([h.Class(`pending-badge is-pending-${severity}`)], [label]);
+};
+
 const detailView = (
   model: AppModel,
   incident: Incident,
   h: HtmlBuilder<AppMessage>
 ): Html => {
+  const channel = distinctChannel(incident);
   const sender = distinctSender(incident);
 
   return h.article(
@@ -299,19 +371,22 @@ const detailView = (
             [h.Class("detail-meta")],
             [
               `${sourceLabels[incident.source]} (${incident.account})`,
+              channel === null ? "" : ` · ${channel}`,
               sender === null ? "" : ` · ${sender}`,
               " · ",
               h.time(
                 [h.Datetime(incident.occurredAt)],
                 [formatTimestamp(incident.occurredAt)]
               ),
+              " ",
+              pendingBadge(model, incident, h),
             ]
           ),
         ]
       ),
       tierControl(incident, h),
       actionsView(model, incident, h),
-      whyView(incident, h),
+      situationView(incident, h),
       threadView(incident, h),
     ]
   );

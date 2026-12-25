@@ -23,6 +23,7 @@ import type {
   FeedSource,
   FeedbackSnapshot,
   Incident,
+  IncidentSummary,
   InboxRule,
   RankedInbox,
   ThreadMessage,
@@ -58,6 +59,7 @@ export interface Candidate {
   readonly score: number;
   readonly sender: string;
   readonly source: Source;
+  readonly summary: IncidentSummary | null;
   readonly upstreamArchived: boolean;
   readonly url: string | null;
   readonly why: string;
@@ -127,6 +129,51 @@ const bodyOf = (
 const itemMessages = (item: InboxItem | undefined): readonly ThreadMessage[] =>
   item === undefined ? [] : messagesOf(item).toSorted(bySentAt);
 
+const trimmed = (value: string | null | undefined) =>
+  nonEmpty(value)?.trim() ?? null;
+
+const summaryOf = (topic: Topic): IncidentSummary | null => {
+  const { summary } = topic;
+
+  if (summary === null || summary === undefined) {
+    return null;
+  }
+
+  const headline = trimmed(summary.why_now) ?? trimmed(summary.what) ?? "";
+
+  const bullets = new Set(
+    [summary.what, summary.new, summary.next_action].flatMap((text) => {
+      const bullet = trimmed(text);
+
+      return bullet === null || bullet === headline ? [] : [bullet];
+    })
+  );
+
+  return headline === "" && bullets.size === 0
+    ? null
+    : {
+        bullets: [...bullets],
+        due: trimmed(summary.due),
+        headline,
+        whoWaits: trimmed(summary.who_waits),
+      };
+};
+
+const conversationName = /^(?:#|dm:|group:)/iu;
+
+const isConversation = (topic: Topic): boolean =>
+  topic.source === "slack" ||
+  topic.source === "whatsapp" ||
+  conversationName.test(topic.subject);
+
+const titleOf = (topic: Topic): Pick<Candidate, "channel" | "headline"> => {
+  const caseTitle = topic.case === topic.subject ? null : nonEmpty(topic.case);
+
+  return caseTitle !== null && isConversation(topic)
+    ? { channel: nonEmpty(topic.subject), headline: caseTitle }
+    : { channel: caseTitle, headline: topic.subject };
+};
+
 const topicCandidate = (
   topic: Topic,
   labels: ReadonlyMap<string, Tier>,
@@ -137,12 +184,13 @@ const topicCandidate = (
   const key = actionKey(topic.account, topic.thread_id);
   const thread = memberThread(members);
   const messages = thread.length > 0 ? thread : itemMessages(item);
+  const { channel, headline } = titleOf(topic);
 
   return {
     account: topic.account,
     body: nonEmpty(topic.summary?.what) ?? bodyOf(item?.text, messages),
-    channel: nonEmpty(topic.case),
-    headline: topic.subject,
+    channel,
+    headline,
     id: threadKey(topic.source, topic.account, topic.thread_id),
     messages,
     occurredAt: topic.last_message_at,
@@ -157,9 +205,10 @@ const topicCandidate = (
       members.map((member) => member.from).find((from) => from !== "") ??
       "",
     source: topic.source,
+    summary: summaryOf(topic),
     upstreamArchived: archived.has(key),
     url: nonEmpty(topic.url),
-    why: nonEmpty(topic.why) ?? topic.summary?.why_now ?? "",
+    why: nonEmpty(topic.why) ?? "",
   };
 };
 
@@ -187,6 +236,7 @@ const itemCandidate = (
     score: item.judgement.score,
     sender: item.from,
     source: item.source,
+    summary: null,
     upstreamArchived: archived.has(key),
     url: nonEmpty(item.url),
     why: item.judgement.why,
@@ -270,6 +320,7 @@ const briefCandidate =
     sender:
       item.clientSlug === null ? "" : (clientNames.get(item.clientSlug) ?? ""),
     source: item.source,
+    summary: null,
     upstreamArchived: false,
     url: item.url,
     why: item.detail,
@@ -431,6 +482,7 @@ const incidentOf = (
   score: candidate.score,
   sender: candidate.sender,
   source: candidate.source,
+  summary: candidate.summary,
   tier: resolved.tier,
   url: candidate.url,
   why: candidate.why,

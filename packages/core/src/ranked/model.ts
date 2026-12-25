@@ -98,6 +98,15 @@ export const ArchiveReasonSchema = Schema.Literals([
 
 export type ArchiveReason = typeof ArchiveReasonSchema.Type;
 
+export const IncidentSummarySchema = Schema.Struct({
+  bullets: Schema.Array(Schema.String),
+  due: Schema.NullOr(Schema.String),
+  headline: Schema.String,
+  whoWaits: Schema.NullOr(Schema.String),
+});
+
+export type IncidentSummary = typeof IncidentSummarySchema.Type;
+
 export const IncidentSchema = Schema.Struct({
   account: Schema.String,
   appliedRule: Schema.NullOr(AppliedRuleSchema),
@@ -117,6 +126,7 @@ export const IncidentSchema = Schema.Struct({
   score: Schema.Finite,
   sender: Schema.String,
   source: SourceSchema,
+  summary: Schema.optional(Schema.NullOr(IncidentSummarySchema)),
   tier: TierSchema,
   url: Schema.NullOr(Schema.String),
   why: Schema.String,

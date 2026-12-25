@@ -157,6 +157,33 @@ export const croCase = incident({
   source: "case",
 });
 
+export const standup = incident({
+  account: "inne",
+  canSyncMailboxArchive: false,
+  channel: "#team-hearts",
+  headline: "Meta & Google Stand-up",
+  id: "slack:inne:standup",
+  incidentNumber: "INC-80",
+  messages: [
+    {
+      sender: "Eirini",
+      sentAt: "2026-11-28T07:00:00.000Z",
+      text: "gotit",
+    },
+  ],
+  occurredAt: "2026-11-28T07:00:00.000Z",
+  score: 100,
+  sender: "Eirini",
+  source: "slack",
+  summary: {
+    bullets: ["Spend is up 12%", "Approve the new budget"],
+    due: "2026-12-02",
+    headline: "Eirini cannot raise spend until you approve",
+    whoWaits: "Eirini",
+  },
+  why: "Client waiting on your reply",
+});
+
 export const silent = incident({
   headline: "Calendar ping",
   id: "mail:work:silent",

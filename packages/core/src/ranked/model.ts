@@ -107,6 +107,15 @@ export const IncidentSummarySchema = Schema.Struct({
 
 export type IncidentSummary = typeof IncidentSummarySchema.Type;
 
+export const ProjectBadgeSchema = Schema.Struct({
+  bg: Schema.NullOr(Schema.String),
+  fg: Schema.NullOr(Schema.String),
+  icon: Schema.NullOr(Schema.String),
+  label: Schema.String,
+});
+
+export type ProjectBadge = typeof ProjectBadgeSchema.Type;
+
 export const IncidentSchema = Schema.Struct({
   account: Schema.String,
   appliedRule: Schema.NullOr(AppliedRuleSchema),
@@ -122,6 +131,7 @@ export const IncidentSchema = Schema.Struct({
   occurredAt: Schema.String,
   overridden: Schema.Boolean,
   predictedTier: TierSchema,
+  project: Schema.NullOr(ProjectBadgeSchema),
   rank: Schema.Int,
   score: Schema.Finite,
   sender: Schema.String,

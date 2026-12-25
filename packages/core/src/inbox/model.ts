@@ -204,6 +204,14 @@ export const TopicSchema = Schema.Struct({
 
 export type Topic = typeof TopicSchema.Type;
 
+export const TagBadgeSchema = Schema.Struct({
+  bg: Schema.optional(Schema.NullOr(Schema.String)),
+  fg: Schema.optional(Schema.NullOr(Schema.String)),
+  icon: Schema.optional(Schema.NullOr(Schema.String)),
+});
+
+export type TagBadge = typeof TagBadgeSchema.Type;
+
 export const PrioritiesFileSchema = Schema.Struct({
   items: Schema.Array(TopicSchema),
 });

@@ -897,6 +897,87 @@ describe("topic summaries and titles", () => {
   });
 });
 
+const projectsOf = (overrides: Partial<InboxData>) =>
+  merge({ batch: batch(overrides) }).inbox.map((incident) => incident.project);
+
+describe("project badges", () => {
+  const icon = "data:image/svg+xml;base64,PHN2Zy8+";
+
+  it("reads the project from the topic tag before the account", () => {
+    expect(
+      projectsOf({
+        account_tags: { work: "Beta" },
+        tag_badges: { ACME: { bg: " #112233 ", fg: "#fff", icon } },
+        topics: [topic({ tag: "Acme" })],
+      })
+    ).toEqual([{ bg: "#112233", fg: "#fff", icon, label: "Acme" }]);
+  });
+
+  it("falls back to the account for an Other topic and a plain item", () => {
+    const beta = { bg: null, fg: null, icon: null, label: "Beta" };
+
+    expect(
+      projectsOf({
+        account_tags: { "Alex@Acme.example": "Beta" },
+        items: [inboxItem({ account: "alex@acme.example" })],
+        topics: [topic({ account: "ALEX@acme.example", tag: "Other" })],
+      })
+    ).toEqual([beta, beta]);
+  });
+
+  it("shows no project for Other, blank or unknown tags", () => {
+    expect(
+      projectsOf({
+        account_tags: { work: "Other" },
+        items: [inboxItem(), inboxItem({ account: "new", thread_id: "new" })],
+        topics: [topic({ tag: " " })],
+      })
+    ).toEqual([null, null, null]);
+    expect(projectsOf({ topics: [topic({ tag: "Other" })] })).toEqual([null]);
+  });
+
+  it("drops icons that are not inline images and colors that are not hex", () => {
+    const unsafe = [
+      "https://acme.example/logo.png",
+      "data:text/html;base64,PHN2Zy8+",
+      "data:image/svg+xml,<svg/>",
+    ];
+
+    for (const candidate of unsafe) {
+      expect(
+        projectsOf({
+          tag_badges: {
+            Acme: { bg: "red", fg: "url(x)", icon: candidate },
+          },
+          topics: [topic({ tag: "Acme" })],
+        })
+      ).toEqual([{ bg: null, fg: null, icon: null, label: "Acme" }]);
+    }
+  });
+
+  it("has no project on brief items", () => {
+    expect(
+      merge({ brief: { ...emptyBrief, items: [briefItem()] } }).inbox[0]
+        ?.project
+    ).toBeNull();
+  });
+
+  it.effect("keeps badge settings when a stored batch is decoded", () =>
+    Effect.gen(function* decodes() {
+      const stored = batch({
+        account_tags: { work: "Acme" },
+        tag_badges: { Acme: { icon } },
+      });
+
+      const decoded = yield* Schema.decodeEffect(
+        Schema.fromJsonString(InboxDataSchema)
+      )(JSON.stringify(stored));
+
+      expect(decoded).toEqual(stored);
+    })
+  );
+});
+
 const slackMember = (
   subject: string,
   thread: string,

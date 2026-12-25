@@ -22,6 +22,7 @@ const incident = (
   occurredAt: "2026-12-01T07:00:00.000Z",
   overridden: false,
   predictedTier: overrides.tier ?? "now",
+  project: null,
   rank: 1,
   score: 50,
   sender: "",
@@ -182,6 +183,31 @@ export const standup = incident({
     whoWaits: "Eirini",
   },
   why: "Client waiting on your reply",
+});
+
+export const acmeCase = incident({
+  account: "alex@acme.example",
+  headline: "Homepage copy review",
+  id: "mail:acme:homepage",
+  incidentNumber: "INC-90",
+  project: {
+    bg: "#112233",
+    fg: "#ffffff",
+    icon: "data:image/png;base64,AAAA",
+    label: "Acme",
+  },
+  score: 100,
+  sender: "Alex",
+});
+
+export const betaCase = incident({
+  account: "sam@beta.example",
+  headline: "Launch checklist",
+  id: "mail:beta:launch",
+  incidentNumber: "INC-91",
+  project: { bg: null, fg: null, icon: null, label: "Beta" },
+  score: 99,
+  sender: "Sam",
 });
 
 export const silent = incident({

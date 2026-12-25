@@ -228,6 +228,7 @@ export const matchesFilter = (incident: Incident, filter: string) => {
     needle === "" ||
     [
       incident.incidentNumber,
+      incident.project?.label ?? "",
       incident.headline,
       incident.channel ?? "",
       incident.sender,

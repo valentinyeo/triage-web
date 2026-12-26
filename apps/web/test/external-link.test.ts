@@ -158,7 +158,7 @@ it("recognises Android intent URLs", () => {
   const intent = "intent://channel?team=T41T937Q9#Intent;end";
 
   expect(isAndroidIntentUrl(intent)).toBe(true);
-  expect(isAndroidIntentUrl("https://triage-web.yeoux.net/")).toBe(false);
+  expect(isAndroidIntentUrl("https://triage.yeoux.net/")).toBe(false);
 });
 
 it("does not call this server Android", () => {

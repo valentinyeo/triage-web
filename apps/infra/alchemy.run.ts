@@ -28,7 +28,7 @@ export default Alchemy.Stack(
     });
 
     const website = yield* Cloudflare.Website.Foldkit("Website", {
-      domain: "triage-web.yeoux.net",
+      domain: "triage.yeoux.net",
       env: { BACKEND: api, INGEST_TOKEN: Config.Redacted("INGEST_TOKEN") },
       name: "triage-web",
       rootDir: "../web",

@@ -6,7 +6,7 @@ import {
   isApiRequest,
 } from "../src/server/brief-proxy.js";
 
-const site = "https://triage-web.yeoux.net";
+const site = "https://triage.yeoux.net";
 
 const token = "server-side-test-token";
 

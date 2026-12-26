@@ -3,7 +3,7 @@ import {
   RankedInboxSchema,
   SetIncidentTierInputSchema,
 } from "@triage-web/core/ranked/model";
-import { Clock, Effect, Option, Schema } from "effect";
+import { Clock, Duration, Effect, Option, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { Command, Dom } from "foldkit";
 
@@ -25,6 +25,8 @@ const markPath = "/api/brief/mark";
 const tierPath = "/api/inbox/tier";
 
 const deleteRulePath = "/api/inbox/rule/delete";
+
+const toastDuration = Duration.millis(3500);
 
 export const filterInputId = "inbox-filter";
 
@@ -172,6 +174,15 @@ export const RevealRow = Command.define("RevealRow", {
       completed
     ),
   messages: [Message.CompletedDomTask],
+});
+
+export const ScheduleDismissToast = Command.define("ScheduleDismissToast", {
+  args: { toastId: Schema.Number },
+  execute: ({ toastId }) =>
+    Effect.sleep(toastDuration).pipe(
+      Effect.as(Message.ExpiredToast({ toastId }))
+    ),
+  messages: [Message.ExpiredToast],
 });
 
 export const CopyIncidentNumber = Command.define("CopyIncidentNumber", {

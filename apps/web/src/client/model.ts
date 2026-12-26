@@ -95,6 +95,8 @@ export const Model = Schema.Struct({
   selectedId: Schema.Option(Schema.String),
   sourcesOpen: Schema.Boolean,
   tab: Tab,
+  toastId: Schema.Number,
+  toastVisible: Schema.Boolean,
 });
 
 export type AppModel = typeof Model.Type;
@@ -121,4 +123,6 @@ export const initialModel: AppModel = {
   selectedId: Option.none(),
   sourcesOpen: false,
   tab: "inbox",
+  toastId: 0,
+  toastVisible: false,
 };

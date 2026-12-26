@@ -56,6 +56,7 @@ export const Message = defineMessageUnion({
   ClickedUndo: {},
   CompletedDomTask: {},
   DetectedPlatform: { platform: OpenPlatformSchema },
+  ExpiredToast: { toastId: Schema.Number },
   FailedCopyIncidentNumber: {},
   FailedDeleteRule: { rule: InboxRuleSchema },
   FailedFetchFeed: {},

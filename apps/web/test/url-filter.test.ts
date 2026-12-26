@@ -97,6 +97,12 @@ const scoped = (project: string | null, channel: string | null): AppModel => ({
 const headlines = (model: AppModel) =>
   filteredIncidents(model).map((incident) => incident.headline);
 
+const counts = (model: AppModel) => [
+  tabCount(model, "inbox"),
+  tabCount(model, "deferred"),
+  tabCount(model, "archived"),
+];
+
 const names = (result: ReturnType<typeof update>) =>
   (result.commands ?? []).map((command) => command.name);
 
@@ -169,12 +175,6 @@ it("combines the project with the text filter", () => {
 });
 
 it("counts each tab inside the active filter", () => {
-  const counts = (model: AppModel) => [
-    tabCount(model, "inbox"),
-    tabCount(model, "deferred"),
-    tabCount(model, "archived"),
-  ];
-
   assert(counts(scoped(null, null))).toEqual([4, 1, 1]);
   assert(counts(scoped("acme", null))).toEqual([2, 0, 0]);
   assert(counts(scoped("orbit", null))).toEqual([1, 1, 0]);

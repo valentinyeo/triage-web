@@ -1,4 +1,4 @@
-import { expect as assert, it } from "@effect/vitest";
+import { expect as assert, it, vi } from "@effect/vitest";
 import type { Incident, RankedInbox } from "@triage-web/core/ranked/model";
 import { Option } from "effect";
 import {
@@ -26,6 +26,7 @@ import {
   fyiExpanded,
   tabCount,
 } from "../src/client/inbox.js";
+import { init } from "../src/client/init.js";
 import { Message } from "../src/client/message.js";
 import type { AppModel } from "../src/client/model.js";
 import { update } from "../src/client/update.js";
@@ -122,6 +123,17 @@ it("reads the project and channel from the address", () => {
     project: null,
   });
   assert(readUrlFilters("")).toEqual({ channel: null, project: null });
+});
+
+it("starts from the filters in a bookmarked address", () => {
+  vi.stubGlobal("location", { search: "?project=acme&channel=%23shop" });
+
+  const { model } = init();
+
+  vi.unstubAllGlobals();
+
+  assert(Option.getOrNull(model.projectFilter)).toBe("acme");
+  assert(Option.getOrNull(model.channelFilter)).toBe("#shop");
 });
 
 it("writes the filters and keeps the rest of the address", () => {

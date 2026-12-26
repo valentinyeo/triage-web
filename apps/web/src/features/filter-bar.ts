@@ -88,9 +88,19 @@ export const filterBar = (
   const isListed = projects.some((project) => project.key === activeKey);
 
   return h.nav(
-    [h.Class("filter-bar"), h.AriaLabel("Projects")],
+    [h.Class("filter-bar"), h.AriaLabel("Inbox filters")],
     [
       allPill(model, h),
+      Option.match(model.channelFilter, {
+        onNone: () => h.empty,
+        onSome: (channel) =>
+          removablePill(
+            "channel",
+            channelLabel(model, channel),
+            Message.ClickedChannel({ channel }),
+            h
+          ),
+      }),
       activeKey === null || isListed
         ? h.empty
         : removablePill(
@@ -102,16 +112,6 @@ export const filterBar = (
       ...projects.map((project) =>
         projectPill(project, project.key === activeKey, h)
       ),
-      Option.match(model.channelFilter, {
-        onNone: () => h.empty,
-        onSome: (channel) =>
-          removablePill(
-            "channel",
-            channelLabel(model, channel),
-            Message.ClickedChannel({ channel }),
-            h
-          ),
-      }),
     ]
   );
 };

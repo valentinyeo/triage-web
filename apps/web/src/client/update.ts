@@ -26,6 +26,7 @@ import {
   PostTier,
   PushReaderHistory,
   RevealRow,
+  ScheduleDismissToast,
   SyncUrlFilters,
 } from "./command.js";
 import {
@@ -126,6 +127,22 @@ const move = (
   );
 };
 
+const withToast = (
+  { commands, model }: AppUpdate,
+  lastChange: InboxLastChange
+): AppUpdate => {
+  const toastId = model.toastId + 1;
+
+  return {
+    commands: [...(commands ?? []), ScheduleDismissToast({ toastId })],
+    model: modifyFields(model, {
+      lastChange: () => Option.some(lastChange),
+      toastId: () => toastId,
+      toastVisible: () => true,
+    }),
+  };
+};
+
 const tierInput = (
   incident: Incident,
   previousTier: Tier,
@@ -224,30 +241,25 @@ const setTier = (
     tier,
   };
 
-  return {
-    commands: [
-      PostTier({ before, input: tierInput(incident, incident.tier, tier) }),
-    ],
-    model: modifyFields(move(model, before, after), {
-      lastChange: () => Option.some(lastChange),
-      ruleBar: () => Option.some(ruleBar),
-    }),
-  };
+  return withToast(
+    {
+      commands: [
+        PostTier({ before, input: tierInput(incident, incident.tier, tier) }),
+      ],
+      model: modifyFields(move(model, before, after), {
+        ruleBar: () => Option.some(ruleBar),
+      }),
+    },
+    lastChange
+  );
 };
 
-const markPlacement = (
+const postPlacement = (
   model: AppModel,
   before: IncidentPlacement,
   kind: "archive" | "defer"
 ): AppUpdate => {
   const { incident } = before;
-
-  if (
-    before.bucket === "archived" ||
-    (kind === "defer" && before.bucket === "deferred")
-  ) {
-    return unchanged(model);
-  }
 
   const after: IncidentPlacement =
     kind === "archive"
@@ -267,15 +279,6 @@ const markPlacement = (
           },
         };
 
-  const lastChange: InboxLastChange = {
-    before,
-    headline: incident.headline,
-    itemId: incident.id,
-    kind,
-    settled: false,
-    tier: incident.tier,
-  };
-
   return {
     commands: [
       PostMark({
@@ -286,11 +289,31 @@ const markPlacement = (
       }),
     ],
     model: modifyFields(move(model, before, after), {
-      lastChange: () => Option.some(lastChange),
       ruleBar: (ruleBar) =>
         ruleBar.pipe(Option.filter((bar) => bar.itemId !== incident.id)),
     }),
   };
+};
+
+const markPlacement = (
+  model: AppModel,
+  before: IncidentPlacement,
+  kind: "archive" | "defer"
+): AppUpdate => {
+  const { bucket, incident } = before;
+
+  if (bucket === "archived" || (kind === "defer" && bucket === "deferred")) {
+    return unchanged(model);
+  }
+
+  return withToast(postPlacement(model, before, kind), {
+    before,
+    headline: incident.headline,
+    itemId: incident.id,
+    kind,
+    settled: false,
+    tier: incident.tier,
+  });
 };
 
 const restoreTier = (incident: Incident): Tier =>
@@ -329,6 +352,7 @@ const restore = (model: AppModel, before: IncidentPlacement): AppUpdate => {
       ],
       model: modifyFields(move(model, before, after), {
         lastChange: () => Option.none(),
+        toastVisible: () => false,
       }),
     };
   }
@@ -355,6 +379,7 @@ const restore = (model: AppModel, before: IncidentPlacement): AppUpdate => {
     ],
     model: modifyFields(move(model, before, after), {
       lastChange: () => Option.none(),
+      toastVisible: () => false,
     }),
   };
 };
@@ -393,6 +418,7 @@ const undo = (model: AppModel): AppUpdate =>
                 lastChange: () => Option.none(),
                 notice: () => Option.none(),
                 ruleBar: () => Option.none(),
+                toastVisible: () => false,
               }),
             };
           },
@@ -485,7 +511,7 @@ const retryArchives = (model: AppModel): AppUpdate => {
   const commands: AppUpdate["commands"][] = [];
 
   for (const placement of retried) {
-    const result = markPlacement(next, placement, "archive");
+    const result = postPlacement(next, placement, "archive");
 
     next = result.model;
     commands.push(result.commands);
@@ -493,7 +519,10 @@ const retryArchives = (model: AppModel): AppUpdate => {
 
   return {
     commands: commands.flatMap((entry) => entry ?? []),
-    model: modifyFields(next, { lastChange: () => Option.none() }),
+    model: modifyFields(next, {
+      lastChange: () => Option.none(),
+      toastVisible: () => false,
+    }),
   };
 };
 
@@ -710,6 +739,12 @@ const failed = (
     notice: notice(value),
     ruleBar: (ruleBar) =>
       ruleBar.pipe(Option.filter((bar) => bar.itemId !== before.incident.id)),
+    toastVisible: (toastVisible) =>
+      toastVisible &&
+      !Option.exists(
+        model.lastChange,
+        (change) => change.itemId === before.incident.id
+      ),
   }),
 });
 
@@ -786,6 +821,10 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
     DetectedPlatform: ({ platform }) => ({
       model: modifyFields(model, { openPlatform: () => platform }),
     }),
+    ExpiredToast: ({ toastId }) =>
+      toastId === model.toastId
+        ? { model: modifyFields(model, { toastVisible: () => false }) }
+        : unchanged(model),
     FailedCopyIncidentNumber: () => ({
       model: modifyFields(model, {
         copiedId: () => Option.none(),

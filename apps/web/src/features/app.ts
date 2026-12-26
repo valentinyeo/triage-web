@@ -367,7 +367,7 @@ const rulesDrawer = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
 };
 
 const toastView = (model: AppModel, h: HtmlBuilder<AppMessage>): Html =>
-  Option.match(model.lastChange, {
+  Option.match(model.lastChange.pipe(Option.filter(() => model.toastVisible)), {
     onNone: () => h.empty,
     onSome: (change) =>
       h.div(

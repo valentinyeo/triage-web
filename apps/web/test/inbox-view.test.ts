@@ -31,6 +31,7 @@ import {
   PostTier,
   PushReaderHistory,
   RevealRow,
+  ScheduleDismissToast,
   SyncUrlFilters,
 } from "../src/client/command.js";
 import {
@@ -76,6 +77,12 @@ const poppedHistory = Command.resolve(
   PopReaderHistory,
   Message.CompletedDomTask()
 );
+
+const expireToast = (toastId: number) =>
+  Command.resolve(
+    ScheduleDismissToast({ toastId }),
+    Message.ExpiredToast({ toastId })
+  );
 
 const archiveWise = PostMark({
   account: wise.account,
@@ -428,6 +435,7 @@ it("moves an incident to Now with 1 and saves Always Now for the sender", () => 
       PostTier,
       Message.SucceededPostTier({ isRule: false, itemId: stripe.id })
     ),
+    expireToast(1),
     click(role("button", { name: "Always Now for Stripe" })),
     expect(text("Moved to Now.")).toBeAbsent(),
     expect(role("button", { name: "Rules" })).toExist(),
@@ -463,6 +471,7 @@ it("marks Noise with 4, moves it to Archived, and offers Always mute", () => {
       PostTier,
       Message.SucceededPostTier({ isRule: false, itemId: wise.id })
     ),
+    expireToast(1),
     click(role("button", { name: "Just once" })),
     expect(text("Marked as Noise.")).toBeAbsent(),
     Subscription.emit(Message.PressedShortcut({ shortcut: "undo" })),
@@ -482,12 +491,14 @@ it("archives optimistically, undoes with z, and rolls back on failure", () => {
     expect(text(wise.headline)).toBeAbsent(),
     expect(role("status")).toContainText(`Archived: ${wise.headline}`),
     expect(role("button", { name: "Undo" })).toBeDisabled(),
-    Command.expectExact(archiveWise),
+    Command.expectExact(archiveWise, ScheduleDismissToast({ toastId: 1 })),
     Command.resolve(
       archiveWise,
       Message.SucceededPostMark({ itemId: wise.id })
     ),
     expect(role("button", { name: "Undo" })).toBeEnabled(),
+    expireToast(1),
+    expect(role("status")).toBeAbsent(),
     Subscription.emit(Message.PressedShortcut({ shortcut: "undo" })),
     expect(text(wise.headline)).toExist(),
     expect(role("status")).toBeAbsent(),
@@ -500,6 +511,8 @@ it("archives optimistically, undoes with z, and rolls back on failure", () => {
     ),
     expect(text(inneSlack.headline)).toExist(),
     expect(role("alert")).toContainText("Couldn't save that change."),
+    expect(role("status")).toBeAbsent(),
+    expireToast(2),
     click(role("button", { name: "Dismiss" })),
     expect(role("alert")).toBeAbsent()
   );
@@ -517,6 +530,7 @@ it("defers to tomorrow 08:00 Berlin and restores from Deferred", () => {
       PostMark,
       Message.SucceededPostMark({ itemId: csvQuestion.id })
     ),
+    expireToast(1),
     click(role("button", { name: "Deferred 2" })),
     click(role("button", { name: `Restore: ${freeAgent.headline}` })),
     expect(role("button", { name: "Deferred 1" })).toExist(),

@@ -254,6 +254,62 @@ kbd {
   background: var(--now);
 }
 
+.filter-bar {
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 6px max(18px, env(safe-area-inset-right, 0px)) 6px
+    max(18px, env(safe-area-inset-left, 0px));
+  scrollbar-width: none;
+}
+
+.filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.filter-pill .project-badge {
+  color: inherit;
+  max-width: none;
+}
+
+.filter-pill.is-active {
+  background: var(--surface-active);
+  border-color: var(--selected-ring);
+  color: var(--text);
+}
+
+.filter-pill-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+}
+
 .banner {
   align-items: center;
   display: flex;
@@ -494,6 +550,7 @@ kbd {
   align-items: center;
   color: var(--text);
   display: inline-flex;
+  flex-shrink: 0;
   font-size: 12px;
   gap: 5px;
   max-width: 160px;
@@ -560,6 +617,10 @@ kbd {
 
 .row-source {
   color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .row-sender {
@@ -814,6 +875,29 @@ kbd {
   color: var(--text-secondary);
   font-size: 12.5px;
   margin: 0;
+}
+
+.channel-link {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.channel-link[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .channel-link:hover {
+    color: var(--text);
+    text-decoration-style: solid;
+  }
 }
 
 .tier-control {
@@ -1285,6 +1369,21 @@ a.btn {
     margin-right: auto;
   }
 
+  .filter-bar {
+    padding: 8px max(14px, env(safe-area-inset-right, 0px)) 8px
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  .filter-pill {
+    font-size: 13.5px;
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  .filter-pill .project-badge {
+    font-size: inherit;
+  }
+
   .banner {
     font-size: 14px;
     padding: 10px max(14px, env(safe-area-inset-right, 0px)) 10px
@@ -1571,6 +1670,7 @@ a.btn {
 .tab:active:not(:disabled),
 .health:active:not(:disabled),
 .quiet:active:not(:disabled),
+.filter-pill:active:not(:disabled),
 .banner-action:active:not(:disabled),
 .row-pill:active:not(:disabled),
 .back:active:not(:disabled),
@@ -1595,6 +1695,7 @@ a.btn {
   .tab,
   .health,
   .quiet,
+  .filter-pill,
   .banner-action,
   .row-pill,
   .back,

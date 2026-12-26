@@ -21,6 +21,7 @@ import type {
   InboxLastChange,
   InboxNotice,
 } from "../client/model.js";
+import { filterBar } from "./filter-bar.js";
 import { listPane } from "./list.js";
 import { readerPane } from "./reader.js";
 
@@ -428,6 +429,7 @@ export const view = (
     [h.Class(model.readerOpen ? "app is-reading" : "app")],
     [
       topBar(model, h),
+      filterBar(model, h),
       ...bannersView(model, h),
       h.main(
         [h.Class("workspace")],

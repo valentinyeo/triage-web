@@ -26,6 +26,7 @@ import {
   PostTier,
   PushReaderHistory,
   RevealRow,
+  SyncUrlFilters,
 } from "./command.js";
 import {
   domIdOf,
@@ -46,6 +47,7 @@ import type {
   InboxTab,
   IncidentPlacement,
 } from "./model.js";
+import { channelKey, projectKey } from "./url-filter.js";
 
 type AppUpdate = Update.Return<AppModel, AppMessage>;
 
@@ -525,6 +527,67 @@ const closeReader = (model: AppModel) => ({
   }),
 });
 
+const syncUrlFilters = (model: AppModel) =>
+  SyncUrlFilters({
+    channel: Option.getOrNull(model.channelFilter),
+    project: Option.getOrNull(model.projectFilter),
+  });
+
+const applyScope = (
+  model: AppModel,
+  projectFilter: AppModel["projectFilter"],
+  channelFilter: AppModel["channelFilter"]
+): AppUpdate => {
+  const closed = closeReader(model);
+
+  const scoped = modifyFields(closed.model, {
+    channelFilter: () => channelFilter,
+    copiedId: () => Option.none(),
+    projectFilter: () => projectFilter,
+  });
+
+  return {
+    commands: [...closed.commands, syncUrlFilters(scoped)],
+    model: modifyFields(scoped, {
+      selectedId: () =>
+        Option.fromNullishOr(visibleIncidents(scoped).at(0)).pipe(
+          Option.map((incident) => incident.id)
+        ),
+    }),
+  };
+};
+
+const toggleProject = (model: AppModel, project: string | null): AppUpdate =>
+  applyScope(
+    model,
+    Option.fromNullishOr(project).pipe(
+      Option.map(projectKey),
+      Option.filter(
+        (key) =>
+          !Option.exists(
+            model.projectFilter,
+            (current) => projectKey(current) === key
+          )
+      )
+    ),
+    Option.none()
+  );
+
+const toggleChannel = (model: AppModel, channel: string): AppUpdate =>
+  applyScope(
+    model,
+    model.projectFilter,
+    Option.some(channel.trim()).pipe(
+      Option.filter(
+        (next) =>
+          !Option.exists(
+            model.channelFilter,
+            (current) => channelKey(current) === channelKey(next)
+          )
+      )
+    )
+  );
+
 const moveSelection = (model: AppModel, step: 1 | -1): AppUpdate => {
   const visible = visibleIncidents(model);
 
@@ -671,6 +734,7 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
         markPlacement(model, placement, "archive")
       ),
     ClickedBack: () => closeReader(model),
+    ClickedChannel: ({ channel }) => toggleChannel(model, channel),
     ClickedCopyId: ({ itemId }) =>
       withPlacement(model, itemId, (placement) =>
         copyId(model, placement.incident)
@@ -686,6 +750,7 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
       model: modifyFields(model, { ruleBar: () => Option.none() }),
     }),
     ClickedIncident: ({ itemId }) => openReader(model, itemId),
+    ClickedProject: ({ project }) => toggleProject(model, project),
     ClickedRefresh: () => refresh(model),
     ClickedRemoveRule: ({ ruleId }) => removeRule(model, ruleId),
     ClickedRestore: ({ itemId }) =>
@@ -755,6 +820,7 @@ export const update = (model: AppModel, message: AppMessage): AppUpdate =>
       return failed(model, before, isUndo ? "undo_failed" : "save_failed");
     },
     PoppedHistory: () => ({
+      commands: [syncUrlFilters(model)],
       model: modifyFields(model, {
         readerHistoryPushed: () => false,
         readerOpen: () => false,

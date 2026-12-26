@@ -13,6 +13,7 @@ import {
   distinctChannel,
   distinctSender,
   formatTimestamp,
+  matchesChannel,
   pendingAgeLabel,
   pendingSeverity,
   selectedIncident,
@@ -364,6 +365,28 @@ const pendingBadge = (
     : h.span([h.Class(`pending-badge is-pending-${severity}`)], [label]);
 };
 
+const channelButton = (
+  model: AppModel,
+  incident: Incident,
+  channel: string,
+  h: HtmlBuilder<AppMessage>
+): Html => {
+  const isActive = Option.exists(model.channelFilter, (active) =>
+    matchesChannel(incident, active)
+  );
+
+  return h.button(
+    [
+      h.Type("button"),
+      h.Class("channel-link"),
+      h.AriaPressed(isActive ? "true" : "false"),
+      h.Title(isActive ? "Clear channel filter" : `Show only ${channel}`),
+      h.OnClick(Message.ClickedChannel({ channel })),
+    ],
+    [channel]
+  );
+};
+
 const detailView = (
   model: AppModel,
   incident: Incident,
@@ -384,7 +407,10 @@ const detailView = (
             [h.Class("detail-meta")],
             [
               `${sourceLabels[incident.source]} (${incident.account})`,
-              channel === null ? "" : ` · ${channel}`,
+              channel === null ? "" : " · ",
+              channel === null
+                ? h.empty
+                : channelButton(model, incident, channel, h),
               sender === null ? "" : ` · ${sender}`,
               " · ",
               h.time(

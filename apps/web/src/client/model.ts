@@ -75,6 +75,7 @@ export type InboxNotice = typeof Notice.Type;
 
 export const Model = Schema.Struct({
   addedRules: Schema.Array(InboxRuleSchema),
+  channelFilter: Schema.Option(Schema.String),
   copiedId: Schema.Option(Schema.String),
   feed: Schema.Option(RankedInboxSchema),
   filter: Schema.String,
@@ -85,6 +86,7 @@ export const Model = Schema.Struct({
   nowMillis: Schema.Number,
   openPlatform: OpenPlatformSchema,
   overlays: Schema.Array(Overlay),
+  projectFilter: Schema.Option(Schema.String),
   readerHistoryPushed: Schema.Boolean,
   readerOpen: Schema.Boolean,
   removedRuleIds: Schema.Array(Schema.String),
@@ -99,6 +101,7 @@ export type AppModel = typeof Model.Type;
 
 export const initialModel: AppModel = {
   addedRules: [],
+  channelFilter: Option.none(),
   copiedId: Option.none(),
   feed: Option.none(),
   filter: "",
@@ -109,6 +112,7 @@ export const initialModel: AppModel = {
   nowMillis: 0,
   openPlatform: "other",
   overlays: [],
+  projectFilter: Option.none(),
   readerHistoryPushed: false,
   readerOpen: false,
   removedRuleIds: [],

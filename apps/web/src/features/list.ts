@@ -9,6 +9,7 @@ import {
   domIdOf,
   filteredIncidents,
   fyiExpanded,
+  isScoped,
   pendingAgeLabel,
   pendingSeverity,
   plural,
@@ -294,7 +295,7 @@ export const listPane = (model: AppModel, h: HtmlBuilder<AppMessage>): Html => {
         h.p(
           [h.Class("pane-empty")],
           [
-            model.filter.trim() === ""
+            model.filter.trim() === "" && !isScoped(model)
               ? emptyCopy[model.tab]
               : "No incidents match the filter.",
           ]

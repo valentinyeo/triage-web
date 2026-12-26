@@ -5,7 +5,7 @@ description: Drive triage-web the way a user does, capture proof, and judge whet
 
 # Verify triage-web
 
-triage-web is the triage inbox app on the Rat Stack: a Foldkit page served by a Cloudflare Worker at https://triage-web.yeoux.net, a command-line surface in `apps/cli`, and the D1 tables in `packages/database`. Read `features/README.md` before driving anything.
+triage-web is the triage inbox app on the Rat Stack: a Foldkit page served by a Cloudflare Worker at https://triage.yeoux.net, a command-line surface in `apps/cli`, and the D1 tables in `packages/database`. Read `features/README.md` before driving anything.
 
 Start from a clone of `valentinyeo/triage-web`. Set `VERIFY_REF` to the pull request head (for example `origin/pull/12/head` after fetching it) to check a change; it defaults to `origin/main`. everything below runs from a throwaway worktree so the checkout you were given is never modified. Read commands as literal. Keep quoted values and flags unchanged.
 
@@ -48,7 +48,7 @@ Read-only. Run it before driving, and again whenever a page or command surprises
 node --version
 ss -ltn | grep -q ':5173 ' && echo PORT_5173_UP
 grep -o '<title>[^<]*</title>' "$ARTIFACTS/home.html"
-curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://triage-web.yeoux.net/
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://triage.yeoux.net/
 ```
 
 A version below `24.18.0` fails the install, a missing `PORT_5173_UP` means another process owns the port or the launch died (read `$ARTIFACTS/vite.log`), a title other than `Triage Brief` means the wrong checkout is running, and a production status other than `302` to `cloudflareaccess.com` means the Worker or its Access policy is not in place.

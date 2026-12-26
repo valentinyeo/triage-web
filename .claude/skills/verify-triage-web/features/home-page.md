@@ -22,7 +22,7 @@ The home page is the ranked all-incidents inbox. It is a server-rendered documen
 
 ## How to get to it (user POV)
 
-- Open https://triage-web.yeoux.net/ in a browser and pass the Cloudflare Access login.
+- Open https://triage.yeoux.net/ in a browser and pass the Cloudflare Access login.
 - Open http://127.0.0.1:5173/ after a local launch. The local page renders the shell; the inbox routes need the deployed API binding.
 
 ## Driving it with curl and a browser
@@ -37,16 +37,16 @@ Preconditions:
 - **Check the document title.** Run `grep -o '<title>[^<]*</title>' "$ARTIFACTS/home.html"`. It prints `<title>Triage</title>`.
 - **Check the heading.** Run `grep -o '<h1[^>]*>[^<]*</h1>' "$ARTIFACTS/home.html"`. It prints a level-one heading whose text is `Triage`.
 - **Check hydration.** Run `grep -o '<script[^>]*type="module"[^>]*>' "$ARTIFACTS/home.html"`. It prints at least one module script tag.
-- **Check the live route.** Run `curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://triage-web.yeoux.net/api/inbox/feed`. It prints `302` and a `cloudflareaccess.com` login URL when no session cookie is sent.
-- **Read the live inbox.** In a signed-in browser, open https://triage-web.yeoux.net/. The Now, Soon and FYI groups appear with the top incident open in the reader. Take a screenshot at full width and one at 390px wide.
+- **Check the live route.** Run `curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://triage.yeoux.net/api/inbox/feed`. It prints `302` and a `cloudflareaccess.com` login URL when no session cookie is sent.
+- **Read the live inbox.** In a signed-in browser, open https://triage.yeoux.net/. The Now, Soon and FYI groups appear with the top incident open in the reader. Take a screenshot at full width and one at 390px wide.
 - **Tier and undo.** Select an operator-approved incident, press `3`. It moves under FYI and the rule bar shows `Moved to FYI.`. Click `Just once`, then press `z`. It returns to its group.
 - **Keyboard.** Press `j` twice and `k` once. The selected row moves down, down, up, and the reader follows.
 - **Back from the reader.** On an Android phone in Chrome or the installed app, tap a case, then swipe back or press the system Back button. The list returns with the reader closed and the app stays open; a second Back leaves the app. Repeat on desktop with the browser Back button. Then tap a case, press `← Back`, and check the history entry is spent, so one Back from the list leaves the page instead of reopening the same case.
 - **Project badges.** Once an ingest has sent `tag_badges` and `account_tags`, open the live inbox. Rows with a known project start with its logo and name, the reader shows the same badge beside the `INC-N` button, and typing the project name into the filter leaves only matching cases. Take a screenshot at full width and one at 390px wide.
 - **Copy the incident number.** Note the `INC-N` on the selected row, click the matching button in the reader and paste into the filter box. The button reads `Copied`, the list narrows to that one case, and reloading the page shows the same number on the same case.
-- **Open a Slack case on Android.** Sign in at https://triage-web.yeoux.net/ in Chrome on an Android phone with the Slack app installed, select a Slack case and tap `Open`. Slack opens on that thread, the reader stays in Triage behind it, and Chrome leaves no blank tab behind. Repeat with `o` pressed on a hardware keyboard.
+- **Open a Slack case on Android.** Sign in at https://triage.yeoux.net/ in Chrome on an Android phone with the Slack app installed, select a Slack case and tap `Open`. Slack opens on that thread, the reader stays in Triage behind it, and Chrome leaves no blank tab behind. Repeat with `o` pressed on a hardware keyboard.
 - **Check the install tags.** Run `grep -c 'name="viewport"' "$ARTIFACTS/home.html"` and `grep -o '<link rel="manifest"[^>]*>' "$ARTIFACTS/home.html"`. The first prints `1`; the second prints the manifest link with `crossorigin="use-credentials"`.
-- **Install the app.** On an Android phone in Chrome, sign in at https://triage-web.yeoux.net/, open the menu and choose `Install app`. The home screen shows the dark Triage tile with the red dot, and opening it shows the inbox without the address bar. Take a screenshot of the home screen icon and of the open app.
+- **Install the app.** On an Android phone in Chrome, sign in at https://triage.yeoux.net/, open the menu and choose `Install app`. The home screen shows the dark Triage tile with the red dot, and opening it shows the inbox without the address bar. Take a screenshot of the home screen icon and of the open app.
 - **Proof.** Save the screenshots with the feature ID in the file name, and save `{ grep -o '<title>[^<]*</title>' "$ARTIFACTS/home.html"; grep -o '<h1[^>]*>[^<]*</h1>' "$ARTIFACTS/home.html"; } > "$ARTIFACTS/proof-home.txt"`.
 
 ## Gotchas

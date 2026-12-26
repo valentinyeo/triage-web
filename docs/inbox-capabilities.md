@@ -2,7 +2,7 @@
 
 SOFT-1952: Triage Web: send in inbox data and read it back.
 
-The API Worker runs at `https://triage-web-api.yeoux.net`. The Foldkit page remains at `https://triage-web.yeoux.net`.
+The API Worker runs at `https://triage-web-api.yeoux.net`. The Foldkit page remains at `https://triage.yeoux.net`.
 
 All API and RPC requests require `Authorization: Bearer <INGEST_TOKEN>`. Reads need the same secret because inbox content is private. Missing configuration fails closed. The token never enters a capability payload or response. The CLI refuses redirects carrying credentials.
 

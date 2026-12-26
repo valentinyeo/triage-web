@@ -55,7 +55,7 @@ it("returns to the inbox when the browser pops the reader history", () => {
 
   assert(popped.model.readerOpen).toBe(false);
   assert(popped.model.readerHistoryPushed).toBe(false);
-  assert(names(popped)).toEqual([]);
+  assert(names(popped)).toEqual(["SyncUrlFilters"]);
 });
 
 it("pops the history entry when Back closes the reader", () => {
@@ -99,5 +99,5 @@ it("ignores a popstate while the inbox is already showing", () => {
 
   assert(popped.model.readerOpen).toBe(false);
   assert(popped.model.readerHistoryPushed).toBe(false);
-  assert(names(popped)).toEqual([]);
+  assert(names(popped)).toEqual(["SyncUrlFilters"]);
 });

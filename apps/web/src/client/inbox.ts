@@ -3,11 +3,13 @@ import { compareIncidents } from "@triage-web/core/ranked/model";
 import type {
   Incident,
   InboxRule,
+  ProjectBadge,
   RankedInbox,
 } from "@triage-web/core/ranked/model";
 import { DateTime, Option } from "effect";
 
 import type { AppModel, InboxTab, IncidentPlacement } from "./model.js";
+import { channelKey, projectKey } from "./url-filter.js";
 
 const berlin = "Europe/Berlin";
 
@@ -242,6 +244,77 @@ export const matchesFilter = (incident: Incident, filter: string) => {
   );
 };
 
+const incidentProjectKey = (incident: Incident): string =>
+  projectKey(incident.project?.label ?? incident.account);
+
+export const matchesProject = (incident: Incident, project: string): boolean =>
+  incidentProjectKey(incident) === projectKey(project);
+
+export const matchesChannel = (incident: Incident, channel: string): boolean =>
+  incident.channel !== null &&
+  channelKey(incident.channel) === channelKey(channel);
+
+export const isScoped = (model: AppModel): boolean =>
+  Option.isSome(model.projectFilter) || Option.isSome(model.channelFilter);
+
+const matchesScope = (model: AppModel, incident: Incident): boolean =>
+  Option.match(model.projectFilter, {
+    onNone: () => true,
+    onSome: (project) => matchesProject(incident, project),
+  }) &&
+  Option.match(model.channelFilter, {
+    onNone: () => true,
+    onSome: (channel) => matchesChannel(incident, channel),
+  });
+
+export const channelLabel = (model: AppModel, channel: string): string =>
+  currentPlacements(model).find((placement) =>
+    matchesChannel(placement.incident, channel)
+  )?.incident.channel ?? channel;
+
+export interface ProjectOption {
+  readonly badge: ProjectBadge;
+  readonly inboxCount: number;
+  readonly key: string;
+  readonly label: string;
+}
+
+export const inboxTotal = (model: AppModel): number =>
+  currentPlacements(model).filter((placement) => placement.bucket === "inbox")
+    .length;
+
+export const availableProjects = (
+  model: AppModel
+): readonly ProjectOption[] => {
+  const badges = new Map<string, ProjectBadge>();
+  const inboxCounts = new Map<string, number>();
+
+  for (const { bucket, incident } of currentPlacements(model)) {
+    const key = incidentProjectKey(incident);
+
+    if (incident.project !== null && key !== "" && !badges.has(key)) {
+      badges.set(key, incident.project);
+    }
+
+    if (bucket === "inbox") {
+      inboxCounts.set(key, (inboxCounts.get(key) ?? 0) + 1);
+    }
+  }
+
+  return [...badges]
+    .map(([key, badge]) => ({
+      badge,
+      inboxCount: inboxCounts.get(key) ?? 0,
+      key,
+      label: badge.label.trim(),
+    }))
+    .toSorted(
+      (left, right) =>
+        right.inboxCount - left.inboxCount ||
+        left.label.localeCompare(right.label)
+    );
+};
+
 export const rankedIn = (model: AppModel, tab: InboxTab): readonly Incident[] =>
   currentPlacements(model)
     .flatMap((placement) =>
@@ -254,15 +327,18 @@ const hasActionableInbox = (model: AppModel): boolean =>
   currentPlacements(model).some(
     (placement) =>
       placement.bucket === "inbox" &&
-      (placement.incident.tier === "now" || placement.incident.tier === "soon")
+      (placement.incident.tier === "now" ||
+        placement.incident.tier === "soon") &&
+      matchesScope(model, placement.incident)
   );
 
 export const fyiExpanded = (model: AppModel): boolean =>
   model.fyiOpen || model.filter.trim() !== "" || !hasActionableInbox(model);
 
 export const filteredIncidents = (model: AppModel): readonly Incident[] =>
-  rankedIn(model, model.tab).filter((incident) =>
-    matchesFilter(incident, model.filter)
+  rankedIn(model, model.tab).filter(
+    (incident) =>
+      matchesScope(model, incident) && matchesFilter(incident, model.filter)
   );
 
 export const visibleIncidents = (model: AppModel): readonly Incident[] => {
@@ -274,8 +350,10 @@ export const visibleIncidents = (model: AppModel): readonly Incident[] => {
 };
 
 export const tabCount = (model: AppModel, tab: InboxTab) =>
-  currentPlacements(model).filter((placement) => placement.bucket === tab)
-    .length;
+  currentPlacements(model).filter(
+    (placement) =>
+      placement.bucket === tab && matchesScope(model, placement.incident)
+  ).length;
 
 export const selectedIncident = (model: AppModel): Option.Option<Incident> => {
   const visible = visibleIncidents(model);

@@ -16,6 +16,7 @@ import {
 import { tomorrowMorningIso } from "./inbox.js";
 import { MarkAction, Message } from "./message.js";
 import { Placement } from "./model.js";
+import { writeUrlFilters } from "./url-filter.js";
 
 const feedPath = "/api/inbox/feed";
 
@@ -232,6 +233,30 @@ export const PushReaderHistory = Command.define("PushReaderHistory", {
         onNone: () => Message.CompletedDomTask(),
         onSome: (history) => {
           history.pushState({ itemId, triageView: "reader" }, "");
+
+          return Message.CompletedDomTask();
+        },
+      })
+    ),
+  messages: [Message.CompletedDomTask],
+});
+
+export const SyncUrlFilters = Command.define("SyncUrlFilters", {
+  args: {
+    channel: Schema.NullOr(Schema.String),
+    project: Schema.NullOr(Schema.String),
+  },
+  execute: ({ channel, project }) =>
+    Effect.sync(() =>
+      Option.match(Option.fromNullishOr(globalThis.history), {
+        onNone: () => Message.CompletedDomTask(),
+        onSome: (history) => {
+          const { href } = globalThis.location;
+          const nextHref = writeUrlFilters(href, project, channel);
+
+          if (nextHref !== href) {
+            history.replaceState(history.state, "", nextHref);
+          }
 
           return Message.CompletedDomTask();
         },

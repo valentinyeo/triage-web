@@ -31,6 +31,7 @@ import {
   PostTier,
   PushReaderHistory,
   RevealRow,
+  SyncUrlFilters,
 } from "../src/client/command.js";
 import {
   domIdOf,
@@ -599,6 +600,7 @@ it("returns to the inbox when Android back pops the reader history", () => {
     pushedHistory,
     expect(selector(".app")).toHaveClass("is-reading"),
     Subscription.emit(Message.PoppedHistory()),
+    Command.resolve(SyncUrlFilters, Message.CompletedDomTask()),
     expect(selector(".app")).not.toHaveClass("is-reading")
   );
 });
